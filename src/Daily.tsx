@@ -4,17 +4,22 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronRight,
-  Coins,
   ListOrdered,
   Pencil,
   SlidersHorizontal,
   Upload,
-  Wallet,
 } from 'lucide-react'
 import { Chart } from './Chart'
 import { Sheet, type Overlay } from './Sheet'
-import { capWeight, fmt, pct, signed } from './demo'
-import { coverage, monthNumber, type Strategy, type backtest } from './market'
+import { capWeight, fmt, pct, signed, type Plan } from './demo'
+import {
+  coverage,
+  monthNumber,
+  shift,
+  type Strategy,
+  type backtest,
+} from './market'
+import { ModeBar, Outcome, type Mode } from './Flow'
 import { Drawdown } from './RiskView'
 import { loadMarket, range } from './marketSource'
 import { findFund } from './themeCatalog'
@@ -42,20 +47,29 @@ function Conditions({
   const { market } = source
   const period = coverage(market, ids)
   const total = Object.values(draft.weights).reduce((n, v) => n + v, 0)
+  // The conditions are unchanged; only the message names the field to fix.
+  const odd = ids.find(
+    (id) => !Number.isInteger(draft.weights[id]) || draft.weights[id] <= 0,
+  )
+  const amounts = [draft.initial, draft.monthly]
   const issue =
     total !== 100 ||
     Object.values(draft.weights).some((v) => !Number.isInteger(v) || v <= 0)
-      ? '비중은 양의 정수로 합계 100%가 되어야 합니다.'
-      : ![draft.initial, draft.monthly].every(
-            (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9,
-          ) || draft.initial + draft.monthly <= 0
-        ? '초기 투자금 또는 월 적립금을 입력해 주세요.'
-        : draft.start < period.start ||
-            draft.end > period.end ||
-            draft.start >= draft.end ||
-            monthNumber(draft.end) - monthNumber(draft.start) > 360
-          ? '공통 기간 내에서 1개월~30년을 선택해 주세요.'
-          : ''
+      ? odd
+        ? `${odd} 비중을 1 이상의 정수로 입력해 주세요.`
+        : `비중 합계가 ${total}%입니다. ${100 - total}%를 더 배분해 주세요.`
+      : !amounts.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9) ||
+          draft.initial + draft.monthly <= 0
+        ? amounts.every((n) => n === 0)
+          ? '초기 투자금과 월 적립금이 모두 0원입니다. 한 곳 이상에 금액을 넣어 주세요.'
+          : '투자금은 각각 0~100,000만원의 만원 단위 정수로 입력해 주세요.'
+        : draft.start >= draft.end
+          ? '시작 월을 종료 월보다 앞으로 정해 주세요.'
+          : draft.start < period.start || draft.end > period.end
+            ? `선택한 종목의 공통 기간 ${period.start} – ${period.end} 안에서 골라 주세요.`
+            : monthNumber(draft.end) - monthNumber(draft.start) > 360
+              ? `최대 30년입니다. 시작 월을 ${shift(draft.end, -360)} 이후로 정해 주세요.`
+              : ''
   function choose(id: string) {
     const next = ids.includes(id) ? ids.filter((v) => v !== id) : [...ids, id]
     if (!next.length || next.length > 5) return
@@ -125,7 +139,10 @@ function Conditions({
                     typed,
                     ids.filter((v) => v !== id).map((v) => draft.weights[v]),
                   )
-                  set({ ...draft, weights: { ...draft.weights, [id]: weight } })
+                  set({
+                    ...draft,
+                    weights: { ...draft.weights, [id]: weight },
+                  })
                   if (weight < typed)
                     note(
                       `합계가 100%를 넘지 않도록 ${id} 비중을 ${weight}%로 맞췄습니다.`,
@@ -409,18 +426,62 @@ function Notes({ source, result }: { source: Source; result: Result }) {
     </div>
   )
 }
+type Link = {
+  plan: Strategy
+  ids: string[]
+  found: boolean
+  short: boolean
+  years: number
+  future: boolean
+}
+/**
+ * Reuse a monthly plan on daily data. Amounts and the exchange-rate choice
+ * always fit. Tickers and the period are reused only when the data has them;
+ * the returned facts let the notice say what changed.
+ */
+function adopt(next: Source, carry: Plan): Link {
+  const { market, initialPlan } = next
+  const ids = carry.holdings.map((h) => h.id)
+  const found = ids.every((id) => market.instruments[id])
+  const use = found ? ids : Object.keys(initialPlan.weights)
+  const span = coverage(market, use)
+  const months = carry.years * 12
+  return {
+    plan: {
+      ...initialPlan,
+      weights: found
+        ? Object.fromEntries(carry.holdings.map((h) => [h.id, h.weight]))
+        : initialPlan.weights,
+      initial: carry.initial * 10000,
+      monthly: carry.monthly * 10000,
+      fixed: carry.fixed,
+      ...range(market, use, months),
+    },
+    ids,
+    found,
+    short: monthNumber(span.end) - monthNumber(span.start) < months,
+    years: carry.years,
+    future: carry.future,
+  }
+}
 export function Daily({
   showRisk,
   overlay,
   open,
   focus = null,
   clearFocus = () => {},
+  carry = null,
+  clearCarry = () => {},
+  choose = () => {},
 }: {
   showRisk: boolean
   overlay: Overlay | null
   open: (v: Overlay | null) => void
   focus?: string | null
   clearFocus?: () => void
+  carry?: Plan | null
+  clearCarry?: () => void
+  choose?: (m: Mode) => void
 }) {
   const [source, setSource] = useState<Source>()
   const [plan, setPlan] = useState<Strategy>()
@@ -428,6 +489,7 @@ export function Daily({
   const [error, fail] = useState('')
   const [usd, setUsd] = useState(false)
   const [revision, revise] = useState(0)
+  const [link, setLink] = useState<Link | null>(null)
   const worker = useRef<Worker | null>(null)
   const file = useRef<HTMLInputElement>(null)
   const generation = useRef(0)
@@ -468,7 +530,9 @@ export function Daily({
     try {
       const next = await loadMarket(f)
       if (id !== generation.current) return
+      const linked = !focus && carry ? adopt(next, carry) : null
       setSource(next)
+      setLink(linked)
       setPlan(
         focus && next.market.instruments[focus]
           ? {
@@ -476,7 +540,7 @@ export function Daily({
               weights: { [focus]: 100 },
               ...range(next.market, [focus]),
             }
-          : next.initialPlan,
+          : (linked?.plan ?? next.initialPlan),
       )
     } catch (e) {
       if (id === generation.current)
@@ -555,10 +619,47 @@ export function Daily({
       </button>
     </aside>
   )
+  const shown = (w: Record<string, number>) =>
+    Object.entries(w)
+      .map(([k, v]) => k + ' ' + v + '%')
+      .join(' · ')
+  const linkNotice = carry &&
+    link &&
+    source &&
+    plan &&
+    JSON.stringify(plan) === JSON.stringify(link.plan) && (
+      <aside className="focusNotice" aria-live="polite">
+        <p>
+          투자 시뮬레이터 조건을 가져왔습니다. 초기{' '}
+          {fmt(link.plan.initial / 1e4)}
+          만원 · 매월 {fmt(link.plan.monthly / 1e4)}만원 ·{' '}
+          {link.plan.fixed ? '1,400원 고정 환율' : '자료 환율'}.{' '}
+          {link.found ? (
+            <>{shown(link.plan.weights)} 비중 그대로 계산합니다. </>
+          ) : (
+            <>
+              {link.ids.join('·')} 자료가{' '}
+              {source.example ? '가상 예시 자료' : '지금 열린 파일'}에 없어{' '}
+              <b>{shown(link.plan.weights)}</b>로 계산합니다. 같은 종목이 든
+              일별 JSON을 ‘자료 열기’로 선택하면 원래 비중으로 맞춥니다.{' '}
+            </>
+          )}
+          {link.short
+            ? `자료가 ${link.years}년보다 짧아 있는 기간 전체(${link.plan.start} – ${link.plan.end})를 씁니다.`
+            : `기간은 자료의 최근 ${link.years}년(${link.plan.start} – ${link.plan.end})입니다.`}
+          {link.future &&
+            ' 일별 분석은 과거 자료만 계산하므로 미래 가정 수익률은 쓰지 않습니다.'}
+        </p>
+        <button className="link" onClick={clearCarry}>
+          알림 닫기
+        </button>
+      </aside>
+    )
   if (showRisk && source && plan)
     return (
       <>
         {notice}
+        {linkNotice}
         <Drawdown
           key={Object.keys(plan.weights).join(',')}
           source={source}
@@ -575,6 +676,7 @@ export function Daily({
     return (
       <>
         {notice}
+        {linkNotice}
         <main id="main" className="daily">
           <section className="events surface">
             <h2>{showRisk ? '하락 분석' : '일별 분석'}</h2>
@@ -612,6 +714,7 @@ export function Daily({
   return (
     <>
       {notice}
+      {linkNotice}
       <button className="tab" onClick={edit}>
         <SlidersHorizontal size={19} />
         투자 조건
@@ -635,19 +738,33 @@ export function Daily({
                 <Pencil size={15} />
               </span>
               <span className="terms">
-                {source.example ? '가상 주가' : '개인 자료'} ·{' '}
-                {plan.fixed
-                  ? '고정 환율'
-                  : source.fed
-                    ? '연준 환율'
-                    : '파일 환율'}{' '}
-                <i /> 초기 {fmt(plan.initial / 10000)}만원 <i /> 매월{' '}
-                {fmt(plan.monthly / 10000)}만원
+                {plan.start} – {plan.end} <i /> 초기 {fmt(plan.initial / 10000)}
+                만원 <i /> 매월 {fmt(plan.monthly / 10000)}만원
               </span>
             </span>
           </button>
           {input}
         </section>
+        <ModeBar
+          mode="daily"
+          choose={choose}
+          sources={[
+            [
+              '주가·배당',
+              source.example
+                ? '가상 예시 종목 · 실제 종목과 무관'
+                : '내 파일 · ' + market.source,
+            ],
+            [
+              '환율',
+              plan.fixed
+                ? '1달러당 1,400원 고정'
+                : source.fed
+                  ? '미국 연준 H.10 실제 환율 · ' + source.fxLast + '까지'
+                  : '내 파일에 포함된 환율',
+            ],
+          ]}
+        />
         <h1 className="sr">일별 장기투자 분석</h1>
         <article className="surface">
           <Chart
@@ -658,22 +775,22 @@ export function Daily({
             usd={usd}
             setUsd={setUsd}
           />
-          <div className={'stats ' + (end.paid >= 1e9 ? 'stack' : '')}>
-            <div>
-              <span>
-                <Wallet />
-                납입 원금
-              </span>
-              <b>{usd ? '$' + fmt(end.usdPaid) : won(end.paid)}</b>
-            </div>
-            <div>
-              <span>
-                <Coins />
-                재투자 순배당
-              </span>
-              <b>{usd ? '$' + fmt(end.usdDiv) : won(end.netDiv)}</b>
-            </div>
-            <div>
+          <Outcome
+            stack={end.value >= 1e10}
+            paid={usd ? '$' + fmt(end.usdPaid) : won(end.paid)}
+            value={usd ? '$' + fmt(end.usd) : won(end.value)}
+            valueNote={
+              '재투자 순배당 ' +
+              (usd ? '$' + fmt(end.usdDiv) : won(end.netDiv)) +
+              ' 포함'
+            }
+            final={{
+              reason: '실제 종목의 세금 분류를 확인할 수 없습니다.',
+              fix: '세후 추정은 가상 과거 재현·미래 가정에서 봅니다.',
+              action: ['계산 기준 보기', guide],
+            }}
+          >
+            <div className="drop">
               <span>
                 <ArrowDownRight />
                 최대 낙폭 · 원화
@@ -681,8 +798,9 @@ export function Daily({
               <b className="negative">
                 {pct(Math.min(...rows.map((r) => r.drop)))}
               </b>
+              <small>고점 대비 · 거래일 기준</small>
             </div>
-          </div>
+          </Outcome>
         </article>
         <section className="events surface dataset">
           <h2>
@@ -724,7 +842,11 @@ export function Daily({
           </h2>
           <div>
             투자자 연환산 수익률 · XIRR
-            <b>{investorAnnual === null ? '—' : pct(investorAnnual)}</b>
+            <b>
+              {investorAnnual === null
+                ? '— · 연환산할 보유 기간이 없습니다'
+                : pct(investorAnnual)}
+            </b>
           </div>
           <div>
             입금 효과를 뺀 누적 수익률 · TWR<b>{pct(end.unit - 1)}</b>

@@ -8,6 +8,8 @@ docs/daily-desktop.png
 docs/daily-mobile.png
 docs/daily.md
 docs/drawdown.md
+docs/flow-desktop.png
+docs/flow-mobile.png
 docs/home-desktop.png
 docs/home-mobile.png
 docs/market-rights.md
@@ -38,6 +40,7 @@ public/licenses/react-dom.txt
 public/licenses/react.txt
 public/mark.svg
 release-files.txt
+scripts/compare-builds.mjs
 scripts/convert_history.py
 scripts/local-preview.mjs
 scripts/release.py
@@ -49,6 +52,7 @@ src/Chart.tsx
 src/CompareView.tsx
 src/Daily.tsx
 src/Editor.tsx
+src/Flow.tsx
 src/RiskPlot.tsx
 src/RiskView.tsx
 src/Sheet.tsx
@@ -73,6 +77,7 @@ tests/comparison.test.mjs
 tests/daily.spec.ts
 tests/drawdown.test.mjs
 tests/engine.test.mjs
+tests/flow.spec.ts
 tests/market.test.mjs
 tests/risk.spec.ts
 tests/themes.spec.ts

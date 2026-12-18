@@ -10,7 +10,7 @@
 
 ![시뮬레이터 첫 화면](docs/home-desktop.png)
 
-[모바일](docs/home-mobile.png) · [투자 조건](docs/settings-desktop.png) · [세후 내역](docs/settlement-desktop.png) · [모바일 정산표](docs/settlement-mobile.png)
+[모바일](docs/home-mobile.png) · [키보드 입력부터 정산까지](docs/flow-mobile.png) · [투자 조건](docs/settings-desktop.png) · [세후 내역](docs/settlement-desktop.png) · [모바일 정산표](docs/settlement-mobile.png)
 
 [공개용 검증 보고서](docs/showcase.md) · [배포 가이드](docs/beta.md)
 
@@ -46,10 +46,12 @@
 
 ## 월별 시뮬레이터 체험 순서
 
-1. 차트에서 월별 평가액을 원금과 비교합니다. 마우스, 터치, 키보드 방향키와 Home, End, Esc를 지원합니다. 차트 기간은 표시 범위만 바꾸며 정산표는 투자 종료일을 기준으로 합니다.
-2. 투자 조건에서 최대 5개 종목과 비중, 초기 투자금, 월 적립금, 기간, 환율 및 세후 추정 여부를 선택합니다. 브라우저에 최대 20개 조건을 보관할 수 있습니다. v0.1의 저장 원본은 유지하며 이전 가상 매도세율은 사용하지 않습니다.
-3. ‘매도 후 수령액’을 펼쳐 원천세, 재투자 원가, 양도세와 환율 효과를 확인합니다. ‘거래 원장’에서 월별 거래를 열거나 전체 JSON으로 조건, 가상 가격, 정책 버전, 거래, 평가 내역을 내려받을 수 있습니다. 파일에 본인의 입력 금액이 포함되므로 공유 전에 확인하세요.
-4. ‘최대 하락률’을 누르면 입금에 따른 잔고 증가를 제외한 원화 수익 지수로 월말 고점과 저점, 회복 기간을 봅니다. 회복 전까지는 한 사건으로 묶습니다.
+1. 첫 화면에서 계산 방식을 고릅니다. ‘가상 과거 재현’은 월별 가상 경로, ‘미래 가정’은 직접 정한 연 가격수익률로 계산하며 종목과 금액은 그대로 둡니다. ‘일별 자료로 재현’은 같은 금액·비중·기간 길이로 일별 분석을 엽니다. 자료에 없는 종목이나 짧은 기간은 대신 사용한 값을 알림으로 보여주며 몰래 바꾸지 않습니다. 주가와 환율의 출처는 각각 따로 표시합니다.
+2. 차트 아래에서 납입 원금 → 매도 전 평가액 → 모두 팔면 받는 돈을 차례로 비교합니다. 세후 금액을 계산할 수 없으면 이유와 해결 방법을 같은 자리에 표시합니다.
+3. 차트에서 월별 평가액을 원금과 비교합니다. 마우스, 터치, 키보드 방향키와 Home, End, Esc를 지원합니다. 차트 기간은 표시 범위만 바꾸며 정산표는 투자 종료일을 기준으로 합니다.
+4. 투자 조건에서 최대 5개 종목과 비중, 초기 투자금, 월 적립금, 기간, 환율 및 세후 추정 여부를 선택합니다. 입력 오류는 고칠 항목과 방법을 알려줍니다. 브라우저에 최대 20개 조건을 보관할 수 있습니다. v0.1의 저장 원본은 유지하며 이전 가상 매도세율은 사용하지 않습니다.
+5. ‘매도 후 수령액’을 펼쳐 원천세, 재투자 원가, 양도세와 환율 효과를 확인합니다. ‘거래 원장’에서 월별 거래를 열거나 전체 JSON으로 조건, 가상 가격, 정책 버전, 거래, 평가 내역을 내려받을 수 있습니다. 파일에 본인의 입력 금액이 포함되므로 공유 전에 확인하세요.
+6. ‘최대 하락률’을 누르면 입금에 따른 잔고 증가를 제외한 원화 수익 지수로 월말 고점과 저점, 회복 기간을 봅니다. 회복 전까지는 한 사건으로 묶습니다.
 
 ## 실행과 검증
 
@@ -72,7 +74,8 @@ npm run check
 | `npm run build` | TypeScript 타입 검사 및 Vite 정적 빌드 |
 | `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs) |
 | `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py) |
-| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
+| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
+| `node scripts/compare-builds.mjs <기준> <변경>` | [화면만 바꾼 변경 대조](scripts/compare-builds.mjs): 두 빌드에 같은 월별 조건 7개와 일별 예시 2개를 넣어 내보낸 원장 JSON, 정산표, 일별 손익이 같은지 확인 |
 | `npm run release` | 전체 검사 후 [공개 파일 목록](release-files.txt)에 맞춰 소스, 정적 웹 파일, 공개용 보고서를 별도 ZIP으로 생성 |
 | `npm run deploy:check` | Cloudflare Wrangler 업로드 모의 실행 |
 | `npm run preview:beta` 및 `npm run smoke` | [운영 환경 검사](scripts/smoke.mjs)로 모바일·데스크톱 화면과 응답 헤더, 경로 차단 확인 |
@@ -90,6 +93,7 @@ npm run check
 - [src/Chart.tsx](src/Chart.tsx)는 원금 대비 단순 손익률을 표시합니다. [src/Statement.tsx](src/Statement.tsx)는 월말 입금과 매도 전 평가액을 일치시키는 월 내부수익률을 연환산해 보여줍니다. 별도로 매월 납입 직전 평가액을 직전 월말 잔고로 나눈 성장배수를 연결해 누적 시간가중 수익률을 구합니다. 원화 환율 효과는 모든 납입과 배당을 시작 환율로 다시 계산한 계좌와의 평가액 차이입니다.
 - [src/drawdown.ts](src/drawdown.ts)는 분석 기준일 이후의 가격과 분할을 먼저 제외하고 최대 30년간 관측 고점과 하락 사건을 계산합니다. [src/RiskView.tsx](src/RiskView.tsx)와 [src/RiskPlot.tsx](src/RiskPlot.tsx)는 기간별 통계, 사건별 상세 정보와 차트를 표시합니다.
 - [src/themeCatalog.ts](src/themeCatalog.ts)는 테마별 ETF의 운용사 공시 값과 기준일·출처를 담고, [src/Themes.tsx](src/Themes.tsx)가 비교 화면을 그립니다. 가격이나 수익률은 담지 않습니다.
+- [src/Flow.tsx](src/Flow.tsx)는 계산 방식 선택, 자료 출처 표시, 원금 → 평가액 → 매도 후 수령액 요약을 그립니다. 값은 기존 원장 결과를 그대로 표시하며 새로 계산하지 않습니다.
 - [src/Editor.tsx](src/Editor.tsx)와 [src/main.tsx](src/main.tsx)는 입력, 저장 및 화면 전환을 관리합니다. [Cloudflare 정적 자산 배포](docs/beta.md)에 맞춰 구성했으며 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. 라이브러리·폰트 고지는 [public/licenses](public/licenses)에 있습니다.
 
 ## 지원 범위

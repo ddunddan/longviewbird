@@ -1497,3 +1497,199 @@ th {
 .capNote:empty {
   margin: 0;
 }
+/* Calculation modes, data origins and the principal → sale flow. */
+.modeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  margin: -8px 0 16px;
+}
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px;
+  padding: 4px;
+  background: #e9eef6;
+  border-radius: 13px;
+}
+.modes button {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  text-align: left;
+  min-height: 46px;
+  padding: 6px 15px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sub);
+}
+.modes button:hover {
+  background: #f4f7fb;
+}
+.modes b {
+  font-size: 14px;
+  font-weight: 650;
+}
+.modes small {
+  font-size: 11.5px;
+  font-weight: 470;
+  color: var(--sub);
+}
+.modes [aria-pressed='true'],
+.modes [aria-pressed='true']:hover {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 1px 4px #1a2f5c1a;
+}
+.dataSources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.dataSources div {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.dataSources dt {
+  font-weight: 650;
+  color: var(--ink);
+}
+.dataSources dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 340px;
+}
+.stats.flow {
+  grid-template-columns: repeat(4, 1fr);
+}
+.stats.flow > * {
+  position: relative;
+  align-content: start;
+  gap: 6px;
+}
+.stats.flow > * + * {
+  padding-left: 26px;
+}
+.stats.flow small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sub);
+  font-weight: 450;
+}
+.stats.flow .step {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: -10px;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #fbfcff;
+  color: var(--blue);
+}
+.stats.flow > * + *:not(:last-child) {
+  padding-right: 14px;
+}
+.stats.flow > *:first-child {
+  padding-right: 14px;
+}
+.stats.flow .unavailable b {
+  color: var(--sub);
+  font-size: 18px;
+}
+.stats.flow .unavailable .link {
+  justify-self: start;
+  padding: 0;
+  min-height: 26px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.stats.flow .drop {
+  border-left: 1px dashed var(--line);
+}
+@media (max-width: 900px) {
+  .stats.flow b {
+    font-size: 18px;
+  }
+}
+@media (max-width: 720px) {
+  .modeBar {
+    margin: 0 0 12px;
+    gap: 8px;
+  }
+  .modes {
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 3px;
+  }
+  .modes button {
+    justify-items: center;
+    text-align: center;
+    padding: 5px 4px;
+  }
+  .modes b {
+    font-size: clamp(11.5px, 3.4vw, 13.5px);
+  }
+  .modes small {
+    font-size: 10.5px;
+  }
+  .dataSources {
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+    width: 100%;
+  }
+  .dataSources dd {
+    max-width: none;
+    white-space: normal;
+  }
+  .stats.flow {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+  }
+  .stats.flow > *,
+  .stats.flow > * + * {
+    display: grid;
+    padding: 0 0 0 14px;
+    border-left: 1px solid var(--line);
+  }
+  .stats.flow > :nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .stats.flow .step {
+    display: none;
+  }
+  .stats.flow b {
+    font-size: 16px;
+  }
+  .stats.flow small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .stats.flow {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+  }
+  .stats.flow > *,
+  .stats.flow > * + *,
+  .stats.flow > :nth-child(odd) {
+    display: grid;
+    padding: 0;
+    border: 0;
+  }
+}
+/* `.breakdown { padding: 0 }` above also removed the card padding here. */
+.events.breakdown {
+  padding: 24px var(--pad) 12px;
+}

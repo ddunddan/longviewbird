@@ -6,12 +6,10 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
-  Coins,
   FlaskConical,
   PanelLeftOpen,
   Pencil,
   SlidersHorizontal,
-  Wallet,
   Database,
   ListChecks,
 } from 'lucide-react'
@@ -32,6 +30,7 @@ import { Sheet, type Overlay } from './Sheet'
 import { Daily } from './Daily'
 import { Themes, ThemeCriteria } from './Themes'
 import { BetaNotice } from './BetaNotice'
+import { ModeBar, Outcome, type Final, type Mode } from './Flow'
 import { Wordmark } from './BirdBrand'
 import './style.css'
 import './bird.css'
@@ -111,6 +110,8 @@ function App() {
   const explore = route.startsWith('#themes')
   // A ticker chosen in the theme catalog, preselected when daily data has it.
   const [focus, setFocus] = useState<string | null>(null)
+  // The monthly plan handed to the daily view, so amounts are not retyped.
+  const [carry, setCarry] = useState<Plan | null>(null)
   const go = (hash: string) => {
     location.hash = hash
     setRoute(hash)
@@ -165,6 +166,38 @@ function App() {
     window.scrollTo(0, 0)
   }
   const worst = events[0]
+  // Switching between past and future keeps every other condition. The daily
+  // view receives the plan and reports what it could not reuse.
+  const choose = (mode: Mode) => {
+    if (mode === 'daily') {
+      setFocus(null)
+      setCarry(plan)
+      go('#daily')
+      return
+    }
+    page(false)
+    update({ ...plan, future: mode === 'future' })
+    fail('')
+  }
+  const final: Final =
+    last.takeHome !== null
+      ? {
+          amount: fmt(last.takeHome) + '원',
+          note: '예상 양도세 ' + fmt(last.capitalTax ?? 0) + '원 차감',
+        }
+      : plan.tax !== 'standard'
+        ? {
+            reason: '세후 추정을 끈 조건입니다.',
+            fix: '투자 조건의 세후 수령액 추정에서 기본 가정을 고르면 계산합니다.',
+            action: ['조건 수정', edit],
+          }
+        : {
+            reason:
+              last.limitYear +
+              '년 세전 배당이 2천만원을 넘어 종합과세 정보가 필요합니다.',
+            fix: '투자금이나 기간을 줄이면 계산할 수 있습니다.',
+            action: ['조건 수정', edit],
+          }
   return (
     <>
       <a
@@ -267,6 +300,9 @@ function App() {
       )}
       {daily ? (
         <Daily
+          carry={focus ? null : carry}
+          clearCarry={() => setCarry(null)}
+          choose={choose}
           overlay={overlay}
           open={open}
           showRisk={drawdown}
@@ -277,6 +313,7 @@ function App() {
         <Themes
           criteria={() => open('테마 선정 기준')}
           analyze={(ticker) => {
+            setCarry(null)
             setFocus(ticker)
             go('#risk')
           }}
@@ -321,8 +358,8 @@ function App() {
                     <Pencil size={15} />
                   </span>
                   <span className="terms">
-                    {plan.future ? '미래 가정' : '가상 과거'} · {plan.years}년{' '}
-                    <i /> 초기 {fmt(plan.initial)}만원 <i /> 매월{' '}
+                    {plan.future && '연 ' + plan.rate + '% 가정 · '}
+                    {plan.years}년 <i /> 초기 {fmt(plan.initial)}만원 <i /> 매월{' '}
                     {fmt(plan.monthly)}만원
                   </span>
                 </span>
@@ -353,6 +390,28 @@ function App() {
               </button>
             </section>
             {error && <p role="alert">{error}</p>}
+            {!risk && (
+              <ModeBar
+                mode={plan.future ? 'future' : 'past'}
+                choose={choose}
+                sources={
+                  plan.future
+                    ? [
+                        ['가격', '연 ' + plan.rate + '% 직접 가정 · 배당 제외'],
+                        ['환율', '1달러당 1,400원 고정'],
+                      ]
+                    : [
+                        ['주가·배당', '가상 월별 경로 · 실제 종목과 무관'],
+                        [
+                          '환율',
+                          plan.fixed
+                            ? '1달러당 1,400원 고정'
+                            : '가상 월별 환율',
+                        ],
+                      ]
+                }
+              />
+            )}
             {risk && (
               <div className="monthBack">
                 <button className="link" onClick={() => page(false)}>
@@ -371,63 +430,52 @@ function App() {
                 usd={usd}
                 setUsd={setUsd}
               />
-              <div
-                className={
-                  'stats ' +
-                  (!risk &&
-                  ((usd ? last.usdPaid : last.paid) >= 1e9 ||
-                    (usd ? last.usdDiv : last.netDiv) >= 1e9)
-                    ? 'stack'
-                    : '')
-                }
-                aria-label="전체 투자 기간 요약"
-              >
-                {risk ? (
-                  <>
-                    <div>
-                      <span>최대 하락률</span>
-                      <b className="negative">{pct(worst?.low.drop ?? 0)}</b>
-                    </div>
-                    <div>
-                      <span>하락 사건</span>
-                      <b>{events.length}건</b>
-                    </div>
-                    <div>
-                      <span>미회복</span>
-                      <b>{events.filter((e) => !e.recovered).length}건</b>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div>
-                      <span>
-                        <Wallet />
-                        납입 원금
-                      </span>
-                      <b>
-                        {usd ? '$' + fmt(last.usdPaid) : fmt(last.paid) + '원'}
-                      </b>
-                    </div>
-                    <div>
-                      <span>
-                        <Coins />
-                        재투자 순배당
-                      </span>
-                      <b>
-                        {usd ? '$' + fmt(last.usdDiv) : fmt(last.netDiv) + '원'}
-                      </b>
-                    </div>
-                    <button className="bare" onClick={() => page(true)}>
-                      <span>
-                        <ArrowDownRight />
-                        {usd ? '원화 낙폭' : '최대 하락률'}
-                        <ChevronRight />
-                      </span>
-                      <b className="negative">{pct(worst?.low.drop ?? 0)}</b>
-                    </button>
-                  </>
-                )}
-              </div>
+              {risk ? (
+                <div className="stats" aria-label="전체 투자 기간 요약">
+                  <div>
+                    <span>최대 하락률</span>
+                    <b className="negative">{pct(worst?.low.drop ?? 0)}</b>
+                  </div>
+                  <div>
+                    <span>하락 사건</span>
+                    <b>{events.length}건</b>
+                  </div>
+                  <div>
+                    <span>미회복</span>
+                    <b>{events.filter((e) => !e.recovered).length}건</b>
+                  </div>
+                </div>
+              ) : (
+                <Outcome
+                  stack={(usd ? last.usd : last.value) >= 1e10}
+                  paid={usd ? '$' + fmt(last.usdPaid) : fmt(last.paid) + '원'}
+                  value={usd ? '$' + fmt(last.usd) : fmt(last.value) + '원'}
+                  valueNote={
+                    plan.future
+                      ? '배당 제외 · 가격 변화만 반영'
+                      : '재투자 순배당 ' +
+                        (usd
+                          ? '$' + fmt(last.usdDiv)
+                          : fmt(last.netDiv) + '원') +
+                        ' 포함'
+                  }
+                  final={
+                    usd && 'amount' in final
+                      ? { ...final, note: '원화 기준 · ' + final.note }
+                      : final
+                  }
+                >
+                  <button className="bare drop" onClick={() => page(true)}>
+                    <span>
+                      <ArrowDownRight />
+                      {usd ? '원화 낙폭' : '최대 하락률'}
+                      <ChevronRight />
+                    </span>
+                    <b className="negative">{pct(worst?.low.drop ?? 0)}</b>
+                    <small>고점 대비 · 월말 기준</small>
+                  </button>
+                </Outcome>
+              )}
             </article>
             {risk ? (
               <section className="events surface">

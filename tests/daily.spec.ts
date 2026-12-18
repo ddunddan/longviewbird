@@ -10,7 +10,16 @@ test('가상 일별 분석, 월말 투자 조건, 실제 관측일 탐색 및 �
   const chart = page.getByRole('slider', { name: '일별 그래프 탐색' })
   await expect(chart).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
-  await expect(page.locator('.daily .terms')).toContainText('가상 주가')
+  await expect(page.locator('.daily .terms')).toContainText('2015-01 – 2026-11')
+  // Prices and the exchange rate name their own origins.
+  const sources = page.locator('.daily .dataSources')
+  await expect(sources).toContainText('주가·배당가상 예시 종목')
+  await expect(sources).toContainText('환율미국 연준 H.10 실제 환율')
+  await expect(
+    page.getByRole('group', { name: '계산 방식' }).getByRole('button', {
+      name: /일별 자료로 재현/,
+    }),
+  ).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.daily .dataset').first()).toContainText('H.10')
   await page.screenshot({ path: 'docs/daily-' + info.project.name + '.png' })
   const audit = await new AxeBuilder({ page })

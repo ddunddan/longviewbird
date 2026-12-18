@@ -9,6 +9,38 @@ import {
   type Plan,
   type Ticker,
 } from './demo'
+/**
+ * Validation stays in problem(); this only turns its answer into a message
+ * that names the field and the fix.
+ */
+export function explain(p: Plan) {
+  const base = problem(p)
+  if (!base) return ''
+  const items = p.holdings
+  if (!items.length) return base
+  const blank = items.find((h) => !Number.isFinite(h.weight))
+  if (blank)
+    return `${blank.id} 비중이 비어 있습니다. 숫자를 넣거나 종목을 빼 주세요.`
+  const odd = items.find((h) => !Number.isInteger(h.weight) || h.weight <= 0)
+  if (odd)
+    return `${odd.id} 비중을 1 이상의 정수로 입력하거나 종목을 빼 주세요.`
+  const total = items.reduce((n, h) => n + h.weight, 0)
+  if (total !== 100)
+    return `비중 합계가 ${total}%입니다. ${100 - total}%를 더 배분하거나 ‘균등 배분’을 눌러 주세요.`
+  const money = [
+    ['초기 투자금', p.initial],
+    ['월 적립금', p.monthly],
+  ] as const
+  const wrong = money.find(
+    ([, v]) => !Number.isInteger(v) || v < 0 || v > 100000,
+  )
+  if (wrong) return `${wrong[0]}을 0~100,000만원의 정수로 입력해 주세요.`
+  if (!(p.initial + p.monthly))
+    return '초기 투자금과 월 적립금이 모두 0원입니다. 한 곳 이상에 금액을 넣어 주세요.'
+  if (!Number.isFinite(p.rate) || p.rate < -50 || p.rate > 50)
+    return '연 가격수익률은 −50~50% 사이로 입력해 주세요.'
+  return base
+}
 export function SymbolIcon({ id }: { id: Ticker }) {
   return (
     <i
@@ -37,7 +69,7 @@ export function Editor({
   }
   const items = draft.holdings
   const total = items.reduce((a, b) => a + b.weight, 0)
-  const message = problem(draft)
+  const message = explain(draft)
   const candidates = (Object.keys(assets) as Ticker[]).filter(
     (id) =>
       !items.some((h) => h.id === id) &&
@@ -74,7 +106,7 @@ export function Editor({
     >
       <div className="editor">
         <div className="seg">
-          {['가상 과거 경로', '미래 가정'].map((t, i) => (
+          {['가상 과거 재현', '미래 가정'].map((t, i) => (
             <button
               key={t}
               type="button"

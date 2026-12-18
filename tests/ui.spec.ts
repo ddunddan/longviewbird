@@ -89,7 +89,10 @@ test('월별 탐색 및 통화와 기간 전환', async ({ page }) => {
 })
 test('미래 가정 0% · 1년간 매월 50만원, 초기 1000만원', async ({ page }) => {
   await page.locator('.edit').click()
-  await page.getByRole('button', { name: '미래 가정' }).click()
+  await page
+    .locator('dialog')
+    .getByRole('button', { name: '미래 가정' })
+    .click()
   await page.locator('dialog').getByText('1년', { exact: true }).click()
   await page.getByLabel(/연 가격수익률/).fill('0')
   await page.locator('.primary').click()
@@ -164,7 +167,10 @@ test('세후 내역·원장 접근성, 월 선택과 내보낸 원장 대조', a
 
 test('미래 일시금 1천만원, 1년 50%의 공제와 추정 제외', async ({ page }) => {
   await page.locator('.edit').click()
-  await page.getByRole('button', { name: '미래 가정' }).click()
+  await page
+    .locator('dialog')
+    .getByRole('button', { name: '미래 가정' })
+    .click()
   await page.locator('dialog').getByText('1년', { exact: true }).click()
   await page.getByLabel(/연 가격수익률/).fill('50')
   await page.getByLabel(/월 적립금/).fill('0')
