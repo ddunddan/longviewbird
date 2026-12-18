@@ -79,6 +79,7 @@ tests/drawdown.test.mjs
 tests/engine.test.mjs
 tests/flow.spec.ts
 tests/market.test.mjs
+tests/parity.test.mjs
 tests/risk.spec.ts
 tests/themes.spec.ts
 tests/themes.test.mjs

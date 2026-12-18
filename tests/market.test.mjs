@@ -183,3 +183,88 @@ test('daily asset series are never part of the public deployment', () => {
     )
   }
 })
+
+test('no dividend rights, estimates or payment checks before the first funded close', () => {
+  const m = fixture()
+  const a = m.instruments.XYZ
+  a.dividends = [
+    { date: '2024-02-01', perShare: '1', payDate: null },
+    { date: '2024-02-29', perShare: '2', payDate: '2024-05-03' },
+    { date: '2024-03-01', perShare: '3', payDate: null },
+  ]
+  const zero = { ...plan, initial: 0 }
+  const result = backtest(parseMarket(m), zero)
+  assert.deepEqual([result.assumed, result.pending], [1, 0])
+  assert.equal(result.rows.at(-1).grossDiv, 3000)
+  a.dividends[0].payDate = '2024-02-03'
+  assert.doesNotThrow(() => backtest(parseMarket(m), zero))
+  assert.throws(() => backtest(m, plan), /지급일 종가/)
+})
+
+test('reject declared adjusted input at file and symbol level before applying actions', () => {
+  for (const scope of ['file', 'symbol']) {
+    const m = fixture()
+    const a = m.instruments.XYZ
+    a.dividends.push({ date: '2024-02-29', perShare: '1', payDate: null })
+    const record = scope === 'file' ? m : a
+    record.priceBasis = 'adjusted'
+    assert.throws(() => parseMarket(m), /원종가/)
+    assert.throws(() => backtest(m, plan), /원종가/)
+    record.priceBasis = 'raw'
+    assert.equal(backtest(parseMarket(m), plan).rows.at(-1).grossDiv, 10000)
+  }
+})
+
+test('identical price columns with a dividend require confirmation of raw closes', () => {
+  const m = fixture()
+  const a = m.instruments.XYZ
+  a.adjusted = Object.fromEntries(m.sessions.map((d) => [d, '100.00']))
+  a.dividends.push({ date: '2024-02-29', perShare: '1', payDate: null })
+  assert.throws(() => parseMarket(m), /수정종가/)
+  assert.throws(() => backtest(m, plan), /수정종가/)
+  a.priceBasis = 'raw'
+  assert.equal(backtest(parseMarket(m), plan).rows.at(-1).grossDiv, 10000)
+})
+
+test('XIRR is not limited to a log growth of 40 on short paths', () => {
+  const m = fixture()
+  m.instruments.XYZ.prices['2024-02-29'] = '3000'
+  const result = backtest(parseMarket(m), { ...plan, end: '2024-02' })
+  const expected = 30 ** (365 / 29) - 1
+  assert.ok(Math.abs(result.investorAnnual / expected - 1) < 1e-12)
+})
+
+test('an unrepresentable XIRR is distinct from having no holding period', () => {
+  const m = fixture()
+  m.instruments.XYZ.prices['2024-02-29'] = '0.001'
+  const result = backtest(parseMarket(m), { ...plan, end: '2024-02' })
+  assert.equal(result.investorAnnual, null)
+  assert.equal(result.rateIssue, 'precision')
+  assert.equal(
+    backtest(m, { ...plan, start: '2024-03', initial: 0 }).rateIssue,
+    'duration',
+  )
+})
+
+test('a common period cannot use disjoint histories, missing sessions or an unfinished month', () => {
+  const m = fixture()
+  const other = structuredClone(m.instruments.XYZ)
+  m.instruments.NEW = other
+  for (const d of m.sessions) {
+    const a = d < '2024-03-01' ? other : m.instruments.XYZ
+    delete a.prices[d]
+    delete a.adjusted[d]
+  }
+  parseMarket(m)
+  assert.throws(
+    () => backtest(m, { ...plan, weights: { XYZ: 50, NEW: 50 } }),
+    /공통/,
+  )
+  assert.equal(backtest(m, { ...plan, end: '2024-02' }).last, '2024-02-29')
+  const recent = { ...plan, weights: { NEW: 100 }, start: '2024-03' }
+  assert.equal(backtest(m, recent).last, '2024-04-30')
+  assert.throws(() => backtest(m, { ...recent, end: '2024-05' }), /공통/)
+  delete other.prices['2024-04-30']
+  delete other.adjusted['2024-04-30']
+  assert.throws(() => backtest(parseMarket(m), recent), /2024-04-30/)
+})

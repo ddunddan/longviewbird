@@ -1,14 +1,17 @@
+import { Decimal } from 'decimal.js'
 import { runLedger, type Frame } from './engine.ts'
 import type { Row } from './demo.ts'
 
 type Series = Record<string, string>
 type Instrument = {
+  priceBasis?: 'raw'
   prices: Series
   adjusted: Series
   splits: Series
   dividends: { date: string; payDate: string | null; perShare: string }[]
 }
 export type Market = {
+  priceBasis?: 'raw'
   version: 1
   asOf: string
   source: string
@@ -53,6 +56,26 @@ function checkSeries(series: Series, name: string) {
       name + '의 ' + d + ' 값이 잘못되었습니다.',
     )
   }
+}
+// Older v1 files rely on the schema's raw-close convention. A declared
+// adjustment is never safe, even if there are no events in this window.
+function checkBasis(m: Market, id: string) {
+  const a = m.instruments[id]
+  ensure(
+    [m.priceBasis, a.priceBasis].every((v) => v === undefined || v === 'raw'),
+    id + ' 분할·배당 조정 전 원종가만 사용할 수 있습니다.',
+  )
+  if (m.priceBasis || a.priceBasis || !a.dividends.length) return
+  const dates = Object.keys(a.prices)
+  const first = dates.reduce((x, y) => (x < y ? x : y))
+  if (a.dividends.some((e) => e.date > first))
+    ensure(
+      dates.some(
+        (d) => !a.adjusted[d] || !new Decimal(a.prices[d]).eq(a.adjusted[d]),
+      ),
+      id +
+        ' 배당이 있지만 원종가와 수정종가가 모두 같습니다. 원종가를 확인한 뒤 priceBasis를 "raw"로 지정해 주세요.',
+    )
 }
 function checkDividends(id: string, asset: Instrument) {
   const payments = new Map<string, Set<string | null>>()
@@ -135,6 +158,7 @@ export function parseMarket(raw: unknown): Market {
       id + ' 기업행사 자료가 올바르지 않습니다.',
     )
     checkDividends(id, a)
+    checkBasis(m, id)
   }
   return m
 }
@@ -176,20 +200,28 @@ function investorRate(frames: Frame[], value: number) {
       years: (finish - day(f.date)) / 365,
       amount: Number(f.deposit),
     }))
-  if (!flows.some((f) => f.years > 0)) return null
+  if (!flows.some((f) => f.years > 0))
+    return { investorAnnual: null, rateIssue: 'duration' as const }
+  const unavailable = { investorAnnual: null, rateIssue: 'precision' as const }
   const total = (logRate: number) =>
     flows.reduce((s, f) => s + f.amount * Math.exp(logRate * f.years), 0)
-  if (total(0) === value) return 0
+  if (total(0) === value) return { investorAnnual: 0, rateIssue: null }
   let low = -40,
-    high = 40
-  if (total(low) >= value || total(high) <= value) return null
+    high = Math.log(Number.MAX_VALUE / 100)
+  if (total(low) >= value || total(high) <= value) return unavailable
   for (let i = 0; i < 80; i++) {
     const mid = (low + high) / 2
     if (total(mid) < value) low = mid
     else high = mid
   }
   const rate = Math.expm1((low + high) / 2)
-  return rate > -1 ? rate : null
+  // Near -100%, rounding a valid log root to a JS rate can destroy it.
+  if (
+    rate <= -1 ||
+    Math.abs(total(Math.log1p(rate)) - value) > Math.max(0.01, value * 1e-12)
+  )
+    return unavailable
+  return { investorAnnual: rate, rateIssue: null }
 }
 
 export function backtest(market: Market, plan: Strategy) {
@@ -244,6 +276,8 @@ export function backtest(market: Market, plan: Strategy) {
     payments.add(close)
   }
   const first = byMonth.get(start)!.at(-1)!
+  // The first observation may precede ownership by a full month.
+  const firstBuy = initial ? first : byMonth.get(shift(start, 1))!.at(-1)!
   const last = dates.at(-1)!
   const sessions = dates.filter((d) => d >= first)
   const events = new Map<string, NonNullable<Frame['dividends']>>()
@@ -251,8 +285,9 @@ export function backtest(market: Market, plan: Strategy) {
     pending = 0
   for (const id of ids) {
     checkDividends(id, assets[id])
+    checkBasis(market, id)
     for (const e of assets[id].dividends) {
-      if (e.date <= first || e.date > last) continue
+      if (e.date <= firstBuy || e.date > last) continue
       if (e.payDate && e.payDate > last) {
         pending++
         continue
@@ -324,11 +359,10 @@ export function backtest(market: Market, plan: Strategy) {
       drop: b.unit / balances[peak].unit - 1,
     }
   })
-  const investorAnnual = investorRate(frames, rows.at(-1)!.value)
   return {
     rows,
     ledger,
-    investorAnnual,
+    ...investorRate(frames, rows.at(-1)!.value),
     carried,
     assumed,
     pending,

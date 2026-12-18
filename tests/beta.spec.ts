@@ -23,6 +23,7 @@ test('공통 및 종목별 기간 비교, 키보드와 단일 종목 복귀', as
   await expect(chart).toBeVisible()
   const rows = page.locator('.cmpRow')
   await expect(rows).toHaveCount(3)
+  await expect(rows.first()).toContainText('가격 CAGR')
   await expect(page.locator('.cmpBar')).toContainText('가상 주가')
   await expect(rows.first()).toContainText('2021-01-04')
   await page.evaluate(() => document.fonts.ready)
