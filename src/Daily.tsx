@@ -11,7 +11,15 @@ import {
 } from 'lucide-react'
 import { Chart } from './Chart'
 import { Sheet, type Overlay } from './Sheet'
-import { capWeight, fmt, pct, signed, type Plan } from './demo'
+import {
+  capWeight,
+  detailOf,
+  yearsOf,
+  fmt,
+  pct,
+  signed,
+  type Plan,
+} from './demo'
 import {
   coverage,
   monthNumber,
@@ -452,7 +460,8 @@ function adopt(next: Source, carry: Plan): Link {
   const found = ids.every((id) => market.instruments[id])
   const use = found ? ids : Object.keys(initialPlan.weights)
   const span = coverage(market, use)
-  const months = carry.years * 12
+  const months = yearsOf(carry) * 12
+  const detail = detailOf(carry)
   return {
     plan: {
       ...initialPlan,
@@ -461,13 +470,15 @@ function adopt(next: Source, carry: Plan): Link {
         : initialPlan.weights,
       initial: carry.initial * 10000,
       monthly: carry.monthly * 10000,
-      fixed: carry.fixed,
+      fixed: detail
+        ? detail.startFx === 1400 && detail.endFx === 1400
+        : carry.fixed,
       ...range(market, use, months),
     },
     ids,
     found,
     short: monthNumber(span.end) - monthNumber(span.start) < months,
-    years: carry.years,
+    years: yearsOf(carry),
     future: carry.future,
   }
 }
@@ -655,7 +666,9 @@ export function Daily({
             ? `자료가 ${link.years}년보다 짧아 있는 기간 전체(${link.plan.start} – ${link.plan.end})를 씁니다.`
             : `기간은 자료의 최근 ${link.years}년(${link.plan.start} – ${link.plan.end})입니다.`}
           {link.future &&
-            ' 일별 분석은 과거 자료만 계산하므로 미래 가정 수익률은 쓰지 않습니다.'}
+            (carry?.detail
+              ? ' 미래의 가격·배당·환율 경로는 적용하지 않습니다. 환율은 위에 표시된 기준을 사용합니다.'
+              : ' 일별 분석은 과거 자료만 계산하므로 미래 가정 수익률은 쓰지 않습니다.')}
         </p>
         <button className="link" onClick={clearCarry}>
           알림 닫기

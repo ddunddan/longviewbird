@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { ChevronDown, Download, Landmark, ListOrdered } from 'lucide-react'
-import { assets, fmt, signed, pct, type Plan, type simulate } from './demo'
+import {
+  assets,
+  detailOf,
+  fxLabel,
+  fmt,
+  signed,
+  pct,
+  type Plan,
+  type simulate,
+} from './demo'
 import { policy } from './engine'
 
 type Result = ReturnType<typeof simulate>
@@ -18,6 +27,7 @@ function Change({ value, usd = false }: { value: number; usd?: boolean }) {
   )
 }
 export function Notes({ plan }: { plan: Plan }) {
+  const forecast = detailOf(plan)
   return (
     <div className="notes">
       <h3>가상 데이터로 체험하는 시뮬레이터</h3>
@@ -32,10 +42,24 @@ export function Notes({ plan }: { plan: Plan }) {
         리밸런싱은 없습니다.
       </p>
       <p>
-        {plan.future
-          ? '입력한 포트폴리오 연 가격수익률을 월복리로 환산해 모든 종목에 적용합니다. 월 성장배수는 (1 + 연 수익률)의 12제곱근입니다. 배당은 제외합니다.'
-          : '가상 종가에 아래 연 세전 배당률의 1/12을 곱해 주당 배당을 만듭니다. 월말 납입 전 보유분에 대해 당일 지급하고, 미국 원천세 15%를 뺀 뒤 같은 종목을 매수합니다.'}
+        {forecast
+          ? '시작 가격은 종목당 100달러입니다. 각 종목에 배당을 제외한 연 가격수익률을 입력하고, 1에 연 수익률을 더한 값의 12제곱근을 매월 곱합니다. 월말 종가에 연 세전 배당률의 1/12을 곱해 주당 배당을 계산합니다. 당월 납입 전 보유분에만 지급하며 원천세 15%를 뺀 뒤 같은 종목에 재투자합니다.'
+          : plan.future
+            ? '입력한 포트폴리오 연 가격수익률을 월복리로 환산해 모든 종목에 적용합니다. 월 성장배수는 (1 + 연 수익률)의 12제곱근입니다. 배당은 제외합니다.'
+            : '가상 종가에 아래 연 세전 배당률의 1/12을 곱해 주당 배당을 만듭니다. 월말 납입 전 보유분에 대해 당일 지급하고, 미국 원천세 15%를 뺀 뒤 같은 종목을 매수합니다.'}
       </p>
+      {forecast && (
+        <p>
+          {forecast.years}년 동안 매달 같은 성장률과 배당률을 가정합니다. 실제
+          가격 변동이나 배당 변화를 예측하지 않습니다.{' '}
+          {Object.entries(forecast.rates)
+            .map(
+              ([id, r]) =>
+                id + ' 가격 ' + r.price + '% · 세전 배당 ' + r.dividend + '%',
+            )
+            .join(' / ')}
+        </p>
+      )}
       {!plan.future && (
         <p>
           {plan.holdings
@@ -59,9 +83,13 @@ export function Notes({ plan }: { plan: Plan }) {
         원화 기준이며 매도세 차감 전입니다.
       </p>
       <p>
-        {plan.fixed || plan.future
-          ? '환율은 1달러당 1,400원으로 고정합니다.'
-          : '시연용 월별 환율을 적용합니다.'}{' '}
+        {forecast
+          ? '원/달러 환율은 ' +
+            fxLabel(forecast) +
+            '입니다. 매월 시작 환율에 (종료 환율 ÷ 시작 환율)의 (경과 개월 ÷ 전체 개월) 제곱을 곱해 계산합니다.'
+          : plan.fixed || plan.future
+            ? '환율은 1달러당 1,400원으로 고정합니다.'
+            : '시연용 월별 환율을 적용합니다.'}{' '}
         달러 원금은 납입일마다 환전한 금액의 합입니다. 환율 효과는 같은 원화
         납입금을 시작 환율로 매번 환전하고 배당도 다시 계산한 경우와의 평가액
         차이입니다.
@@ -183,7 +211,7 @@ export function Report({
               계좌 평가액<b>{won(last.value)}</b>
             </div>
             <p>
-              {plan.future
+              {plan.future && !detailOf(plan)
                 ? '미래 가정은 배당과 배당 원천세를 제외합니다.'
                 : '원천세는 지급할 때 한 번만 차감합니다. 순배당으로 매수한 금액은 취득원가에 포함합니다.'}
             </p>

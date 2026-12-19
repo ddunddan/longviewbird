@@ -231,7 +231,9 @@ def compare(actual, expected, where, tolerance=D("5e-15")):
 
 
 def verify_demo(plan, data, rows, annual, where):
-    require(len(rows) == 12 * plan["years"] + 1, f"{where} monthly length")
+    detail = plan.get("detail") if plan["future"] else None
+    years = detail["years"] if detail else plan["years"]
+    require(len(rows) == 12 * years + 1, f"{where} monthly length")
     weights = {h["id"]: h["weight"] for h in plan["holdings"]}
     require(data["weights"] == weights, f"{where} allocation")
     start, monthly = (D(plan[k]) * 10000 for k in ("initial", "monthly"))
@@ -241,6 +243,23 @@ def verify_demo(plan, data, rows, annual, where):
     implied = sum(D(frame["deposit"]) * (1 + D(annual)) ** (D(end - n) / 12)
                   for n, frame in enumerate(data["frames"]))
     require(abs(implied - rows[-1]["value"]) < D(".01"), f"{where} investor IRR mismatch")
+    if detail:
+        # Closed form from user inputs alone. Each KRW deposit compounds at
+        # a different per-symbol rate, including net dividends and common FX.
+        fx_step = (D(detail["endFx"]) / D(detail["startFx"])) ** (ONE / end)
+        growth = {}
+        for symbol, rates in detail["rates"].items():
+            price = (ONE + D(rates["price"]) / 100) ** (ONE / 12)
+            reinvest = ONE + D(rates["dividend"]) * D(".85") / 1200
+            growth[symbol] = price * reinvest * fx_step
+        for n, (frame, row) in enumerate(zip(data["frames"], rows)):
+            require(D(frame["deposit"]) == (monthly if n else start), f"{where} deposit #{n}")
+            compare(row["fx"], D(detail["startFx"]) * fx_step**n, f"{where} FX #{n}")
+            for symbol, factor in growth.items():
+                series = n if factor == 1 else (factor**n - 1) / (factor - 1)
+                amount = D(weights[symbol]) / 100 * (start * factor**n + monthly * series)
+                compare(row["positions"][symbol]["value"], amount, f"{where} {symbol} #{n}")
+        return
     q = (1 + D(str(plan["rate"])) / 100) ** (ONE / 12)
     for n, (frame, row) in enumerate(zip(data["frames"], rows)):
         require(D(frame["deposit"]) == (monthly if n else start), f"{where} deposit #{n}")
@@ -268,6 +287,19 @@ def main():
     # The largest permitted monthly plan exposes binary IRR precision loss.
     plans += [dict(future=True, years=10, rate=r, initial=100000, monthly=100000)
               for r in (50, -50, 0.000001)]
+    for years, first, last, initial, monthly, price, dividend, other, other_div in [
+        (30, 1400, 1400, 1000, 50, 0, 0, 0, 0),
+        (1, 1000, 1440, 1000, 0, 0, 0, 0, 0),
+        (3, 1250, 1250, 0, 10, 0, 12, 0, 3),
+        (12, 1250, 1500, 1000, 50, 4.5, 2, -3, 1.25),
+        (7, 1500.65, 1234.56, 500, 0, -50, 0, -12.25, 4),
+        (30, 1000, 1375, 100, 12, 7, 0.7, -5, 2.2),
+    ]:
+        plans.append(dict(future=True, rate=37, detail=dict(
+            basis="price", years=years, startFx=first, endFx=last,
+            rates=dict(VOO=dict(price=price, dividend=dividend),
+                       QQQ=dict(price=other, dividend=other_div))),
+            initial=initial, monthly=monthly))
     paths = list(generated_paths())
     output = subprocess.check_output(
         ["node", "--experimental-strip-types", "--input-type=module", "-e", NODE],

@@ -10,6 +10,10 @@ docs/daily.md
 docs/drawdown.md
 docs/flow-desktop.png
 docs/flow-mobile.png
+docs/future-desktop.png
+docs/future-mobile.png
+docs/future-settings-desktop.png
+docs/future-settings-mobile.png
 docs/home-desktop.png
 docs/home-mobile.png
 docs/market-rights.md
@@ -53,6 +57,7 @@ src/CompareView.tsx
 src/Daily.tsx
 src/Editor.tsx
 src/Flow.tsx
+src/FutureFields.tsx
 src/RiskPlot.tsx
 src/RiskView.tsx
 src/Sheet.tsx
@@ -78,6 +83,8 @@ tests/daily.spec.ts
 tests/drawdown.test.mjs
 tests/engine.test.mjs
 tests/flow.spec.ts
+tests/future.spec.ts
+tests/future.test.mjs
 tests/market.test.mjs
 tests/parity.test.mjs
 tests/risk.spec.ts

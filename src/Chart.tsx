@@ -76,15 +76,21 @@ export function Chart({
   const axis = (n: number) =>
     risk
       ? (n ? '−' : '') + Number((n * 100).toFixed(2)) + '%'
-      : usd
-        ? '$' + (n >= 1000 ? +(n / 1000).toFixed(2) + 'k' : fmt(n))
-        : n >= 1e12
-          ? +(n / 1e12).toFixed(2) + '조'
-          : n >= 1e8
-            ? +(n / 1e8).toFixed(3) + '억'
-            : n >= 1e4
-              ? +(n / 1e4).toFixed(2) + '만'
-              : fmt(n)
+      : n >= (usd ? 1e8 : 1e15)
+        ? (usd ? '$' : '') +
+          n.toLocaleString('ko-KR', {
+            notation: 'compact',
+            maximumSignificantDigits: 3,
+          })
+        : usd
+          ? '$' + (n >= 1000 ? +(n / 1000).toFixed(2) + 'k' : fmt(n))
+          : n >= 1e12
+            ? +(n / 1e12).toFixed(2) + '조'
+            : n >= 1e8
+              ? +(n / 1e8).toFixed(3) + '억'
+              : n >= 1e4
+                ? +(n / 1e4).toFixed(2) + '만'
+                : fmt(n)
   const cursor = at ?? last
   const move = (clientX: number) =>
     setAt(

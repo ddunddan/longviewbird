@@ -1693,3 +1693,107 @@ th {
 .events.breakdown {
   padding: 24px var(--pad) 12px;
 }
+
+.futureModes {
+  margin-top: 12px;
+}
+.futureModes [aria-pressed='true'] {
+  color: var(--blue);
+}
+.futureFields {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.rateGrid {
+  display: grid;
+  grid-template-columns: 56px repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.rateLabels {
+  color: var(--sub);
+  font-size: 13px;
+  margin-top: 16px;
+}
+.rateGrid .number {
+  min-width: 0;
+  padding-inline: 9px;
+}
+.yearField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.yearField small {
+  font-weight: 450;
+  color: var(--sub);
+}
+.yearField .number {
+  width: 106px;
+  margin: 0 0 0 auto;
+}
+.futureSummary,
+.periodNotice {
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  text-align: left;
+  line-height: 1.6;
+  color: var(--sub);
+  background: white;
+}
+.futureSummary {
+  justify-content: space-between;
+  gap: 12px;
+}
+.futureSummary span b {
+  color: var(--ink);
+  margin-right: 8px;
+}
+.futureSummary > b {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.rateSummary {
+  display: inline-block;
+  margin-right: 14px;
+}
+.rateGrid .flipSign {
+  font-size: 18px;
+  color: var(--blue);
+  flex: 0 0 30px;
+  margin-left: -7px;
+  min-height: 40px;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+}
+@media (max-width: 720px) {
+  .futureSummary span b {
+    display: block;
+  }
+  .detailedPlan .breakdown > div {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .detailedPlan .breakdown b {
+    margin-left: auto;
+  }
+}
+@media (max-width: 370px) {
+  .rateGrid {
+    grid-template-columns: 47px 1.15fr 1fr;
+    gap: 6px;
+  }
+  .rateGrid .number {
+    padding-right: 6px;
+  }
+}

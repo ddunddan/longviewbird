@@ -1,9 +1,14 @@
+import { FutureFields, alignDetail } from './FutureFields'
 import { Mascot } from './BirdBrand'
 import { useState } from 'react'
 import { Plus, RotateCcw, Search, X, Check, ArrowRight } from 'lucide-react'
 import {
   assets,
   capWeight,
+  detailOf,
+  fxLabel,
+  yearsOf,
+  type FutureDetail,
   initial,
   problem,
   type Plan,
@@ -60,12 +65,28 @@ export function Editor({
   apply: (v: Plan) => void
 }) {
   const [draft, setDraft] = useState(plan)
+  const [paused, remember] = useState<FutureDetail>()
   const [query, search] = useState('')
   const [capped, note] = useState('')
   // Any other edit makes an earlier capping note stale.
   const patch = (p: Partial<Plan>) => {
     note('')
-    setDraft({ ...draft, ...p })
+    const next = { ...draft, ...p }
+    if (p.holdings && next.detail) next.detail = alignDetail(next, next.detail)
+    setDraft(next)
+  }
+  const detail = detailOf(draft)
+  function changeDetail(enabled: boolean) {
+    if (!enabled) {
+      remember(draft.detail)
+      patch({ detail: undefined })
+      return
+    }
+    const rate =
+      Number.isFinite(draft.rate) && Math.abs(draft.rate) <= 50
+        ? draft.rate
+        : initial.rate
+    patch({ rate, detail: alignDetail({ ...draft, rate }, paused) })
   }
   const items = draft.holdings
   const total = items.reduce((a, b) => a + b.weight, 0)
@@ -111,16 +132,52 @@ export function Editor({
               key={t}
               type="button"
               aria-pressed={draft.future === !!i}
-              onClick={() => patch({ future: !!i })}
+              onClick={() => {
+                if (!i && message) {
+                  if (draft.detail) remember(draft.detail)
+                  patch({
+                    future: false,
+                    detail: undefined,
+                    rate:
+                      Number.isFinite(draft.rate) && Math.abs(draft.rate) <= 50
+                        ? draft.rate
+                        : plan.rate,
+                  })
+                } else patch({ future: !!i })
+              }}
             >
               {t}
             </button>
           ))}
         </div>
+        {draft.future && (
+          <div
+            className="seg futureModes"
+            role="group"
+            aria-label="미래 가정 방식"
+          >
+            <button
+              type="button"
+              aria-pressed={!detail}
+              onClick={() => detail && changeDetail(false)}
+            >
+              간편 가정
+            </button>
+            <button
+              type="button"
+              aria-pressed={!!detail}
+              onClick={() => !detail && changeDetail(true)}
+            >
+              종목별 상세
+            </button>
+          </div>
+        )}
         <p className="hint">
-          {draft.future
-            ? '직접 정한 가격수익률을 전체에 적용합니다. 배당은 제외하며 환율은 1,400원으로 고정합니다.'
-            : '2015.12 – 2025.12 가상 월별 자료입니다. 종목별 실제 수익률과 무관합니다.'}
+          {detail
+            ? '종목별 가격과 배당, 공통 환율을 직접 정합니다. 결과는 예측이나 수익 보장이 아닙니다.'
+            : draft.future
+              ? '직접 정한 가격수익률을 전체에 적용합니다. 배당은 제외하며 환율은 1,400원으로 고정합니다.'
+              : '2015.12 – 2025.12 가상 월별 자료입니다. 종목별 실제 수익률과 무관합니다.'}
         </p>
         <h3>
           투자 종목 <small>{items.length} / 5</small>
@@ -253,32 +310,41 @@ export function Editor({
           {field('initial', '초기 투자금', '만원')}
           {field('monthly', '월 적립금', '만원')}
         </div>
-        <h3>투자 기간</h3>
-        <div className="seg">
-          {[1, 3, 5, 10].map((y) => (
-            <button
-              key={y}
-              type="button"
-              aria-pressed={y === draft.years}
-              onClick={() => patch({ years: y })}
-            >
-              {y}년
-            </button>
-          ))}
-        </div>
-        {draft.future ? (
-          field('rate', '연 가격수익률 가정', '%')
+        {detail ? (
+          <FutureFields
+            detail={detail}
+            update={(detail) => patch({ detail })}
+          />
         ) : (
-          <label>
-            환율
-            <select
-              value={Number(draft.fixed)}
-              onChange={(e) => patch({ fixed: e.target.value === '1' })}
-            >
-              <option value="0">가상 월별 환율</option>
-              <option value="1">1달러당 1,400원 고정</option>
-            </select>
-          </label>
+          <>
+            <h3>투자 기간</h3>
+            <div className="seg">
+              {[1, 3, 5, 10].map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  aria-pressed={y === draft.years}
+                  onClick={() => patch({ years: y })}
+                >
+                  {y}년
+                </button>
+              ))}
+            </div>
+            {draft.future ? (
+              field('rate', '연 가격수익률 가정', '%')
+            ) : (
+              <label>
+                환율
+                <select
+                  value={Number(draft.fixed)}
+                  onChange={(e) => patch({ fixed: e.target.value === '1' })}
+                >
+                  <option value="0">가상 월별 환율</option>
+                  <option value="1">1달러당 1,400원 고정</option>
+                </select>
+              </label>
+            )}
+          </>
         )}
         <label>
           계좌
@@ -303,7 +369,7 @@ export function Editor({
           </select>
         </label>
         <p className="hint">
-          {draft.future
+          {draft.future && !detail
             ? '미래 가정은 가격 변화만 계산하며 배당과 배당세를 제외합니다.'
             : '일반 배당에서 미국 원천세 15%를 뺀 뒤 재투자합니다.'}
           {draft.tax === 'standard'
@@ -317,6 +383,7 @@ export function Editor({
           type="button"
           onClick={() => {
             setDraft(initial)
+            remember(undefined)
             search('')
           }}
         >
@@ -359,12 +426,29 @@ export function Saved({
                 {p.holdings.map((h) => h.id + ' ' + h.weight + '%').join(' · ')}
               </b>
               <small>
-                {p.future ? '미래 ' + p.rate + '%' : '가상 과거'} · {p.years}년
-                · 초기 {p.initial}만원 · 월 {p.monthly}만원
+                {detailOf(p)
+                  ? '미래 상세'
+                  : p.future
+                    ? '미래 ' + p.rate + '%'
+                    : '가상 과거'}{' '}
+                · {yearsOf(p)}년 · 초기 {p.initial}만원 · 월 {p.monthly}만원
               </small>
+              {p.future && p.detail && (
+                <small>
+                  가격 / 배당 ·{' '}
+                  {Object.entries(p.detail.rates)
+                    .map(
+                      ([id, r]) =>
+                        id + ' ' + r.price + '% / ' + r.dividend + '%',
+                    )
+                    .join(' · ')}
+                </small>
+              )}
               <small>
-                {p.fixed || p.future ? '고정' : '변동'} 환율 ·{' '}
-                {p.tax === 'standard' ? '2026년 기본 가정' : '세후 추정 제외'}
+                {p.future && p.detail
+                  ? fxLabel(p.detail)
+                  : (p.fixed || p.future ? '고정' : '변동') + ' 환율'}{' '}
+                · {p.tax === 'standard' ? '2026년 기본 가정' : '세후 추정 제외'}
               </small>
             </button>
             <button

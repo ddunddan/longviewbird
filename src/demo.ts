@@ -19,7 +19,15 @@ export const assets = {
   SMH: ['반도체', 'ETF', '#8740ad', 1.5, 0.006],
 } as const
 export type Ticker = keyof typeof assets
+export type FutureDetail = {
+  basis: 'price'
+  years: number
+  startFx: number
+  endFx: number
+  rates: Record<string, { price: number; dividend: number }>
+}
 export type Plan = {
+  detail?: FutureDetail
   holdings: { id: Ticker; weight: number }[]
   initial: number
   monthly: number
@@ -28,6 +36,15 @@ export type Plan = {
   future: boolean
   rate: number
   tax: 'standard' | 'excluded'
+}
+// The legacy years/rate/fixed fields remain available when switching back.
+export const detailOf = (p: Plan) => (p.future ? p.detail : undefined)
+export const yearsOf = (p: Plan) => detailOf(p)?.years ?? p.years
+export function fxLabel(d: FutureDetail) {
+  const won = (n: number) => n.toLocaleString('ko-KR') + '원'
+  return d.startFx === d.endFx
+    ? won(d.startFx) + ' 고정'
+    : won(d.startFx) + ' → ' + won(d.endFx)
 }
 export const initial: Plan = {
   holdings: [
@@ -42,7 +59,14 @@ export const initial: Plan = {
   rate: 5,
   tax: 'standard',
 }
-export const fmt = (n: number) => Math.round(n).toLocaleString('ko-KR')
+// Very long compound scenarios can exceed the precision of a displayed integer.
+export const fmt = (n: number) =>
+  Math.abs(n) >= 1e15
+    ? n.toLocaleString('ko-KR', {
+        notation: 'compact',
+        maximumSignificantDigits: 6,
+      })
+    : Math.round(n).toLocaleString('ko-KR')
 export const signed = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '')
 export const pct = (n: number) =>
   signed(n) + (Math.abs(n) * 100).toFixed(2) + '%'
@@ -58,6 +82,41 @@ export function capWeight(value: number, others: number[]) {
 }
 export function name(p: Plan) {
   return p.holdings.map((h) => h.id + ' ' + h.weight + '%').join(' · ')
+}
+function checkDetail(d: FutureDetail, holdings: Plan['holdings']) {
+  // Treat stored conditions as untrusted. Never reinterpret a total return as
+  // price growth while also crediting dividends.
+  if (
+    !d ||
+    d.basis !== 'price' ||
+    Object.keys(d).length !== 5 ||
+    !d.rates ||
+    typeof d.rates !== 'object' ||
+    Array.isArray(d.rates) ||
+    Object.keys(d.rates).length !== holdings.length
+  )
+    return '보유 종목별로 배당을 뺀 가격수익률과 배당률을 입력해 주세요.'
+  if (!Number.isInteger(d.years) || d.years < 1 || d.years > 30)
+    return '상세 투자 기간은 1~30년의 정수로 입력해 주세요.'
+  const valid = (v: number, min: number, max: number, places: number) =>
+    Number.isFinite(v) &&
+    v >= min &&
+    v <= max &&
+    v === Number(v.toFixed(places))
+  for (const [label, v] of [
+    ['시작', d.startFx],
+    ['종료', d.endFx],
+  ] as const)
+    if (!valid(v, 1, 100000, 2))
+      return label + ' 환율은 1~100,000원, 소수 둘째 자리까지 입력해 주세요.'
+  for (const { id } of holdings) {
+    const r = d.rates[id]
+    if (!r || Object.keys(r).length !== 2 || !valid(r.price, -50, 50, 4))
+      return id + ' 연 가격수익률은 −50~50%, 소수 넷째 자리까지 입력해 주세요.'
+    if (!valid(r.dividend, 0, 100, 4))
+      return id + ' 연 세전 배당률은 0~100%, 소수 넷째 자리까지 입력해 주세요.'
+  }
+  return ''
 }
 export function problem(p: Plan) {
   if (!Array.isArray(p.holdings) || !p.holdings.length)
@@ -90,7 +149,7 @@ export function problem(p: Plan) {
     !['standard', 'excluded'].includes(p.tax)
   )
     return '수익률은 −50~50%로 입력하고 세금 조건을 확인해 주세요.'
-  return ''
+  return p.detail === undefined ? '' : checkDetail(p.detail, p.holdings)
 }
 const anchors = [
   1, 1.07, 1.09, 1.19, 1.17, 1.31, 1.4, 1.33, 1.47, 1.59, 1.65, 1.85, 1.95,
@@ -132,30 +191,48 @@ function observations(p: Plan): LedgerInput {
     p.holdings.map(({ id, weight }) => [id, weight]),
   )
   const frames: Frame[] = []
-  const q = new D(p.rate).div(100).plus(1).pow(new D(1).div(12))
-  for (let m = 0; m <= 12 * p.years; m++) {
-    const t = 120 - 12 * p.years + m
+  const detail = detailOf(p)
+  const months = 12 * yearsOf(p)
+  const monthlyGrowth = (rate: number) =>
+    new D(rate).div(100).plus(1).pow(new D(1).div(12))
+  const assumptions = p.holdings.map(({ id }) => ({
+    id,
+    growth: monthlyGrowth(detail ? detail.rates[id].price : p.rate),
+    annualYield: detail
+      ? new D(detail.rates[id].dividend).div(100)
+      : new D(p.future ? 0 : assets[id][4]),
+  }))
+  // A single USD/KRW path applies to every position. Pin both endpoints.
+  const fxStep =
+    detail && new D(detail.endFx).div(detail.startFx).pow(new D(1).div(months))
+  for (let m = 0; m <= months; m++) {
+    const t = 120 - months + m
     const date = new Date(
       Date.UTC(p.future ? 2026 : 2015, 12 + (p.future ? m : t), 0),
     )
       .toISOString()
       .slice(0, 10)
     const fx =
-      p.future || p.fixed
-        ? '1400'
-        : (1210 + 1.34 * t + 42 * Math.sin(t / 10) + 21 * noise(t)).toFixed(6)
+      detail && fxStep
+        ? (m === months
+            ? new D(detail.endFx)
+            : fxStep.pow(m).times(detail.startFx)
+          ).toFixed(24)
+        : p.future || p.fixed
+          ? '1400'
+          : (1210 + 1.34 * t + 42 * Math.sin(t / 10) + 21 * noise(t)).toFixed(6)
     const prices: Record<string, string> = {}
     const dividends: NonNullable<Frame['dividends']> = []
-    for (const { id } of p.holdings) {
+    for (const { id, growth, annualYield } of assumptions) {
       const price = p.future
-        ? q.pow(m).times(100)
+        ? growth.pow(m).times(100)
         : new D(level(t, id)).times(100)
       prices[id] = price.toFixed(24)
-      if (!p.future && m > 0)
+      if (m > 0 && annualYield.gt(0))
         dividends.push({
           id,
           payDate: date,
-          perShare: price.times(assets[id][4]).div(12).toFixed(24),
+          perShare: price.times(annualYield).div(12).toFixed(24),
         })
     }
     frames.push({
@@ -172,7 +249,7 @@ function observations(p: Plan): LedgerInput {
 // Deposits are nonnegative and equally spaced. Terminal value increases
 // monotonically with the monthly growth factor, so the positive root is unique.
 function annualIRR(plan: Plan, end: number) {
-  const n = plan.years * 12,
+  const n = yearsOf(plan) * 12,
     start = plan.initial * 10000,
     monthly = plan.monthly * 10000
   if (end === start + n * monthly) return 0

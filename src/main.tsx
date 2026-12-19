@@ -15,6 +15,9 @@ import {
 } from 'lucide-react'
 import {
   initial,
+  detailOf,
+  fxLabel,
+  yearsOf,
   episodes,
   fmt,
   pct,
@@ -65,6 +68,7 @@ function read(): Plan[] {
         future,
         rate,
         tax: saved === null ? 'standard' : item.tax,
+        detail: saved === null ? undefined : item.detail,
       }
       if (
         !problem(plan) &&
@@ -134,6 +138,8 @@ function App() {
   const [usd, setUsd] = useState(false)
   const [plans, setPlans] = useState(read)
   const [error, fail] = useState('')
+  const detail = detailOf(plan)
+  const years = yearsOf(plan)
   const result = useMemo(() => simulate(plan), [plan])
   const { rows } = result
   const events = useMemo(() => episodes(rows), [rows])
@@ -325,7 +331,7 @@ function App() {
             투자 조건
             <ChevronRight size={16} />
           </button>
-          <main id="main">
+          <main id="main" className={detail ? 'detailedPlan' : undefined}>
             <section className="plan">
               <button
                 className="edit bare"
@@ -335,7 +341,7 @@ function App() {
                     .map((h) => h.id + ' ' + h.weight + '%')
                     .join(', ') +
                   ', ' +
-                  plan.years +
+                  years +
                   '년, 초기 ' +
                   plan.initial +
                   '만원, 월 ' +
@@ -358,8 +364,10 @@ function App() {
                     <Pencil size={15} />
                   </span>
                   <span className="terms">
-                    {plan.future && '연 ' + plan.rate + '% 가정 · '}
-                    {plan.years}년 <i /> 초기 {fmt(plan.initial)}만원 <i /> 매월{' '}
+                    {detail
+                      ? '상세 · '
+                      : plan.future && '연 ' + plan.rate + '% 가정 · '}
+                    {years}년 <i /> 초기 {fmt(plan.initial)}만원 <i /> 매월{' '}
                     {fmt(plan.monthly)}만원
                   </span>
                 </span>
@@ -395,22 +403,66 @@ function App() {
                 mode={plan.future ? 'future' : 'past'}
                 choose={choose}
                 sources={
-                  plan.future
+                  detail
                     ? [
-                        ['가격', '연 ' + plan.rate + '% 직접 가정 · 배당 제외'],
-                        ['환율', '1달러당 1,400원 고정'],
+                        ['가격·배당', '종목별 직접 가정'],
+                        ['환율', fxLabel(detail)],
                       ]
-                    : [
-                        ['주가·배당', '가상 월별 경로 · 실제 종목과 무관'],
-                        [
-                          '환율',
-                          plan.fixed
-                            ? '1달러당 1,400원 고정'
-                            : '가상 월별 환율',
-                        ],
-                      ]
+                    : plan.future
+                      ? [
+                          [
+                            '가격',
+                            '연 ' + plan.rate + '% 직접 가정 · 배당 제외',
+                          ],
+                          ['환율', '1달러당 1,400원 고정'],
+                        ]
+                      : [
+                          ['주가·배당', '가상 월별 경로 · 실제 종목과 무관'],
+                          [
+                            '환율',
+                            plan.fixed
+                              ? '1달러당 1,400원 고정'
+                              : '가상 월별 환율',
+                          ],
+                        ]
                 }
               />
+            )}
+            {!risk && plan.future && (
+              <button className="futureSummary" onClick={edit}>
+                <span>
+                  {detail ? (
+                    <>
+                      <b>연 가격수익률 / 세전 배당률</b>
+                      {Object.entries(detail.rates).map(([id, r]) => (
+                        <span key={id} className="rateSummary">
+                          {id} {r.price}% / {r.dividend}%
+                        </span>
+                      ))}
+                    </>
+                  ) : (
+                    '투자 조건에서 종목별 가격·배당과 환율을 설정할 수 있어요.'
+                  )}
+                </span>
+                <b>
+                  가정 수정 <ChevronRight size={15} />
+                </b>
+              </button>
+            )}
+            {!risk &&
+              plan.detail &&
+              !plan.future &&
+              years !== plan.detail.years && (
+                <p className="periodNotice">
+                  가상 과거는 {years}년으로 계산합니다. 상세 가정{' '}
+                  {plan.detail.years}년은 미래 모드에서 유지됩니다.
+                </p>
+              )}
+            {detail && rows.some((r) => r.value >= 1e15 || r.cost >= 1e15) && (
+              <p className="periodNotice">
+                큰 금액은 반올림해 표시합니다. 1경은 10,000조입니다. 원 단위
+                내역은 거래 원장의 매수 금액을 확인하세요.
+              </p>
             )}
             {risk && (
               <div className="monthBack">
@@ -451,7 +503,7 @@ function App() {
                   paid={usd ? '$' + fmt(last.usdPaid) : fmt(last.paid) + '원'}
                   value={usd ? '$' + fmt(last.usd) : fmt(last.value) + '원'}
                   valueNote={
-                    plan.future
+                    plan.future && !detail
                       ? '배당 제외 · 가격 변화만 반영'
                       : '재투자 순배당 ' +
                         (usd
@@ -522,7 +574,11 @@ function App() {
               />
             )}
             <footer>
-              <span>가상 데이터 · 실제 투자 성과 및 세액과 다릅니다.</span>
+              <span>
+                {plan.future
+                  ? '직접 설정한 가정이며 미래 수익을 예측하거나 보장하지 않습니다.'
+                  : '가상 데이터 · 실제 투자 성과 및 세액과 다릅니다.'}
+              </span>
               <div>
                 {!risk && (
                   <button onClick={() => open('거래 원장')}>거래 원장</button>
