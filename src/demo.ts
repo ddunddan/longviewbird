@@ -192,6 +192,10 @@ function observations(p: Plan): LedgerInput {
   )
   const frames: Frame[] = []
   const detail = detailOf(p)
+  // Preserve the ledger's full fractional precision for detailed projections.
+  // Rounding per-share amounts early amplifies error when multiplied by shares
+  // and FX. Keep the legacy paths' exported decimal strings unchanged.
+  const places = detail ? 40 : 24
   const months = 12 * yearsOf(p)
   const monthlyGrowth = (rate: number) =>
     new D(rate).div(100).plus(1).pow(new D(1).div(12))
@@ -217,7 +221,7 @@ function observations(p: Plan): LedgerInput {
         ? (m === months
             ? new D(detail.endFx)
             : fxStep.pow(m).times(detail.startFx)
-          ).toFixed(24)
+          ).toFixed(places)
         : p.future || p.fixed
           ? '1400'
           : (1210 + 1.34 * t + 42 * Math.sin(t / 10) + 21 * noise(t)).toFixed(6)
@@ -227,12 +231,12 @@ function observations(p: Plan): LedgerInput {
       const price = p.future
         ? growth.pow(m).times(100)
         : new D(level(t, id)).times(100)
-      prices[id] = price.toFixed(24)
+      prices[id] = price.toFixed(places)
       if (m > 0 && annualYield.gt(0))
         dividends.push({
           id,
           payDate: date,
-          perShare: price.times(annualYield).div(12).toFixed(24),
+          perShare: price.times(annualYield).div(12).toFixed(places),
         })
     }
     frames.push({

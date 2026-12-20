@@ -73,6 +73,51 @@ test('dividend-only path reinvests once before each monthly contribution and rai
   assert.equal(noInitial.rows[2].grossDiv, 1000)
 })
 
+test('a repeating per-share dividend reaches the income limit without exceeding it', () => {
+  // KRW 300m × 80% / 12 = 20m. A second payment really exceeds the limit.
+  const p = scenario(0, 80)
+  p.initial = 30000
+  const { rows } = simulate(p)
+  assert.equal(rows[1].annualGross, 20000000)
+  assert.equal(rows[1].limitYear, null)
+  assert.equal(rows[1].takeHome, 317000000)
+  assert.equal(rows[2].limitYear, '2027')
+  assert.equal(rows[2].takeHome, null)
+})
+
+test('offsetting price and FX growth preserve an exact dividend boundary', () => {
+  // 0.8 × 1.25 = 1, so the initial KRW 1bn earns exactly 2% in January.
+  const p = scenario(-20, 24)
+  p.initial = 100000
+  p.detail.endFx = 1250
+  const { rows } = simulate(p)
+  assert.equal(rows[1].limitYear, null)
+  assert.equal(rows[1].takeHome, 1017000000)
+  assert.equal(rows[2].annualGross, 40340000)
+  assert.equal(rows[2].takeHome, null)
+})
+
+test('aggregate dividends distinguish one won below, at and above the limit', () => {
+  // Only 4% of KRW 300m varies by 0.0001 percentage point per year.
+  for (const [rate, gross, proceeds] of [
+    [79.9999, 19999999, 316999999.15],
+    [80, 20000000, 317000000],
+    [80.0001, 20000001, null],
+  ]) {
+    const p = scenario(0, rate)
+    p.initial = 30000
+    p.holdings = [
+      { id: 'VOO', weight: 4 },
+      { id: 'QQQ', weight: 96 },
+    ]
+    p.detail.rates.QQQ = { price: 0, dividend: 80 }
+    const january = simulate(p).rows[1]
+    assert.equal(january.annualGross, gross)
+    assert.equal(january.limitYear, proceeds === null ? '2027' : null)
+    assert.equal(january.takeHome, proceeds)
+  }
+})
+
 test('ticker-specific assumptions follow identifiers, not order or drifted weights', () => {
   const p = scenario(10)
   p.holdings = [
