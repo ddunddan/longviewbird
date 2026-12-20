@@ -10,7 +10,7 @@ function frame(
 }
 
 function simulate(frames, weights = { VOO: 100 }) {
-  return runLedger({ weights, frames })
+  return runLedger({ weights, frames, tax: 'standard' })
 }
 
 function near(actual, expected, tolerance = 1e-8) {
@@ -278,7 +278,13 @@ test('the gross dividend limit uses calendar-year payments even if entitlement c
   ])
   // The second entitlement is calculated on 202 shares, giving $10,100.
   // Each year's payments are below KRW 20 million.
-  amounts(rows[2], { grossDiv: 12000000, takeHome: 20200000 })
+  // The December quote excludes an unsettled distribution. Only the
+  // pre-sale valuation is known until payment in January.
+  amounts(rows[2], { grossDiv: 12000000, value: 20200000 })
+  assert.equal(rows[2].takeHome, null)
+  assert.equal(rows[2].unpaid, true)
+  assert.equal(rows[2].limitYear, null)
+  assert.equal(rows[3].annualGross, 10100000)
   amounts(rows[3], {
     grossDiv: 22100000,
     netDiv: 18785000,

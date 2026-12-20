@@ -6,6 +6,8 @@ docs/comparison-desktop.png
 docs/comparison-mobile.png
 docs/daily-desktop.png
 docs/daily-mobile.png
+docs/daily-tax-desktop.png
+docs/daily-tax-mobile.png
 docs/daily.md
 docs/drawdown.md
 docs/flow-desktop.png
@@ -62,6 +64,7 @@ src/RiskPlot.tsx
 src/RiskView.tsx
 src/Sheet.tsx
 src/Statement.tsx
+src/TaxFields.tsx
 src/Themes.tsx
 src/bird.css
 src/comparison.css
@@ -70,11 +73,13 @@ src/daily.worker.ts
 src/demo.ts
 src/drawdown.ts
 src/engine.ts
+src/example.ts
 src/main.tsx
 src/market.ts
 src/marketSource.ts
 src/risk.css
 src/style.css
+src/tax.ts
 src/themeCatalog.ts
 src/themes.css
 tests/beta.spec.ts
@@ -88,6 +93,8 @@ tests/future.test.mjs
 tests/market.test.mjs
 tests/parity.test.mjs
 tests/risk.spec.ts
+tests/tax.spec.ts
+tests/tax.test.mjs
 tests/themes.spec.ts
 tests/themes.test.mjs
 tests/ui.spec.ts

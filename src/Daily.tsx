@@ -1,3 +1,6 @@
+import { TaxFields } from './TaxFields'
+import { Settlement } from './Statement'
+import { policy } from './tax'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDownRight,
@@ -231,9 +234,21 @@ function Conditions({
             <option value="1">1달러당 1,400원 고정</option>
           </select>
         </label>
+        {source.example ? (
+          <TaxFields
+            daily
+            choice={draft}
+            change={(v) => set({ ...draft, ...v })}
+          />
+        ) : (
+          <p className="hint">
+            개인 자료에는 상품 과세 유형과 세무상 결제 환율 증빙이 없어 매도세를
+            추정하지 않습니다.
+          </p>
+        )}
         <p className="hint">
           월 마지막 관측 거래일에 소수점 매수합니다. 일반 배당 원천세 15% 가정,
-          지급일 미상 시 배당락일에 재투자합니다. 매도세는 추정하지 않습니다.
+          지급일 미상 시 배당락일에 재투자합니다.
         </p>
       </div>
       <div className="actions">
@@ -396,9 +411,27 @@ function Notes({ source, result }: { source: Source; result: Result }) {
       <p>
         배당락 직전 보유분의 일반 배당에서 15%를 차감하고 지급일 종가에
         재투자합니다. 지급일이 없는 {result.assumed}건은 배당락일에 재투자한
-        가정입니다. 종료 후 지급 예정 {result.pending}건은 제외합니다. 종목별
-        세무 분류와 개인별 세액을 확인할 수 없어 매도 후 세후 금액은 표시하지
-        않습니다.
+        가정입니다. 종료 후 지급 예정 {result.pending}건은 제외합니다. 세전
+        평가액은 배당 전액을 재투자해 따로 계산합니다.
+      </p>
+      <h3>세후 추정 · {policy.version}</h3>
+      <p>
+        가상 종목에 한해 투자 조건에서 모든 가정을 확인하면 매도세를 추정합니다.
+        개인 자료는 실제 과세 유형, 배당 귀속일과 결제 환율을 검증할 수
+        없습니다.
+      </p>
+      <p>
+        {policy.assumptions.join(' · ')}. 원천세를 뺀 순배당은 취득원가에
+        포함합니다. 원화 양도손익을 합산한 후 250만원까지 한 번 공제하고 국세
+        20%와 지방세 2%를 적용합니다. 연간 세전 배당이 2천만원을 초과하거나 미수
+        배당이 있으면 최종 금액은 표시하지 않습니다. {policy.reviewed} 확인 ·{' '}
+        <a
+          href="https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=13452&nttSn=1350977"
+          target="_blank"
+          rel="noreferrer"
+        >
+          국세청 해외주식과 세금
+        </a>
       </p>
       <h3>환율과 수익률</h3>
       <p>
@@ -534,7 +567,11 @@ export function Daily({
       w.onerror = () =>
         fail('일별 계산을 시작할 수 없습니다. 다시 불러와 주세요.')
     }
-    worker.current?.postMessage({ market: load, plan: next })
+    worker.current?.postMessage({
+      market: load,
+      example: source?.example,
+      plan: next,
+    })
   }
   async function load(f?: File) {
     const id = ++generation.current
@@ -804,11 +841,26 @@ export function Daily({
               (usd ? '$' + fmt(end.usdDiv) : won(end.netDiv)) +
               ' 포함'
             }
-            final={{
-              reason: '실제 종목의 세금 분류를 확인할 수 없습니다.',
-              fix: '세후 추정은 가상 과거 재현·미래 가정에서 봅니다.',
-              action: ['계산 기준 보기', guide],
-            }}
+            final={
+              end.takeHome !== null
+                ? {
+                    amount: won(end.takeHome),
+                    note:
+                      (usd ? '원화 기준 · ' : '') +
+                      '예상 양도세 ' +
+                      won(end.capitalTax!) +
+                      ' 차감',
+                  }
+                : {
+                    reason: result.assessment.reason,
+                    fix: source.example
+                      ? '가상 일반계좌 기준입니다.'
+                      : '매도 전까지의 분석을 제공합니다.',
+                    action: source.example
+                      ? ['조건 확인', edit]
+                      : ['계산 기준 보기', guide],
+                  }
+            }
           >
             <div className="drop">
               <span>
@@ -844,7 +896,10 @@ export function Daily({
               : '배당 지급일 기준으로 재투자합니다. '}
             {result.pending > 0 &&
               '종료 후 지급 예정 ' + result.pending + '건은 제외했습니다. '}
-            일반 배당 원천세 15% 가정 · 매도세 추정 제외
+            일반 배당 원천세 15% 가정 ·{' '}
+            {end.capitalTax === null
+              ? '매도세 추정 제외'
+              : '가상 전량 매도 추정'}
           </p>
           <div className="reportActions">
             <button onClick={() => open('일별 거래 원장')}>
@@ -855,6 +910,53 @@ export function Daily({
               계산 기준과 출처
             </button>
           </div>
+        </section>
+        <section className="surface dailyTax report">
+          <div className="taxHeading">
+            <h2>일별 투자 정산</h2>
+            {source.example && (
+              <button
+                className="link"
+                onClick={() => {
+                  const data = {
+                    policy,
+                    assessment: result.assessment,
+                    plan,
+                    first,
+                    last,
+                    end,
+                    fxSource: plan.fixed ? '고정 1400원' : '미국 연준 H.10',
+                    pending: result.pending,
+                    assumed: result.assumed,
+                    dataAsOf: market.asOf,
+                    source: '가상 일별 예시',
+                  }
+                  const url = URL.createObjectURL(
+                    new Blob([JSON.stringify(data, null, 2)], {
+                      type: 'application/json',
+                    }),
+                  )
+                  const link = document.createElement('a')
+                  link.href = url
+                  link.download = 'longviewbird-daily-settlement.json'
+                  link.click()
+                  setTimeout(() => URL.revokeObjectURL(url), 1000)
+                }}
+              >
+                정산 JSON
+              </button>
+            )}
+          </div>
+          <Settlement
+            last={end}
+            reason={result.assessment.reason}
+            unverified={!source.example}
+          />
+          {source.example && (
+            <button className="link" onClick={edit}>
+              세후 조건 확인
+            </button>
+          )}
         </section>
         <section className="events surface breakdown">
           <h2>
@@ -875,18 +977,6 @@ export function Daily({
           </div>
           <div>
             환율 효과<b>{gain(end.fxEffect)}</b>
-          </div>
-          <div>
-            세전 배당<b>{won(end.grossDiv)}</b>
-          </div>
-          <div>
-            원천세 가정<b>{won(end.withheld)}</b>
-          </div>
-          <div>
-            취득원가<b>{won(end.cost)}</b>
-          </div>
-          <div>
-            미실현 매매손익<b>{gain(end.gain)}</b>
           </div>
         </section>
         <section className="events surface dataset">

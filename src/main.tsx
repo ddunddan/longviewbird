@@ -1,3 +1,4 @@
+import { readChecks } from './tax'
 import { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -69,6 +70,10 @@ function read(): Plan[] {
         rate,
         tax: saved === null ? 'standard' : item.tax,
         detail: saved === null ? undefined : item.detail,
+        checks:
+          saved !== null && item.tax === 'checked'
+            ? readChecks(item.checks)
+            : undefined,
       }
       if (
         !problem(plan) &&
@@ -191,19 +196,16 @@ function App() {
           amount: fmt(last.takeHome) + '원',
           note: '예상 양도세 ' + fmt(last.capitalTax ?? 0) + '원 차감',
         }
-      : plan.tax !== 'standard'
-        ? {
-            reason: '세후 추정을 끈 조건입니다.',
-            fix: '투자 조건의 세후 수령액 추정에서 기본 가정을 고르면 계산합니다.',
-            action: ['조건 수정', edit],
-          }
-        : {
-            reason:
-              last.limitYear +
-              '년 세전 배당이 2천만원을 넘어 종합과세 정보가 필요합니다.',
-            fix: '투자금이나 기간을 줄이면 계산할 수 있습니다.',
-            action: ['조건 수정', edit],
-          }
+      : {
+          reason: result.assessment.reason,
+          fix:
+            plan.tax === 'excluded'
+              ? '투자 조건의 세후 수령액 추정에서 기본 가정을 고르면 계산합니다.'
+              : last.limitYear
+                ? '연도별 추가 세액을 알 수 없습니다.'
+                : '투자 조건에서 가정을 확인하세요.',
+          action: ['조건 수정', edit],
+        }
   return (
     <>
       <a

@@ -145,7 +145,7 @@ test('세후 내역·원장 접근성, 월 선택과 내보낸 원장 대조', a
   const exported = await download
   expect(exported.suggestedFilename()).toBe('longviewbird-simulation.json')
   const data = JSON.parse(await readFile(await exported.path(), 'utf-8'))
-  expect(data.policy.version).toEqual('KR-US-2026.1')
+  expect(data.policy.version).toEqual('KR-US-2026.2')
   expect(data.input.frames.at(-1).date).toEqual('2025-12-31')
   expect(data.ledger).toHaveLength(482)
   expect(data.rows).toHaveLength(121)
@@ -247,7 +247,7 @@ test('첫 납입 전 빈 원장, 고정환율 효과 0원, 계산 근거 확인'
   await receipt.locator('summary').click()
   await expect(receipt).toContainText('환율 효과0원')
   await receipt.getByRole('button', { name: '계산 기준과 출처' }).click()
-  await expect(page.getByRole('dialog')).toContainText('KR-US-2026.1')
+  await expect(page.getByRole('dialog')).toContainText('KR-US-2026.2')
   await expect(page.getByRole('dialog').getByRole('link')).toHaveCount(3)
   await page.keyboard.press('Escape')
   await receipt.getByRole('button', { name: '거래 원장' }).click()

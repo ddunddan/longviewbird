@@ -1,4 +1,6 @@
 import { Decimal } from 'decimal.js'
+import { policy } from './tax.ts'
+export { policy }
 
 // Raw USD closes only. Frame dates stand for both execution and settlement.
 // All monetary inputs use decimal strings. Numbers are for display only.
@@ -7,6 +9,8 @@ export type Frame = {
   fx: string
   deposit: string
   prices: Record<string, string>
+  // A distribution is due after the available observation window.
+  unpaidBeyondEnd?: boolean
   splits?: Record<string, string>
   dividends?: { id: string; perShare: string; payDate: string }[]
 }
@@ -17,15 +21,6 @@ export type LedgerInput = {
   priceBasis?: 'raw'
   tax?: 'standard' | 'excluded'
 }
-export const policy = {
-  version: 'KR-US-2026.1',
-  exemption: 2500000,
-  incomeLimit: 20000000,
-  incomeRate: '0.20',
-  localRate: '0.02',
-  withholdingRate: '0.15',
-} as const
-
 const D = Decimal.clone({ precision: 40, rounding: Decimal.ROUND_HALF_EVEN })
 const zero = new D(0)
 const one = new D(1)
@@ -120,6 +115,7 @@ type Right = {
   perShare: string
   eligible: Decimal
   gross: Decimal
+  untaxedGross: Decimal
   fixedGross: Decimal
 }
 type Position = {
@@ -139,6 +135,7 @@ export function runLedger(input: LedgerInput) {
         cost: zero,
         usdCost: zero,
         fixedShares: zero,
+        untaxedShares: zero,
       },
     ]),
   )
@@ -198,6 +195,7 @@ export function runLedger(input: LedgerInput) {
     for (const [id, ratio] of Object.entries(f.splits ?? {})) {
       const change = read(ratio).minus(1),
         pos = positions[id]
+      pos.untaxedShares = pos.untaxedShares.times(ratio)
       if (!pos.shares.isZero())
         book(
           id,
@@ -221,6 +219,7 @@ export function runLedger(input: LedgerInput) {
         perShare,
         gross: shares.times(price),
         fixedGross: fixedShares.times(price),
+        untaxedGross: positions[id].untaxedShares.times(price),
       })
       pending.set(payDate, queue)
     }
@@ -232,6 +231,11 @@ export function runLedger(input: LedgerInput) {
       withheld = withheld.plus(tax.times(fx))
       annualGross = annualGross.plus(gross.times(fx))
       usdDiv = usdDiv.plus(net)
+      // Reinvest gross distributions on their own path. Adding withheld tax
+      // to the net account would omit returns on earlier reinvestments.
+      positions[id].untaxedShares = positions[id].untaxedShares.plus(
+        div.untaxedGross.div(prices[id]),
+      )
       const fixedNet = div.fixedGross.times(one.minus(policy.withholdingRate))
       book(
         id,
@@ -267,6 +271,9 @@ export function runLedger(input: LedgerInput) {
       for (const id of ids) {
         const amount = deposit.times(input.weights[id]).div(100)
         const usd = amount.div(fx)
+        positions[id].untaxedShares = positions[id].untaxedShares.plus(
+          usd.div(prices[id]),
+        )
         book(
           id,
           'buy',
@@ -278,6 +285,7 @@ export function runLedger(input: LedgerInput) {
       }
     }
     let usd = zero,
+      untaxedUsd = zero,
       fixedUsd = zero,
       cost = zero,
       usdCost = zero
@@ -286,6 +294,7 @@ export function runLedger(input: LedgerInput) {
       const p = positions[id],
         mark = p.shares.times(prices[id])
       usd = usd.plus(mark)
+      untaxedUsd = untaxedUsd.plus(prices[id].times(p.untaxedShares))
       fixedUsd = fixedUsd.plus(p.fixedShares.times(prices[id]))
       cost = cost.plus(p.cost)
       usdCost = usdCost.plus(p.usdCost)
@@ -306,8 +315,10 @@ export function runLedger(input: LedgerInput) {
     const incomeTax = taxBase.times(policy.incomeRate),
       localTax = taxBase.times(policy.localRate)
     const capitalTax = incomeTax.plus(localTax)
-    const estimate = input.tax !== 'excluded'
-    const takeHome = estimate && !limitYear ? value.minus(capitalTax) : null
+    const estimate = input.tax === 'standard'
+    const unpaid = pending.size > 0 || f.unpaidBeyondEnd === true
+    const takeHome =
+      estimate && !limitYear && !unpaid ? value.minus(capitalTax) : null
     const fixedValue = fixedUsd.times(initialFx)
     return {
       date,
@@ -318,6 +329,8 @@ export function runLedger(input: LedgerInput) {
       value: value.toNumber(),
       unit: unit.toNumber(),
       positions: snapshot,
+      grossValue: untaxedUsd.times(fx).toNumber(),
+      unpaid,
       grossDiv: grossDiv.toNumber(),
       withheld: withheld.toNumber(),
       netDiv: grossDiv.minus(withheld).toNumber(),

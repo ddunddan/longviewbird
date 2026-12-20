@@ -1,3 +1,4 @@
+import { TaxFields } from './TaxFields'
 import { FutureFields, alignDetail } from './FutureFields'
 import { Mascot } from './BirdBrand'
 import { useState } from 'react'
@@ -354,27 +355,16 @@ export function Editor({
             <option disabled>연금저축 / IRP · 국내 대체 ETF 필요</option>
           </select>
         </label>
-        <label>
-          세후 수령액 추정
-          <select
-            value={draft.tax}
-            onChange={(e) =>
-              patch({
-                tax: e.target.value === 'standard' ? 'standard' : 'excluded',
-              })
-            }
-          >
-            <option value="standard">2026년 일반계좌 기본 가정</option>
-            <option value="excluded">다른 소득·특례 등으로 추정 제외</option>
-          </select>
-        </label>
+        <TaxFields choice={draft} change={patch} />
         <p className="hint">
           {draft.future && !detail
             ? '미래 가정은 가격 변화만 계산하며 배당과 배당세를 제외합니다.'
             : '일반 배당에서 미국 원천세 15%를 뺀 뒤 재투자합니다.'}
           {draft.tax === 'standard'
             ? ' 한국 5년 이상 거주, 다른 금융소득·주식 양도손익 없음, 조약 적용, 회사형 ETF를 가정합니다. 연간 세전 배당이 2천만원을 초과하면 세후 추정을 중단합니다.'
-            : ' 매도 후 수령액과 양도세 추정을 생략합니다.'}
+            : draft.tax === 'excluded'
+              ? ' 매도 후 수령액과 양도세 추정을 생략합니다.'
+              : ' 연간 세전 배당이 2천만원을 초과하면 최종 수령액은 표시하지 않습니다.'}
         </p>
       </div>
       <div className="actions">
@@ -448,7 +438,12 @@ export function Saved({
                 {p.future && p.detail
                   ? fxLabel(p.detail)
                   : (p.fixed || p.future ? '고정' : '변동') + ' 환율'}{' '}
-                · {p.tax === 'standard' ? '2026년 기본 가정' : '세후 추정 제외'}
+                ·{' '}
+                {p.tax === 'standard'
+                  ? '2026년 기본 가정'
+                  : p.tax === 'checked'
+                    ? '세후 조건 직접 확인'
+                    : '세후 추정 제외'}
               </small>
             </button>
             <button

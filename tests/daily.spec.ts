@@ -11,10 +11,10 @@ test('가상 일별 분석, 월말 투자 조건, 실제 관측일 탐색 및 �
   await expect(chart).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.daily .terms')).toContainText('2015-01 – 2026-11')
-  await expect(page.locator('.daily .breakdown')).toContainText(
+  await expect(page.locator('.daily .events.breakdown')).toContainText(
     '투자자 연환산 수익률 · XIRR',
   )
-  await expect(page.locator('.daily .breakdown')).toContainText(
+  await expect(page.locator('.daily .events.breakdown')).toContainText(
     '누적 시간가중 수익률 · TWR',
   )
   // Prices and the exchange rate name their own origins.

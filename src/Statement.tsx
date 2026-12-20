@@ -10,7 +10,7 @@ import {
   type Plan,
   type simulate,
 } from './demo'
-import { policy } from './engine'
+import { policy, type Balance } from './engine'
 
 type Result = ReturnType<typeof simulate>
 const won = (value: number | null) => (value === null ? '—' : fmt(value) + '원')
@@ -101,10 +101,10 @@ export function Notes({ plan }: { plan: Plan }) {
       </p>
       <h3>일반계좌 · {policy.version}</h3>
       <p>
-        2026년 규칙을 전체 경로에 고정한 추정입니다. 과거 세법을 재현하지
-        않습니다. 한국에 5년 이상 계속 거주하는 개인이자 미국 비거주·비시민권자,
-        국내 증권사 이용, 조약 적용, 다른 금융소득과 다른 주식 양도손익이 없는
-        경우를 가정합니다.
+        {policy.reviewed} 확인 · 2026년 규칙을 전체 경로에 고정한 추정입니다.
+        과거 세법을 재현하지 않습니다. 한국에 5년 이상 계속 거주하는 개인이자
+        미국 비거주·비시민권자, 국내 증권사 이용, 조약 적용, 다른 금융소득과
+        다른 주식 양도손익이 없는 경우를 가정합니다.
       </p>
       <p>
         예시 ETF는 모두 회사형, 분배금은 전액 일반 배당, 국내 추가 원천세는
@@ -113,11 +113,12 @@ export function Notes({ plan }: { plan: Plan }) {
         금액을 표시하지 않습니다.
       </p>
       <p>
-        취득원가는 납입금과 지급일 환율로 환산한 재투자 순배당의 합입니다. 전량
-        매도 시 종목별 원화 양도손익을 합쳐 250만원까지 한 번 공제한 뒤 초과분에
-        국세 20%와 지방세 2%를 적용합니다. 예상 세액을 미리 뺀 수령액이며 실제
-        결제액이나 신고세액은 다를 수 있습니다. 각 금액을 표시할 때 반올림해
-        합계에 차이가 날 수 있습니다.
+        세전 평가액은 원천세 없이 배당 전액을 재투자한 별도 경로입니다. 지급일에
+        소득이 귀속되고 거래일에 결제된다고 가정합니다. 취득원가는 납입금과
+        재투자 순배당의 합입니다. 전량 매도 시 종목별 원화 양도손익을 합쳐
+        250만원까지 한 번 공제한 뒤 초과분에 국세 20%와 지방세 2%를 적용합니다.
+        예상 세액을 미리 뺀 수령액이며 실제 결제액이나 신고세액은 다를 수
+        있습니다. 각 금액을 표시할 때 반올림해 합계에 차이가 날 수 있습니다.
       </p>
       <p className="sources">
         <a
@@ -145,6 +146,128 @@ export function Notes({ plan }: { plan: Plan }) {
     </div>
   )
 }
+export function Settlement({
+  last,
+  reason,
+  noDividends = false,
+  unverified = false,
+}: {
+  last: Balance
+  reason: string
+  noDividends?: boolean
+  unverified?: boolean
+}) {
+  return (
+    <>
+      {reason && <p role="status">{reason}</p>}
+      <div className="columns">
+        <section className="breakdown">
+          <h3>
+            보유 중 쌓인 손익 <small>매도 전</small>
+          </h3>
+          <div>
+            납입 원금<b>{won(last.paid)}</b>
+          </div>
+          <div className="grossPath">
+            세전 평가액<b>{won(last.grossValue)}</b>
+          </div>
+          <div>
+            세전 배당<b>{won(last.grossDiv)}</b>
+          </div>
+          <div>
+            {unverified ? '배당 원천세 가정 · 15%' : '미국 배당 원천세'}
+            <b>{won(last.withheld)}</b>
+          </div>
+          <div>
+            재투자 순배당<b>{won(last.netDiv)}</b>
+          </div>
+          <div>
+            취득원가<b>{won(last.cost)}</b>
+          </div>
+          <div>
+            실현 매매손익<b>0원</b>
+          </div>
+          <div>
+            미실현 매매손익
+            <Change value={last.gain} />
+          </div>
+          <div className="subtotal">
+            계좌 평가액<b>{won(last.value)}</b>
+          </div>
+          <p>
+            세전 평가액은 원천세 없이 배당 전액을 재투자한 비교값입니다.{' '}
+            {noDividends
+              ? '미래 가정은 배당과 배당 원천세를 제외합니다.'
+              : '원천세는 지급할 때 한 번만 차감합니다. 순배당으로 매수한 금액은 취득원가에 포함합니다.'}
+          </p>
+        </section>
+        <section className="breakdown">
+          <h3>
+            종료일에 모두 팔면 <small>일반계좌</small>
+          </h3>
+          {last.capitalTax !== null && (
+            <div>
+              합산 양도손익
+              <Change value={last.gain} />
+            </div>
+          )}
+          {unverified && (
+            <p>
+              파일의 종목명만으로는 상품의 과세 유형과 분배 성격을 알 수
+              없습니다. 거래일 환율도 세무상 결제 환율과 다를 수 있습니다.
+            </p>
+          )}
+          {last.capitalTax !== null && (
+            <>
+              <div>
+                적용한 기본공제<b>{won(last.deduction)}</b>
+              </div>
+              <div>
+                과세표준<b>{won(last.taxBase)}</b>
+              </div>
+              <div>
+                양도소득세 · 20%<b>{won(last.incomeTax)}</b>
+              </div>
+              <div>
+                지방소득세 · 2%<b>{won(last.localTax)}</b>
+              </div>
+              <div>
+                예상 양도세 합계<b>{won(last.capitalTax)}</b>
+              </div>
+            </>
+          )}
+          {last.takeHome !== null && (
+            <>
+              <div>
+                세후 순손익
+                <Change value={last.netProfit!} />
+              </div>
+              <div className="subtotal">
+                예상 수령액<b>{won(last.takeHome)}</b>
+              </div>
+            </>
+          )}
+          <p>
+            {last.totalTax !== null && (
+              <>
+                배당 원천세를 포함한 총 예상 세금은 <b>{won(last.totalTax)}</b>
+                입니다.{' '}
+              </>
+            )}
+            {last.capitalTax === null
+              ? '매도세와 최종 수령액은 추정하지 않습니다.'
+              : '가상 일반계좌 · 2026년 규칙을 전 기간에 적용합니다. 다른 계좌 손익과 추가 과세, 신고용 절사는 반영하지 않습니다.'}
+          </p>
+        </section>
+      </div>
+      <p className="taxFootnote">
+        원화 기준 · 배당 지급일 귀속 · 거래일 결제 가정 · {policy.version} ·{' '}
+        {policy.reviewed} 확인
+      </p>
+    </>
+  )
+}
+
 export function Report({
   result,
   plan,
@@ -158,7 +281,6 @@ export function Report({
 }) {
   const { rows, investorAnnual } = result
   const last = rows.at(-1)!
-  const eligible = plan.tax === 'standard'
   return (
     <details className="receipt">
       <summary>
@@ -172,101 +294,11 @@ export function Report({
         </strong>
       </summary>
       <div className="report">
-        {last.takeHome === null && (
-          <p role="status">
-            {!eligible
-              ? '기본 가정 외의 소득·특례를 고려해 세후 추정을 제외했습니다.'
-              : last.limitYear +
-                '년 가상 세전 배당이 2천만원을 넘었습니다. 종합과세 등 추가 납부액을 알 수 없어 최종 수령액은 계산하지 않습니다.'}
-          </p>
-        )}
-        <div className="columns">
-          <section className="breakdown">
-            <h3>
-              보유 중 쌓인 손익 <small>매도 전</small>
-            </h3>
-            <div>
-              납입 원금<b>{won(last.paid)}</b>
-            </div>
-            <div>
-              세전 배당<b>{won(last.grossDiv)}</b>
-            </div>
-            <div>
-              미국 배당 원천세<b>{won(last.withheld)}</b>
-            </div>
-            <div>
-              재투자 순배당<b>{won(last.netDiv)}</b>
-            </div>
-            <div>
-              취득원가<b>{won(last.cost)}</b>
-            </div>
-            <div>
-              실현 매매손익<b>0원</b>
-            </div>
-            <div>
-              미실현 매매손익
-              <Change value={last.gain} />
-            </div>
-            <div className="subtotal">
-              계좌 평가액<b>{won(last.value)}</b>
-            </div>
-            <p>
-              {plan.future && !detailOf(plan)
-                ? '미래 가정은 배당과 배당 원천세를 제외합니다.'
-                : '원천세는 지급할 때 한 번만 차감합니다. 순배당으로 매수한 금액은 취득원가에 포함합니다.'}
-            </p>
-          </section>
-          <section className="breakdown">
-            <h3>
-              종료일에 모두 팔면 <small>일반계좌</small>
-            </h3>
-            <div>
-              합산 양도손익
-              <Change value={last.gain} />
-            </div>
-            {eligible && (
-              <>
-                <div>
-                  적용한 기본공제<b>{won(last.deduction)}</b>
-                </div>
-                <div>
-                  과세표준<b>{won(last.taxBase)}</b>
-                </div>
-                <div>
-                  양도소득세 · 20%<b>{won(last.incomeTax)}</b>
-                </div>
-                <div>
-                  지방소득세 · 2%<b>{won(last.localTax)}</b>
-                </div>
-                <div>
-                  예상 양도세 합계<b>{won(last.capitalTax)}</b>
-                </div>
-              </>
-            )}
-            {last.takeHome !== null && (
-              <>
-                <div>
-                  세후 순손익
-                  <Change value={last.netProfit!} />
-                </div>
-                <div className="subtotal">
-                  예상 수령액<b>{won(last.takeHome)}</b>
-                </div>
-              </>
-            )}
-            <p>
-              {last.totalTax !== null && (
-                <>
-                  배당 원천세를 포함한 총 예상 세금은{' '}
-                  <b>{won(last.totalTax)}</b>입니다.{' '}
-                </>
-              )}
-              금융소득 종합과세는 제외합니다. 한국 거주 개인의 일반 배당과
-              회사형 ETF를 가정합니다. 연도별 세법, 다른 계좌 손익과 추가 과세는
-              반영하지 않습니다.
-            </p>
-          </section>
-        </div>
+        <Settlement
+          last={last}
+          reason={result.assessment.reason}
+          noDividends={plan.future && !detailOf(plan)}
+        />
         <section className="breakdown returns">
           <h3>
             수익률과 환율 효과 <small>매도 전</small>
@@ -351,6 +383,14 @@ export function Ledger({ result, plan }: { result: Result; plan: Plan }) {
       </div>
       <div className="notes ledger" key={month}>
         <p>가상 거래 · 1달러당 {detail(row.fx)}원</p>
+        <p>
+          세전 평가액 {won(row.grossValue)} · 계좌 평가액 {won(row.value)}
+        </p>
+        <p>
+          {row.takeHome !== null
+            ? '전량 매도 시 예상 수령액 ' + won(row.takeHome)
+            : result.assessment.reason}
+        </p>
         <h3>월말 보유 내역</h3>
         {Object.entries(row.positions).map(([id, pos]) => (
           <div key={id} className="position">

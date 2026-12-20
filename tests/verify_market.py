@@ -98,6 +98,7 @@ def independent_input(market, plan):
     fx_dates = sorted(market["fx"])
     first_buy = start if plan["initial"] else min(d for d in month_end.values() if d > start)
     dividends = defaultdict(list)
+    outstanding = []
     assumed = pending = 0
     for ticker, asset in instruments.items():
         for event in asset["dividends"]:
@@ -106,6 +107,7 @@ def independent_input(market, plan):
                 assumed += event["payDate"] is None
                 if event["payDate"] and event["payDate"] > days[-1]:
                     pending += 1
+                    outstanding.append(ex_date)
                     continue
                 require(ex_date in common, "missing ex-date")
                 dividends[ex_date].append(dict(id=ticker, perShare=event["perShare"],
@@ -131,7 +133,8 @@ def independent_input(market, plan):
         prices = {s: a["prices"][day] for s, a in instruments.items()}
         splits = {s: a["splits"][day] for s, a in instruments.items() if day in a["splits"]}
         frames.append(dict(date=day, fx=fx, prices=prices, deposit=str(deposit),
-                           splits=splits, dividends=dividends[day]))
+                           splits=splits, dividends=dividends[day],
+                           unpaidBeyondEnd=any(ex <= day for ex in outstanding)))
     metadata = dict(first=start, last=days[-1], carried=carried, assumed=assumed, pending=pending)
     return dict(frames=frames, weights=weights), metadata
 

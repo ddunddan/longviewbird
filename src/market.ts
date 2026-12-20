@@ -1,3 +1,5 @@
+import { exampleMarket } from './example.ts'
+import { assess, settlement, type TaxChoice } from './tax.ts'
 import { Decimal } from 'decimal.js'
 import { runLedger, type Frame } from './engine.ts'
 import type { Row } from './demo.ts'
@@ -19,7 +21,7 @@ export type Market = {
   instruments: Record<string, Instrument>
   sessions?: string[]
 }
-export type Strategy = {
+export type Strategy = Partial<TaxChoice> & {
   weights: Record<string, number>
   initial: number
   monthly: number
@@ -225,6 +227,18 @@ function investorRate(frames: Frame[], value: number) {
 }
 
 export function backtest(market: Market, plan: Strategy) {
+  return evaluate(market, plan, 'file')
+}
+
+export function backtestExample(
+  fx: Market['fx'],
+  asOf: string,
+  plan: Strategy,
+) {
+  return evaluate(exampleMarket(fx, asOf), plan, 'example')
+}
+
+function evaluate(market: Market, plan: Strategy, source: 'file' | 'example') {
   const { weights, start, end, initial, monthly, fixed } = plan
   const ids = Object.keys(weights)
   ensure(
@@ -281,6 +295,7 @@ export function backtest(market: Market, plan: Strategy) {
   const last = dates.at(-1)!
   const sessions = dates.filter((d) => d >= first)
   const events = new Map<string, NonNullable<Frame['dividends']>>()
+  let firstPending: string | undefined
   let assumed = 0,
     pending = 0
   for (const id of ids) {
@@ -289,6 +304,7 @@ export function backtest(market: Market, plan: Strategy) {
     for (const e of assets[id].dividends) {
       if (e.date <= firstBuy || e.date > last) continue
       if (e.payDate && e.payDate > last) {
+        if (!firstPending || e.date < firstPending) firstPending = e.date
         pending++
         continue
       }
@@ -337,16 +353,18 @@ export function backtest(market: Market, plan: Strategy) {
       prices,
       splits,
       fx,
+      unpaidBeyondEnd: !!firstPending && date >= firstPending,
       dividends: events.get(date),
       deposit: String(i === 0 ? initial : payments.has(date) ? monthly : 0),
     }
   })
+  const scope = assess(plan, source, assumed)
   const { rows: balances, ledger } = runLedger({
     frames,
     weights,
     priceBasis: 'raw',
     account: 'general',
-    tax: 'excluded',
+    tax: scope.tax,
   })
   let peak = 0
   const rows: Row[] = balances.map((b, i) => {
@@ -362,6 +380,7 @@ export function backtest(market: Market, plan: Strategy) {
   return {
     rows,
     ledger,
+    assessment: settlement(scope, rows.at(-1)!),
     ...investorRate(frames, rows.at(-1)!.value),
     carried,
     assumed,

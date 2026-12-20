@@ -1797,3 +1797,47 @@ th {
     padding-right: 6px;
   }
 }
+
+.taxChecks {
+  margin: 20px 0 10px;
+  padding: 4px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+  background: #f6f8fc;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.taxChecks legend {
+  padding: 0 6px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.taxChecks label {
+  display: block;
+  margin: 18px 0;
+  font-weight: 550;
+}
+.taxChecks p,
+.taxFootnote {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.65;
+}
+.taxFootnote {
+  margin-top: 18px;
+}
+.dailyTax {
+  padding-top: 19px;
+  margin-top: 20px;
+}
+.taxHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dailyTax > .link {
+  margin-top: 10px;
+}

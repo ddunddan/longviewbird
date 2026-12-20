@@ -1,3 +1,4 @@
+import { assess, settlement, type TaxChoice } from './tax.ts'
 import { Decimal } from 'decimal.js'
 import {
   runLedger,
@@ -26,7 +27,7 @@ export type FutureDetail = {
   endFx: number
   rates: Record<string, { price: number; dividend: number }>
 }
-export type Plan = {
+export type Plan = TaxChoice & {
   detail?: FutureDetail
   holdings: { id: Ticker; weight: number }[]
   initial: number
@@ -35,7 +36,6 @@ export type Plan = {
   fixed: boolean
   future: boolean
   rate: number
-  tax: 'standard' | 'excluded'
 }
 // The legacy years/rate/fixed fields remain available when switching back.
 export const detailOf = (p: Plan) => (p.future ? p.detail : undefined)
@@ -146,7 +146,7 @@ export function problem(p: Plan) {
     !Number.isFinite(p.rate) ||
     p.rate < -50 ||
     p.rate > 50 ||
-    !['standard', 'excluded'].includes(p.tax)
+    !['standard', 'checked', 'excluded'].includes(p.tax)
   )
     return '수익률은 −50~50%로 입력하고 세금 조건을 확인해 주세요.'
   return p.detail === undefined ? '' : checkDetail(p.detail, p.holdings)
@@ -186,7 +186,7 @@ export type Row = Balance & {
   drop: number
   peak: number
 }
-function observations(p: Plan): LedgerInput {
+function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
   const weights = Object.fromEntries(
     p.holdings.map(({ id, weight }) => [id, weight]),
   )
@@ -247,7 +247,7 @@ function observations(p: Plan): LedgerInput {
       dividends,
     })
   }
-  return { weights, frames, account: 'general', priceBasis: 'raw', tax: p.tax }
+  return { weights, frames, account: 'general', priceBasis: 'raw', tax }
 }
 
 // Deposits are nonnegative and equally spaced. Terminal value increases
@@ -278,7 +278,8 @@ function annualIRR(plan: Plan, end: number) {
 export function simulate(p: Plan) {
   const issue = problem(p)
   if (issue) throw Error(issue)
-  const input = observations(p)
+  const scope = assess(p, 'monthly')
+  const input = observations(p, scope.tax)
   const { rows: balances, ledger } = runLedger(input)
   let peak = 0
   const rows: Row[] = balances.map((b, month) => {
@@ -296,7 +297,13 @@ export function simulate(p: Plan) {
     }
   })
   const investorAnnual = annualIRR(p, rows.at(-1)!.value)
-  return { input, rows, ledger, investorAnnual }
+  return {
+    input,
+    rows,
+    ledger,
+    investorAnnual,
+    assessment: settlement(scope, rows.at(-1)!),
+  }
 }
 export function preview(p: Plan) {
   return simulate(p).rows

@@ -1,4 +1,4 @@
-"""Independent reference for KR-US-2026.1. Verify amounts, not legal eligibility.
+"""Independent reference for KR-US-2026.2. Verify amounts, not legal eligibility.
 
 Run with python3 tests/verify.py. Node supplies raw inputs and results; Python
 uses split-normalized purchase lots, fund units and Decimal at 64 digits.
@@ -28,7 +28,7 @@ for (const overrides of plans) {
   console.log(JSON.stringify({plan,...simulate(plan)}))
 }
 for (const input of paths) {
-  const results = runLedger(structuredClone(input))
+  const results = runLedger({ ...structuredClone(input), tax:'standard' })
   console.log(JSON.stringify({input,...results}))
 }
 """
@@ -132,6 +132,7 @@ def reference(data):
     lots = {s: [] for s in weights}
     split = {s: ONE for s in weights}
     rights = defaultdict(list)
+    untaxed = defaultdict(D)  # split-normalized units bought with gross distributions
     annual = defaultdict(D)
     principal = gross = usd_paid = fund_units = ZERO
     for frame in frames:
@@ -169,10 +170,11 @@ def reference(data):
         for event in frame.get("dividends", []):
             s = event["id"]
             amount = D(event["perShare"])
-            rights[event["payDate"]].append((day, s, amount, qty(s), fixed_qty(s)))
-        for ex_date, s, amount, shares, fixed_shares in rights.pop(day, []):
+            rights[event["payDate"]].append((day, s, amount, qty(s), fixed_qty(s), untaxed[s] * split[s]))
+        for ex_date, s, amount, shares, fixed_shares, full_shares in rights.pop(day, []):
             payout, fixed_payout = shares * amount, fixed_shares * amount
             if payout:
+                untaxed[s] += full_shares * amount / (split[s] * D(frame["prices"][s]))
                 gross += payout * fx
                 annual[day[:4]] += payout * fx
                 buy(s, payout * D(".85"), fixed_payout * D(".85"), "reinvest",
@@ -188,6 +190,7 @@ def reference(data):
             usd_paid += deposit / fx
             for s, percentage in weights.items():
                 cash = deposit * percentage / 100
+                untaxed[s] += cash / (fx * split[s] * D(frame["prices"][s]))
                 buy(s, cash / fx, cash / first_fx, "buy")
 
         positions = {s: position(s) for s in weights}
@@ -199,16 +202,18 @@ def reference(data):
         taxable = max(ZERO, gain - 2500000)
         tax = taxable * D(".22")
         limit = next((y for y, amount in annual.items() if amount > 20000000), None)
-        yield dict(date=day, paid=principal, usdPaid=usd_paid, grossDiv=gross,
+        pre_tax = sum(untaxed[s] * split[s] * D(frame["prices"][s]) * fx for s in weights)
+        unpaid = frame.get("unpaidBeyondEnd", False) or any(event[3] for events in rights.values() for event in events)
+        yield dict(grossValue=pre_tax, unpaid=unpaid, date=day, paid=principal, usdPaid=usd_paid, grossDiv=gross,
                    annualGross=annual[day[:4]], limitYear=limit, fixedValue=fixed,
                    deduction=max(ZERO, gain - taxable),
                    incomeTax=taxable * D(".20"), localTax=taxable * D(".02"),
                    withheld=gross * D(".15"), netDiv=cost - principal, usdDiv=usd_cost - usd_paid,
                    cost=cost, usdCost=usd_cost, usd=value / fx, value=value, fx=fx,
                    fxEffect=value - fixed, gain=gain, taxBase=taxable, capitalTax=tax,
-                   takeHome=None if limit else value - tax, unit=nav,
-                   totalTax=None if limit else gross * D(".15") + tax,
-                   netProfit=None if limit else value - tax - principal,
+                   takeHome=None if limit or unpaid else value - tax, unit=nav,
+                   totalTax=None if limit or unpaid else gross * D(".15") + tax,
+                   netProfit=None if limit or unpaid else value - tax - principal,
                    profit=value - principal, usdProfit=value / fx - usd_paid,
                    positions=positions), trades
 
