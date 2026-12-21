@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import {
   initial,
+  themePlan,
+  hasPast,
   detailOf,
   fxLabel,
   yearsOf,
@@ -31,6 +33,8 @@ import { Editor, Saved, SymbolIcon } from './Editor'
 import { Notes, Report, Ledger } from './Statement'
 import { Chart } from './Chart'
 import { Sheet, type Overlay } from './Sheet'
+import type { loadMarket } from './marketSource'
+import { type FundTicker, findFund } from './themeCatalog'
 import { Daily } from './Daily'
 import { Themes, ThemeCriteria } from './Themes'
 import { BetaNotice } from './BetaNotice'
@@ -121,6 +125,16 @@ function App() {
   const [focus, setFocus] = useState<string | null>(null)
   // The monthly plan handed to the daily view, so amounts are not retyped.
   const [carry, setCarry] = useState<Plan | null>(null)
+  const [cached, cache] = useState<Awaited<ReturnType<typeof loadMarket>>>()
+  const [draftFund, draftFor] = useState<FundTicker | null>(null)
+  // Retain a file across the three research screens only, including history navigation.
+  useEffect(() => {
+    if (!daily && !explore) cache(undefined)
+    if (!daily) {
+      setFocus(null)
+      setCarry(null)
+    }
+  }, [daily, explore])
   const go = (hash: string) => {
     location.hash = hash
     setRoute(hash)
@@ -163,7 +177,7 @@ function App() {
   const edit = () => open('투자 조건')
   const guide = () => open('계산 기준')
   const apply = (next: Plan) => {
-    if (daily) page(false)
+    if (daily || explore) page(false)
     update(next)
     open(null)
     fail('')
@@ -180,8 +194,13 @@ function App() {
   // Switching between past and future keeps every other condition. The daily
   // view receives the plan and reports what it could not reuse.
   const choose = (mode: Mode) => {
+    if (mode === 'past' && !hasPast(plan)) return
     if (mode === 'daily') {
-      setFocus(null)
+      setFocus(
+        plan.holdings.length === 1 && findFund(plan.holdings[0].id)
+          ? plan.holdings[0].id
+          : null,
+      )
       setCarry(plan)
       go('#daily')
       return
@@ -308,7 +327,10 @@ function App() {
       )}
       {daily ? (
         <Daily
-          carry={focus ? null : carry}
+          carry={carry}
+          cached={cached}
+          cache={cache}
+          pastEnabled={hasPast(plan)}
           clearCarry={() => setCarry(null)}
           choose={choose}
           overlay={overlay}
@@ -320,10 +342,16 @@ function App() {
       ) : explore ? (
         <Themes
           criteria={() => open('테마 선정 기준')}
-          analyze={(ticker) => {
+          market={cached?.market}
+          forget={() => cache(undefined)}
+          forecast={(ticker) => {
+            draftFor(ticker)
+            edit()
+          }}
+          analyze={(ticker, to) => {
             setCarry(null)
             setFocus(ticker)
-            go('#risk')
+            go(to)
           }}
         />
       ) : (
@@ -402,6 +430,7 @@ function App() {
             {error && <p role="alert">{error}</p>}
             {!risk && (
               <ModeBar
+                pastEnabled={hasPast(plan)}
                 mode={plan.future ? 'future' : 'past'}
                 choose={choose}
                 sources={
@@ -602,7 +631,10 @@ function App() {
             ) : overlay === '테마 선정 기준' ? (
               <ThemeCriteria />
             ) : overlay === '투자 조건' ? (
-              <Editor plan={plan} apply={apply} />
+              <Editor
+                plan={explore && draftFund ? themePlan(draftFund, plan) : plan}
+                apply={apply}
+              />
             ) : overlay === '저장한 조건' ? (
               <Saved
                 plans={plans}

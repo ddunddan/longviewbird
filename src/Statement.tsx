@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, Download, Landmark, ListOrdered } from 'lucide-react'
 import {
-  assets,
+  exampleAsset,
   detailOf,
   fxLabel,
   fmt,
@@ -65,7 +65,10 @@ export function Notes({ plan }: { plan: Plan }) {
           {plan.holdings
             .map(
               (h) =>
-                h.id + ' ' + Number((assets[h.id][4] * 100).toFixed(2)) + '%',
+                h.id +
+                ' ' +
+                Number((exampleAsset(h.id)[4] * 100).toFixed(2)) +
+                '%',
             )
             .join(' · ')}
         </p>

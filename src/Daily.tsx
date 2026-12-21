@@ -516,6 +516,9 @@ function adopt(next: Source, carry: Plan): Link {
   }
 }
 export function Daily({
+  cached,
+  cache,
+  pastEnabled,
   showRisk,
   overlay,
   open,
@@ -525,6 +528,9 @@ export function Daily({
   clearCarry = () => {},
   choose = () => {},
 }: {
+  cached?: Source
+  cache: (v?: Source) => void
+  pastEnabled: boolean
   showRisk: boolean
   overlay: Overlay | null
   open: (v: Overlay | null) => void
@@ -544,9 +550,22 @@ export function Daily({
   const worker = useRef<Worker | null>(null)
   const file = useRef<HTMLInputElement>(null)
   const generation = useRef(0)
+  const missing =
+    source &&
+    (focus && !source.market.instruments[focus]
+      ? focus
+      : carry && link && !link.found && link.ids.some(findFund)
+        ? link.ids.filter((id) => !source.market.instruments[id]).join('·')
+        : null)
+  const clearSelection = () => {
+    clearFocus()
+    clearCarry()
+    setLink(null)
+  }
   function run(next: Strategy, load?: Source['market']) {
     open(null)
     fail('')
+    if (!load && (focus || carry)) clearSelection()
     setPlan(next)
     setResult(undefined)
     window.scrollTo(0, 0)
@@ -573,7 +592,8 @@ export function Daily({
       plan: next,
     })
   }
-  async function load(f?: File) {
+  async function load(f?: File, saved?: Source) {
+    if (!saved) cache(undefined)
     const id = ++generation.current
     worker.current?.terminate()
     worker.current = null
@@ -583,13 +603,14 @@ export function Daily({
     fail('')
     open(null)
     try {
-      const next = await loadMarket(f)
+      const next = saved ?? (await loadMarket(f))
       if (id !== generation.current) return
-      const linked = !focus && carry ? adopt(next, carry) : null
+      const linked = carry ? adopt(next, carry) : null
+      if (f) cache(next)
       setSource(next)
       setLink(linked)
       setPlan(
-        focus && next.market.instruments[focus]
+        !linked && focus && next.market.instruments[focus]
           ? {
               ...next.initialPlan,
               weights: { [focus]: 100 },
@@ -609,7 +630,7 @@ export function Daily({
     }
   }
   useEffect(() => {
-    void load()
+    void load(undefined, cached)
     return () => {
       generation.current++
       worker.current?.terminate()
@@ -618,8 +639,9 @@ export function Daily({
   // The drawdown view only needs the price series. Avoid copying the entire
   // market to a backtest worker until the account view is first opened.
   useEffect(() => {
-    if (!showRisk && source && plan && !worker.current) run(plan, source.market)
-  }, [showRisk, source, plan])
+    if (!missing && !showRisk && source && plan && !worker.current)
+      run(plan, source.market)
+  }, [missing, showRisk, source, plan])
   const edit = () => open('일별 투자 조건')
   const guide = () => open('자료와 계산 기준')
   const close = () => open(null)
@@ -643,37 +665,78 @@ export function Daily({
       </button>
     </>
   )
-  const fund = focus ? findFund(focus) : undefined
-  const prices = focus && source?.market.instruments[focus]?.prices
-  const firstDate = prices ? Object.keys(prices).sort()[0] : ''
-  const notice = focus && source && (
-    <aside className="focusNotice" aria-live="polite">
-      <p>
-        {prices ? (
-          <>
-            테마 탐색에서 고른 <b>{focus}</b> 자료를 분석합니다.
-            {fund && firstDate < fund.inception && (
-              <>
-                {' '}
-                자료가 운용사 설정일({fund.inception})보다 이른 {firstDate}부터
-                있습니다. 다른 상품이나 지수의 이력이 섞였을 수 있으니 출처를
-                확인하세요.
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            테마 탐색에서 고른 <b>{focus}</b> 자료가{' '}
-            {source.example ? '가상 예시 자료' : '지금 열린 파일'}에 없습니다.
-            사용할 권한이 있는 {focus} 일별 JSON을 ‘자료 열기’로 선택하세요.
-          </>
+
+  const notice = source &&
+    (missing || focus || Object.keys(source.excluded).length > 0) && (
+      <aside
+        className={focus || missing ? 'focusNotice' : 'historyNotice'}
+        aria-live="polite"
+      >
+        <p>
+          {missing ? (
+            <>
+              <b>{missing}</b> 자료가{' '}
+              {source.example ? '가상 예시 자료' : '지금 열린 파일'}에 없습니다.
+            </>
+          ) : focus ? (
+            <>
+              <b>{focus}</b> 자료를 분석합니다.
+            </>
+          ) : null}
+          {Object.entries(source.excluded).map(([ticker, first]) => (
+            <span key={ticker}>
+              {' '}
+              {ticker} 자료 중 {first}부터 설정일({findFund(ticker)?.inception})
+              전까지는 제외했습니다.
+            </span>
+          ))}
+        </p>
+        {(focus || missing) && (
+          <button className="link" onClick={clearSelection}>
+            선택 해제
+          </button>
         )}
-      </p>
-      <button className="link" onClick={clearFocus}>
-        선택 해제
-      </button>
-    </aside>
-  )
+      </aside>
+    )
+  if (missing && source)
+    return (
+      <>
+        {notice}
+        <main id="main" className="daily">
+          <section className="events surface">
+            <h2>{showRisk ? '하락 분석' : '일별 투자 재현'}</h2>
+            <p>
+              선택한 종목의 일별 종가가 필요합니다. 사용할 권한이 있는
+              Longviewbird 일별 JSON 파일을 열어 주세요. 파일은 이 탭에서만
+              사용합니다.
+            </p>
+            <div className="reportActions">
+              {input}
+              {source.example ? (
+                <button onClick={() => sampleFile(source.market)}>
+                  예시 파일 받기
+                </button>
+              ) : (
+                <button onClick={() => void load()}>파일 닫기</button>
+              )}
+            </div>
+          </section>
+          {overlay === '자료와 계산 기준' && (
+            <Sheet title={overlay} dismiss={close}>
+              <div className="notes">
+                <h3>일별 자료 형식</h3>
+                <p>
+                  예시 파일의 instruments에 종목 코드를 키로 지정하고 일별 종가,
+                  수정종가, 배당과 분할을 입력하세요. 환율을 생략하면 미국 연준
+                  H.10 자료를 사용합니다. 가상 종목의 이름만 바꾸면 실제 이력을
+                  재현할 수 없습니다.
+                </p>
+              </div>
+            </Sheet>
+          )}
+        </main>
+      </>
+    )
   const shown = (w: Record<string, number>) =>
     Object.entries(w)
       .map(([k, v]) => k + ' ' + v + '%')
@@ -718,6 +781,7 @@ export function Daily({
         {notice}
         {linkNotice}
         <Drawdown
+          onSelect={clearSelection}
           key={Object.keys(plan.weights).join(',')}
           source={source}
           initialId={Object.keys(plan.weights)[0]}
@@ -803,6 +867,7 @@ export function Daily({
           {input}
         </section>
         <ModeBar
+          pastEnabled={pastEnabled}
           mode="daily"
           choose={choose}
           sources={[

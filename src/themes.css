@@ -59,10 +59,6 @@
   color: var(--sub);
   line-height: 1.6;
 }
-.themeIntro .note {
-  color: var(--ink);
-  font-size: 14px;
-}
 .priceNotice {
   margin: 18px 0;
   background: white;
@@ -77,168 +73,92 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 16px;
-  align-items: start;
+}
+.themePicker small {
+  font-variant-numeric: tabular-nums;
 }
 .fundCard {
-  padding: 24px 22px 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 10px;
+  line-height: 1.6;
   min-width: 0;
 }
-.fundHead h3 {
+.fundCard h3 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 760;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
-}
-.fundHead h3 small {
-  display: block;
-  font-size: 14px;
-  font-weight: 560;
-  letter-spacing: -0.02em;
-  margin-top: 6px;
-  line-height: 1.45;
-}
-.fundHead p {
-  font-size: 13px;
-  color: var(--sub);
-  margin-top: 4px;
-}
-.facts {
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-.facts > div {
+  font-size: 24px;
+  letter-spacing: -0.025em;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-}
-.facts dt {
-  font-size: 13.5px;
-  color: var(--sub);
-  flex-shrink: 0;
-}
-.facts dd {
-  margin: 0;
-  text-align: right;
-  min-width: 0;
-}
-.facts b {
-  font-size: 16px;
-  font-weight: 660;
-  letter-spacing: -0.03em;
-}
-.facts small {
-  display: block;
-  font-size: 12px;
-  color: var(--sub);
-  margin-top: 2px;
-}
-.missing {
-  color: var(--sub);
-  font-size: 13.5px;
-}
-.fundCard h4 {
-  display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 680;
-  margin: 0 0 8px;
 }
-.fundCard section > p {
-  font-size: 14px;
-  line-height: 1.65;
+.fundCard h3 small {
+  font-size: 12px;
+  background: #fff4d8;
+  color: #80510d;
+  padding: 4px 8px;
+  border-radius: 6px;
 }
-.fundCard .index {
-  margin-top: 6px;
-  font-size: 12.5px;
+.fundCard h3 + p {
+  font-weight: 650;
+}
+.fundCaution,
+.themes > footer,
+.fileClose {
+  font-size: 14px;
   color: var(--sub);
+}
+.themes > footer {
+  margin-top: 20px;
+  line-height: 1.7;
+}
+.priceNotice,
+.fileClose {
   overflow-wrap: anywhere;
 }
-.topHoldings {
-  margin-top: 12px;
-  font-size: 13.5px;
-}
-.topHoldings caption {
-  text-align: left;
-  font-size: 12px;
-  color: var(--sub);
-  padding-bottom: 4px;
-  line-height: 1.5;
-}
-.topHoldings td {
-  padding: 8px 0;
-}
-.topHoldings .weight {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-.weightBar {
-  display: block;
-  height: 6px;
-  border-radius: 3px;
-  background: #9db7f3;
-}
-.cautions h4 svg {
-  color: #b5650b;
-}
-.cautions ul {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 7px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: #3a4863;
-}
-.cautions .historyItem {
-  list-style: none;
-  margin-left: -18px;
-  display: flex;
-  gap: 6px;
-  align-items: flex-start;
-}
-.historyItem svg {
-  margin-top: 4px;
-  color: var(--sub);
-}
-.historyItem a,
-.noFund a,
-.external {
-  color: var(--blue);
-  font-weight: 600;
+.fileClose {
+  padding: 12px;
+  background: var(--light);
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
 }
 .fundActions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  flex-wrap: wrap;
   margin-top: auto;
-  padding-top: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 8px;
+  padding-top: 12px;
 }
 .fundActions button {
-  gap: 6px;
+  padding: 6px 3px;
+  gap: 4px;
+  font-size: 13px;
+  min-height: 44px;
 }
-.external {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 14px;
-  min-height: 40px;
-  text-decoration: none;
+.fundActions button:first-child {
+  grid-column: 1/-1;
+  font-size: 15px;
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+  gap: 8px;
 }
-.external:hover {
-  text-decoration: underline;
+.fundActions button:first-child:hover {
+  background: #254382;
+}
+@media (max-width: 1080px) {
+  .fundCard {
+    padding: 18px;
+  }
+  .fundActions button:not(:first-child) svg {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .fundActions {
+    grid-template-columns: 1fr;
+  }
 }
 .noFund {
   padding: 30px var(--pad);
@@ -256,27 +176,7 @@
   font-size: 19px;
   font-weight: 700;
 }
-.noFund ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  font-size: 14px;
-}
-.noFund a {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  min-height: 32px;
-}
-.themes > footer {
-  margin-top: 26px;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+.historyNotice,
 .focusNotice {
   display: flex;
   justify-content: center;

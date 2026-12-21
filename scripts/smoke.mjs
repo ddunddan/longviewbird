@@ -26,8 +26,8 @@ const routes = [
   {
     name: 'themes',
     hash: '#themes/semiconductor',
-    figure: '.facts b',
-    label: '운용사 공식 자료',
+    figure: '.themePicker small',
+    label: '실시간 시세는 제공하지 않습니다',
   },
 ]
 const forbiddenPaths = [
@@ -225,7 +225,7 @@ async function verifyRoute(context, origin, route) {
     )
     assert.equal(inspection.alert, false, 'The page shows an error alert.')
 
-    // The theme catalog is static issuer data and does not need exchange rates.
+    // The theme catalog is editorial content and does not need exchange rates.
     if (!['home', 'themes'].includes(route.name)) {
       const fx = responses.find(
         (res) => new URL(res.url()).pathname === '/h10-krw.json',

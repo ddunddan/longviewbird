@@ -1,3 +1,4 @@
+import { funds, findFund } from './themeCatalog'
 import { TaxFields } from './TaxFields'
 import { FutureFields, alignDetail } from './FutureFields'
 import { Mascot } from './BirdBrand'
@@ -5,6 +6,8 @@ import { useState } from 'react'
 import { Plus, RotateCcw, Search, X, Check, ArrowRight } from 'lucide-react'
 import {
   assets,
+  hasPast,
+  isExample,
   capWeight,
   detailOf,
   fxLabel,
@@ -47,12 +50,17 @@ export function explain(p: Plan) {
     return '연 가격수익률은 −50~50% 사이로 입력해 주세요.'
   return base
 }
+function badge(id: Ticker) {
+  return isExample(id)
+    ? assets[id]
+    : ([findFund(id)!.theme.name, 'ETF', '#365b91'] as const)
+}
 export function SymbolIcon({ id }: { id: Ticker }) {
   return (
     <i
       aria-hidden="true"
       className={'symbol ' + id}
-      style={{ background: assets[id][2] }}
+      style={{ background: badge(id)[2] }}
     >
       {id[0]}
     </i>
@@ -92,10 +100,13 @@ export function Editor({
   const items = draft.holdings
   const total = items.reduce((a, b) => a + b.weight, 0)
   const message = explain(draft)
-  const candidates = (Object.keys(assets) as Ticker[]).filter(
+  const options: Ticker[] = Object.keys(assets) as Ticker[]
+  if (draft.future)
+    options.push(...funds.map((f) => f.ticker).filter((id) => !isExample(id)))
+  const candidates = options.filter(
     (id) =>
       !items.some((h) => h.id === id) &&
-      (id + assets[id][0]).toLowerCase().includes(query.trim().toLowerCase()),
+      (id + badge(id)[0]).toLowerCase().includes(query.trim().toLowerCase()),
   )
   function field(
     key: 'initial' | 'monthly' | 'rate',
@@ -133,6 +144,7 @@ export function Editor({
               key={t}
               type="button"
               aria-pressed={draft.future === !!i}
+              disabled={!i && !hasPast(draft)}
               onClick={() => {
                 if (!i && message) {
                   if (draft.detail) remember(draft.detail)
@@ -151,6 +163,11 @@ export function Editor({
             </button>
           ))}
         </div>
+        {!hasPast(draft) && (
+          <p className="hint">
+            가상 과거가 없는 종목입니다. 과거 분석은 일별 파일을 사용하세요.
+          </p>
+        )}
         {draft.future && (
           <div
             className="seg futureModes"
@@ -189,7 +206,7 @@ export function Editor({
             <div>
               <b>{h.id}</b>
               <small>
-                {assets[h.id][0]} · {assets[h.id][1]}
+                {badge(h.id)[0]} · {badge(h.id)[1]}
               </small>
             </div>
             <span className="number">
@@ -273,7 +290,7 @@ export function Editor({
                 }}
               >
                 <SymbolIcon id={id} />
-                {id} <small>{assets[id][0]}</small>
+                {id} <small>{badge(id)[0]}</small>
                 <Plus size={16} />
               </button>
             ))}

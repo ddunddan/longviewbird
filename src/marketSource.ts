@@ -1,3 +1,4 @@
+import { limitHistory } from './themeCatalog.ts'
 import { exampleMarket } from './example.ts'
 import {
   coverage,
@@ -52,6 +53,8 @@ export async function loadMarket(file?: File) {
   }
   if (example) m = exampleMarket(m.fx, fxLast)
   parseMarket(m)
+  const { market, excluded } = limitHistory(m)
+  m = market
   const tickers = Object.keys(m.instruments)
   const ids =
     local && m.instruments.VOO && m.instruments.QQQ
@@ -66,7 +69,7 @@ export async function loadMarket(file?: File) {
     fixed: false,
     ...range(m, ids),
   }
-  return { market: m, initialPlan, example, local, fed, fxLast }
+  return { market: m, excluded, initialPlan, example, local, fed, fxLast }
 }
 
 export function range(market: Market, ids: string[], months = 360) {

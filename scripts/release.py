@@ -32,6 +32,12 @@ def read(root, key):
     raw = path.read_bytes()
     require(0 < len(raw) < 25 * 1024 * 1024, f"Unexpected size: {key}")
     require(not SECRET.search(raw), f"Possible local path or credential: {key}")
+    # Detect accidental restoration of the former issuer tables, including stale bundles.
+    if (key.startswith(("src/", "docs/")) or root == DIST) and key.endswith(
+            (".ts", ".tsx", ".js", ".html", ".md", ".json")):
+        for marker in ("usdMillions", "top10:", "www.ishares.com/us/products/",
+                       "상위 보유 종목", "30일 중간 호가 스프레드"):
+            require(marker.encode() not in raw, f"Unreviewed issuer data: {key}")
     return raw
 
 

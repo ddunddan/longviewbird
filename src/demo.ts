@@ -1,3 +1,4 @@
+import { findFund, type FundTicker } from './themeCatalog.ts'
 import { assess, settlement, type TaxChoice } from './tax.ts'
 import { Decimal } from 'decimal.js'
 import {
@@ -19,7 +20,34 @@ export const assets = {
   SPY: ['S&P 500', 'ETF', '#5843b0', 1, 0.015],
   SMH: ['반도체', 'ETF', '#8740ad', 1.5, 0.006],
 } as const
-export type Ticker = keyof typeof assets
+export type Ticker = keyof typeof assets | FundTicker
+export const isExample = (id: string): id is keyof typeof assets =>
+  Object.hasOwn(assets, id)
+export const hasPast = (p: Plan) => p.holdings.every((h) => isExample(h.id))
+export function exampleAsset(id: Ticker) {
+  if (!isExample(id)) throw Error('가상 과거 경로가 없는 종목입니다.')
+  return assets[id]
+}
+export function themePlan(id: FundTicker, previous: Plan): Plan {
+  const base = detailOf(previous)
+  return {
+    ...initial,
+    initial: previous.initial,
+    monthly: previous.monthly,
+    years: previous.years,
+    future: true,
+    rate: 0,
+    tax: 'excluded',
+    holdings: [{ id, weight: 100 }],
+    detail: {
+      basis: 'price',
+      years: yearsOf(previous),
+      startFx: base?.startFx ?? 1400,
+      endFx: base?.endFx ?? 1400,
+      rates: { [id]: { price: 0, dividend: 0 } },
+    },
+  }
+}
 export type FutureDetail = {
   basis: 'price'
   years: number
@@ -126,7 +154,7 @@ export function problem(p: Plan) {
     new Set(p.holdings.map((h) => h.id)).size !== p.holdings.length ||
     p.holdings.some(
       (h) =>
-        !Object.hasOwn(assets, h.id) ||
+        (!isExample(h.id) && !findFund(h.id)) ||
         !Number.isInteger(h.weight) ||
         h.weight <= 0,
     ) ||
@@ -149,6 +177,8 @@ export function problem(p: Plan) {
     !['standard', 'checked', 'excluded'].includes(p.tax)
   )
     return '수익률은 −50~50%로 입력하고 세금 조건을 확인해 주세요.'
+  if (!p.future && !hasPast(p))
+    return '가상 과거 경로가 없습니다. 일별 자료나 미래 가정을 사용해 주세요.'
   return p.detail === undefined ? '' : checkDetail(p.detail, p.holdings)
 }
 const anchors = [
@@ -177,7 +207,7 @@ function level(t: number, id: Ticker) {
         0.175 * dip(81, 4) -
         0.085 * dip(104, 2) -
         0.095 * dip(112, 1.2)),
-    assets[id][3],
+    exampleAsset(id)[3],
   )
 }
 export type Row = Balance & {
@@ -204,7 +234,7 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
     growth: monthlyGrowth(detail ? detail.rates[id].price : p.rate),
     annualYield: detail
       ? new D(detail.rates[id].dividend).div(100)
-      : new D(p.future ? 0 : assets[id][4]),
+      : new D(p.future ? 0 : exampleAsset(id)[4]),
   }))
   // A single USD/KRW path applies to every position. Pin both endpoints.
   const fxStep =

@@ -338,7 +338,7 @@ function Results({
                 {pct(a.drawdown)}
               </div>
               <div className="quoteDay">
-                {a.last} 종가 <strong>{usdPrice(a.close)}</strong>
+                분석 종가 · {a.last} <strong>{usdPrice(a.close)}</strong>
               </div>
             </div>
             <div className="peakFacts">
@@ -353,7 +353,8 @@ function Results({
                 <span>{short ? '확보 기간' : '52주'} 고점 대비</span>
                 <Rate v={a.weekDrawdown} />
                 <small>
-                  {usdPrice(a.weekPeakPrice)} · {elapsed(a.weekDays)} 전
+                  {usdPrice(a.weekPeakPrice)} · {a.weekPeakDate} ·{' '}
+                  {elapsed(a.weekDays)} 전
                 </small>
               </div>
             </div>
@@ -384,6 +385,7 @@ function Results({
 }
 
 export function Drawdown({
+  onSelect,
   source,
   initialId,
   input,
@@ -393,6 +395,7 @@ export function Drawdown({
   reset,
 }: {
   source: Source
+  onSelect: () => void
   initialId: string
   input: ReactNode
   guide: () => void
@@ -432,6 +435,7 @@ export function Drawdown({
           asOf={asOf}
           back={(selected, last) => {
             if (selected && last) {
+              if (selected !== id) onSelect()
               ticker(selected)
               setDate(last)
               choose(undefined)
@@ -448,6 +452,7 @@ export function Drawdown({
               <select
                 value={id}
                 onChange={(e) => {
+                  onSelect()
                   ticker(e.target.value)
                   setDate('')
                 }}
@@ -458,7 +463,8 @@ export function Drawdown({
               </select>
             </label>
             <span className="sourceLabel">
-              {source.example ? '가상 주가' : '개인 자료'} · 달러 종가
+              {source.example ? '가상 주가' : '개인 자료'} · 달러 종가 · 실시간
+              미지원
             </span>
             <label className="asOf">
               <CalendarDays size={16} />
@@ -513,8 +519,8 @@ export function Drawdown({
                   미지원
                 </p>
                 <p>
-                  분할 보정 · 배당과 환율 제외 · 생존 종목 위주이며 상품 전략이
-                  바뀌었을 수 있습니다.
+                  분할 보정 · 배당과 환율 제외 · 생존 편향과 상품 전략 변경에
+                  유의하세요.
                 </p>
               </section>
             </>

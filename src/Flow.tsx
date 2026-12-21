@@ -14,9 +14,11 @@ const modes: [Mode, string, string][] = [
  */
 export function ModeBar({
   mode,
+  pastEnabled = true,
   choose,
   sources,
 }: {
+  pastEnabled?: boolean
   mode: Mode
   choose: (m: Mode) => void
   sources: [string, string][]
@@ -27,12 +29,15 @@ export function ModeBar({
         {modes.map(([id, title, sub]) => (
           <button
             key={id}
+            disabled={id === 'past' && !pastEnabled}
             type="button"
             aria-pressed={mode === id}
             onClick={() => mode !== id && choose(id)}
           >
             <b>{title}</b>
-            <small>{sub}</small>
+            <small>
+              {id === 'past' && !pastEnabled ? '일별 파일 필요' : sub}
+            </small>
           </button>
         ))}
       </div>
