@@ -1,4 +1,4 @@
-# Longviewbird (롱뷰버드) · 미국 주식 장기투자 시뮬레이터 · 공개 베타 0.6
+# Longviewbird (롱뷰버드) · 미국 주식 장기투자 시뮬레이터 · 공개 베타 0.7
 
 **[longviewbird.soonlio.workers.dev](https://longviewbird.soonlio.workers.dev/)** · 로그인 없이 바로 체험할 수 있습니다.
 
@@ -6,7 +6,7 @@
 
 한국 거주 개인이 미국 ETF와 주식에 매월 투자하는 경우를 가정해 납입 원금, 계좌 평가액, 종료일 전량 매도 후 예상 수령액을 비교합니다. 가입이나 계좌 연결 없이 브라우저에서 실행됩니다.
 
-종목별 하락과 회복을 분석하고 최대 5개 종목의 공통 기간과 각자 확보한 기간을 비교할 수 있습니다. 테마 탐색에서는 12개 테마의 미국 상장 ETF 후보 24개를 살펴보고 종목을 선택해 미래 가정, 일별 투자, 하락 분석을 시작할 수 있습니다. 기본 월별 시연은 가상 가격·배당·환율을 사용합니다. 공개용 일별 시연은 가상 종목과 미국 연방준비제도 이사회의 H.10 원/달러 환율을 사용합니다. 실제 종목의 과거 수익률이나 미래 전망으로 해석할 수 없습니다. [세금 계산 정책 KR-US-2026.2](docs/tax-policy.md)에 추정 조건과 공식 출처를 정리했습니다.
+종목별 하락과 회복을 분석하고 최대 5개 종목의 공통 기간과 각자 확보한 기간을 비교할 수 있습니다. 테마 탐색에서는 12개 테마의 미국 상장 ETF 후보 24개를 살펴보고 종목을 선택해 미래 가정, 일별 투자, 하락 분석을 시작할 수 있습니다. 계좌 비교에서는 국내 상장 해외주식형 ETF를 일반계좌, ISA, 연금저축, IRP에서 운용하는 가정을 나란히 봅니다. 기본 월별 시연은 가상 가격·배당·환율을 사용합니다. 공개용 일별 시연은 가상 종목과 미국 연방준비제도 이사회의 H.10 원/달러 환율을 사용합니다. 실제 종목의 과거 수익률이나 미래 전망으로 해석할 수 없습니다. [세금 계산 정책 KR-US-2026.2](docs/tax-policy.md)에 추정 조건과 공식 출처를 정리했습니다.
 
 ![시뮬레이터 첫 화면](docs/home-desktop.png)
 
@@ -16,7 +16,9 @@
 
 ## 계좌 비교
 
-상단 **계좌 비교** 메뉴나 로컬 앱의 `/#accounts`에서 국내 상장 해외주식형 ETF 한 종목을 가정합니다. 미국 직상장 ETF나 주식을 절세계좌에 넣거나 미국 종목의 성과를 복사하지 않습니다. [데스크톱 화면](docs/accounts-desktop.png)과 [모바일 화면](docs/accounts-mobile.png)에서 결과를 확인할 수 있습니다.
+[브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#accounts) · [데스크톱](docs/accounts-desktop.png) · [모바일](docs/accounts-mobile.png)
+
+상단 **계좌 비교** 메뉴에서 국내 상장 해외주식형 ETF 한 종목을 가정합니다. 미국 직상장 ETF나 주식을 절세계좌에 넣거나 미국 종목의 성과를 복사하지 않습니다.
 
 | 2026년 정책을 고정한 가상 사례 | 화면에서 구분하는 금액 |
 | --- | --- |
@@ -115,7 +117,7 @@ npm run check
 | `npm run build` | TypeScript 타입 검사 및 Vite 정적 빌드 |
 | `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs) |
 | `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py) |
-| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
+| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
 | `node scripts/compare-builds.mjs <기준> <변경>` | [화면만 바꾼 변경 대조](scripts/compare-builds.mjs): 두 빌드에 같은 월별 조건 7개와 일별 예시 2개를 넣어 내보낸 원장 JSON, 정산표, 일별 손익이 같은지 확인 |
 | `npm run release` | 전체 검사 후 [공개 파일 목록](release-files.txt)에 맞춰 소스, 정적 웹 파일, 공개용 보고서를 별도 ZIP으로 생성 |
 | `npm run deploy:check` | Cloudflare Wrangler 업로드 모의 실행 |

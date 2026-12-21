@@ -103,6 +103,7 @@ tests/engine.test.mjs
 tests/flow.spec.ts
 tests/future.spec.ts
 tests/future.test.mjs
+tests/layout.spec.ts
 tests/market.test.mjs
 tests/parity.test.mjs
 tests/quotes.test.mjs

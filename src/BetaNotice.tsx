@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Copy, Check } from 'lucide-react'
 
 const feedback = [
-  'Longviewbird v0.5 공개 베타',
+  'Longviewbird v0.7 공개 베타',
   '사용한 메뉴와 기기',
   '가상 예시로 문제를 재현하는 순서',
   '기대했던 결과',

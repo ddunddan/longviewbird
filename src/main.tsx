@@ -251,7 +251,7 @@ function App() {
             </a>
             <button
               className="betaTag"
-              aria-label="공개 베타 안내"
+              aria-label="Beta · 공개 베타 안내"
               onClick={() => open('공개 베타 안내')}
             >
               Beta
@@ -396,23 +396,8 @@ function App() {
           </button>
           <main id="main" className={detail ? 'detailedPlan' : undefined}>
             <section className="plan">
-              <button
-                className="edit bare"
-                onClick={edit}
-                aria-label={
-                  plan.holdings
-                    .map((h) => h.id + ' ' + h.weight + '%')
-                    .join(', ') +
-                  ', ' +
-                  years +
-                  '년, 초기 ' +
-                  plan.initial +
-                  '만원, 월 ' +
-                  plan.monthly +
-                  '만원, 투자 조건 수정'
-                }
-              >
-                <span className="logos">
+              <button className="edit bare" onClick={edit}>
+                <span className="logos" aria-hidden="true">
                   {plan.holdings.slice(0, 2).map((h) => (
                     <SymbolIcon key={h.id} id={h.id} />
                   ))}
@@ -434,6 +419,7 @@ function App() {
                     {fmt(plan.monthly)}만원
                   </span>
                 </span>
+                <span className="sr">투자 조건 수정</span>
               </button>
               <button
                 className="mobile icon"

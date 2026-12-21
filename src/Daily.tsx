@@ -843,11 +843,7 @@ export function Daily({
       </button>
       <main id="main" className="daily">
         <section className="plan">
-          <button
-            className="edit bare"
-            onClick={edit}
-            aria-label="일별 투자 조건 변경"
-          >
+          <button className="edit bare" onClick={edit}>
             <span className="desc">
               <span className="names">
                 {ids.map((id) => (
@@ -863,6 +859,7 @@ export function Daily({
                 만원 <i /> 매월 {fmt(plan.monthly / 10000)}만원
               </span>
             </span>
+            <span className="sr">일별 투자 조건 변경</span>
           </button>
           {input}
         </section>
