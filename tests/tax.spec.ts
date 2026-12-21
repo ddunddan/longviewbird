@@ -66,6 +66,9 @@ test('일별 가상 조건에서만 청산 추정, 예시 파일 재입력은 �
   const taxFile = page.waitForEvent('download')
   await page.getByRole('button', { name: '정산 JSON' }).click()
   const data = JSON.parse(await readFile(await (await taxFile).path(), 'utf8'))
+  expect(JSON.stringify(data)).not.toMatch(
+    /longviewbird-synthetic-v1|SIM-1|QUOTE_KEY|\/api\/v1\/quotes/,
+  )
   expect(data.assessment.issue).toBeNull()
   expect(data.end.takeHome).toBeGreaterThan(0)
   expect(data.end.grossValue).toBeGreaterThan(data.end.value)
@@ -74,6 +77,9 @@ test('일별 가상 조건에서만 청산 추정, 예시 파일 재입력은 �
   const wait = page.waitForEvent('download')
   await page.getByRole('button', { name: '일별 JSON 예시 받기' }).click()
   const source = JSON.parse(await readFile(await (await wait).path(), 'utf8'))
+  expect(JSON.stringify(source)).not.toMatch(
+    /longviewbird-synthetic-v1|SIM-1|QUOTE_KEY|\/api\/v1\/quotes/,
+  )
   await page.keyboard.press('Escape')
   await page
     .locator('input[type=file]')

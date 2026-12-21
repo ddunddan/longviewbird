@@ -72,6 +72,10 @@ def assets(files):
         require(key in public or key == "index.html" or ASSET.fullmatch(key),
                 f"Unexpected deploy file: {key}")
         actual[key] = read(DIST, key)
+        if key.endswith((".js", ".html", ".json", ".css")):
+            require(not any(marker in actual[key] for marker in (
+                b"/api/v1/quotes", b"longviewbird-synthetic-v1", b"SIM-1", b"QUOTE_KEY")),
+                f"Local quote service in public build: {key}")
     require(all(actual.get(k) == v for k, v in public.items()), "Rebuild public files")
     require("index.html" in actual and any(k.startswith("assets/daily.worker-") for k in actual),
             "Missing app or worker")

@@ -19,6 +19,7 @@ docs/future-settings-mobile.png
 docs/home-desktop.png
 docs/home-mobile.png
 docs/market-rights.md
+docs/quotes.md
 docs/risk-desktop.png
 docs/risk-mobile.png
 docs/risk-summary-desktop.png
@@ -45,10 +46,13 @@ public/licenses/pretendard.txt
 public/licenses/react-dom.txt
 public/licenses/react.txt
 public/mark.svg
+quotes/provider.ts
+quotes/worker.ts
 release-files.txt
 scripts/compare-builds.mjs
 scripts/convert_history.py
 scripts/local-preview.mjs
+scripts/quotes.mjs
 scripts/release.py
 scripts/smoke.mjs
 scripts/update_fx.py
@@ -92,6 +96,7 @@ tests/future.spec.ts
 tests/future.test.mjs
 tests/market.test.mjs
 tests/parity.test.mjs
+tests/quotes.test.mjs
 tests/risk.spec.ts
 tests/tax.spec.ts
 tests/tax.test.mjs

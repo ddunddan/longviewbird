@@ -32,6 +32,9 @@ const routes = [
 ]
 const forbiddenPaths = [
   '/.env',
+  '/api/v1/quotes',
+  '/quotes/worker.ts',
+  '/quotes/provider.ts',
   '/.git/config',
   '/private-market',
   '/private/market.json',

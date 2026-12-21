@@ -145,6 +145,9 @@ test('세후 내역·원장 접근성, 월 선택과 내보낸 원장 대조', a
   const exported = await download
   expect(exported.suggestedFilename()).toBe('longviewbird-simulation.json')
   const data = JSON.parse(await readFile(await exported.path(), 'utf-8'))
+  expect(JSON.stringify(data)).not.toMatch(
+    /longviewbird-synthetic-v1|SIM-1|QUOTE_KEY|\/api\/v1\/quotes/,
+  )
   expect(data.policy.version).toEqual('KR-US-2026.2')
   expect(data.input.frames.at(-1).date).toEqual('2025-12-31')
   expect(data.ledger).toHaveLength(482)
