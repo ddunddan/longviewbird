@@ -462,9 +462,9 @@ function Notes({ source, result }: { source: Source; result: Result }) {
         </p>
       )}
       <p>
-        자료 파일은 이 탭의 메모리에서 처리됩니다. 월별 시뮬레이터로 이동하거나
-        다른 파일을 열면 현재 자료가 사라집니다. 사용할 권한이 있는 자료만
-        선택하세요.
+        자료 파일은 이 탭의 메모리에서 처리됩니다. 월별 시뮬레이터나 계좌 비교로
+        이동하거나 다른 파일을 열면 현재 자료가 사라집니다. 사용할 권한이 있는
+        자료만 선택하세요.
       </p>
       {source.example && (
         <button className="link" onClick={() => sampleFile(market)}>

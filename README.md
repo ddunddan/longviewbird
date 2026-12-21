@@ -14,6 +14,20 @@
 
 [공개용 검증 보고서](docs/showcase.md) · [배포 가이드](docs/beta.md)
 
+## 계좌 비교
+
+상단 **계좌 비교** 메뉴나 로컬 앱의 `/#accounts`에서 국내 상장 해외주식형 ETF 한 종목을 가정합니다. 미국 직상장 ETF나 주식을 절세계좌에 넣거나 미국 종목의 성과를 복사하지 않습니다. [데스크톱 화면](docs/accounts-desktop.png)과 [모바일 화면](docs/accounts-mobile.png)에서 결과를 확인할 수 있습니다.
+
+| 2026년 정책을 고정한 가상 사례 | 화면에서 구분하는 금액 |
+| --- | --- |
+| [일반계좌와 중개형 ISA](docs/isa-policy.md) | 동일한 매도 전 평가액에서 일반계좌의 매도 시점과 ISA의 만기 해지 시점에 각각 세금을 정산합니다. 과표증분을 모르면 세후 금액을 비워 둡니다. |
+| [연금저축펀드와 개인형 IRP](docs/pension-policy.md) | 계좌 안의 매도 후 잔액과 납입 연도의 국세 공제 한도액을 따로 표시합니다. 실제 인출액은 수령 조건과 과거 공제 내역이 필요합니다. |
+| [ISA 만기 이전](docs/pension-policy.md#3-isa-만기-자금을-연금으로-옮길-때) | 만기 정산액 중 연금저축으로 이전할 금액과 기한을 확인합니다. 이전 후 남는 현금과 추가 공제 한도, 공제 대상액, 국세 공제 한도액을 나눕니다. |
+
+신규 계좌에 한 번 납입하고 주식형 ETF를 한 번 매수합니다. 나머지는 무이자 현금입니다. 매매손익은 **원금 × 매수 비중 × 전체 기간 원화 누적 가격수익률**을 원 단위로 반올림한 값입니다. 기간은 ISA 만기 조건에 쓰며 누적 수익률을 다시 복리로 키우지 않습니다. 금액은 만원 단위로 소수 넷째 자리까지, 수익률은 소수 둘째 자리까지 입력합니다.
+
+각 계좌는 같은 자금을 달리 운용한 독립적인 선택지입니다. 다른 금융소득·연금 납입·분배·외국납부세액·별도 비용이 없다고 가정합니다. 실제 상품의 분배, 추적 차이, 환헤지 및 보수는 다를 수 있습니다. 급여와 이전액은 저장하지 않습니다.
+
 ## 미래 가정
 
 **미래 가정 → 가정 수정 → 종목별 상세**에서 종목마다 연 가격수익률과 연 세전 배당률을 입력합니다. 간편 가정은 모든 종목에 같은 가격수익률을 적용하고 배당 없이 환율을 1,400원으로 고정합니다. 두 방식 모두 직접 정한 가정을 계산하며 실제 수익을 예측하거나 보장하지 않습니다.
@@ -99,9 +113,9 @@ npm run check
 | 명령 | 확인 범위 |
 | --- | --- |
 | `npm run build` | TypeScript 타입 검사 및 Vite 정적 빌드 |
-| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs) |
+| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs) |
 | `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py) |
-| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
+| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
 | `node scripts/compare-builds.mjs <기준> <변경>` | [화면만 바꾼 변경 대조](scripts/compare-builds.mjs): 두 빌드에 같은 월별 조건 7개와 일별 예시 2개를 넣어 내보낸 원장 JSON, 정산표, 일별 손익이 같은지 확인 |
 | `npm run release` | 전체 검사 후 [공개 파일 목록](release-files.txt)에 맞춰 소스, 정적 웹 파일, 공개용 보고서를 별도 ZIP으로 생성 |
 | `npm run deploy:check` | Cloudflare Wrangler 업로드 모의 실행 |
@@ -124,15 +138,16 @@ npm run check
 - 매 시점 전량 매도 추정은 이후 잔고에 영향을 주지 않습니다. 실현 매매손익은 보유 중 0원입니다. 미실현 손익은 원화 평가액에서 납입 원금과 재투자 순배당을 뺍니다. 매도 시 종목별 원화 손익을 통산하고 연간 공제를 한 번 적용합니다. 원천세는 이미 배당에서 빠졌으므로 매도 시 다시 차감하지 않습니다.
 - [src/Chart.tsx](src/Chart.tsx)는 원금 대비 단순 손익률을 표시합니다. [src/Statement.tsx](src/Statement.tsx)는 월말 입금과 매도 전 평가액을 일치시키는 월 내부수익률을 연환산해 보여줍니다. 별도로 매월 납입 직전 평가액을 직전 월말 잔고로 나눈 성장배수를 연결해 누적 시간가중 수익률을 구합니다. 원화 환율 효과는 모든 납입과 배당을 시작 환율로 다시 계산한 계좌와의 평가액 차이입니다.
 - [src/drawdown.ts](src/drawdown.ts)는 분석 기준일 이후의 가격과 분할을 먼저 제외하고 최대 30년간 관측 고점과 하락 사건을 계산합니다. [src/RiskView.tsx](src/RiskView.tsx)와 [src/RiskPlot.tsx](src/RiskPlot.tsx)는 기간별 통계, 사건별 상세 정보와 차트를 표시합니다.
-- [src/themeCatalog.ts](src/themeCatalog.ts)는 종목 식별 정보와 직접 쓴 설명을 담고 설정일 전 자료를 걸러냅니다. , [src/Themes.tsx](src/Themes.tsx)가 비교 화면을 그립니다. 가격이나 수익률은 담지 않습니다.
+- [src/themeCatalog.ts](src/themeCatalog.ts)는 종목 식별 정보와 직접 쓴 설명을 담고 설정일 전 자료를 걸러냅니다. [src/Themes.tsx](src/Themes.tsx)가 비교 화면을 그립니다. 가격이나 수익률은 담지 않습니다.
+- [src/accounts.ts](src/accounts.ts)는 국내 상장 ETF의 일시납 가정만 계산합니다. [src/AccountView.tsx](src/AccountView.tsx)에서 가정과 공식 근거를 펼쳐 볼 수 있습니다.
 - [src/Flow.tsx](src/Flow.tsx)는 계산 방식 선택, 자료 출처 표시, 원금 → 평가액 → 매도 후 수령액 요약을 그립니다. 값은 기존 원장 결과를 그대로 표시하며 새로 계산하지 않습니다.
 - [src/Editor.tsx](src/Editor.tsx)와 [src/main.tsx](src/main.tsx)는 입력, 저장 및 화면 전환을 관리합니다. [Cloudflare 정적 자산 배포](docs/beta.md)에 맞춰 구성했으며 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. 라이브러리·폰트 고지는 [public/licenses](public/licenses)에 있습니다.
 
 ## 지원 범위
 
-세후 추정은 국내 증권사 일반계좌, 한국 5년 이상 계속 거주, 조약 적용, 미국 보통주 및 회사형 ETF, 일반 현금배당, 다른 금융소득·주식 양도손익이 없는 경우의 예시입니다. 실제 ETF 법적 형태는 확인하지 않았습니다. 기간 중 어느 한 해라도 세전 배당이 2천만원을 초과하거나 기본 가정이 맞지 않아 추정 제외를 선택하면 최종 세후 금액을 표시하지 않습니다. 이전 연도별 세법이나 실제 세금 신고 단위 절사를 재현하지 않습니다. 세금 신고나 투자 권유에 사용할 수 없습니다.
+미국 종목의 세후 추정은 국내 증권사 일반계좌, 한국 5년 이상 계속 거주, 조약 적용, 미국 보통주 및 회사형 ETF, 일반 현금배당, 다른 금융소득·주식 양도손익이 없는 경우의 예시입니다. 실제 ETF 법적 형태는 확인하지 않았습니다. 기간 중 어느 한 해라도 세전 배당이 2천만원을 초과하거나 기본 가정이 맞지 않아 추정 제외를 선택하면 최종 세후 금액을 표시하지 않습니다. 이전 연도별 세법이나 실제 세금 신고 단위 절사를 재현하지 않습니다. 세금 신고나 투자 권유에 사용할 수 없습니다.
 
-공개용 미국 실시간·일별 시세 공급, 상품별 과세 적격성 확인, ISA·연금용 국내 대체상품, 부분 매도는 지원하지 않습니다. 공개 시세 표시와 원자료 내보내기는 공급자 권리 확인이 필요합니다. 기본 월별 원장과 일별 예시의 JSON 다운로드에는 직접 생성한 가상 경로만 들어갑니다.
+공개용 미국 실시간·일별 시세 공급, 상품별 과세 적격성 확인, 실제 ISA·연금용 상품 자동 매칭, 부분 매도는 지원하지 않습니다. 공개 시세 표시와 원자료 내보내기는 공급자 권리 확인이 필요합니다. 기본 월별 원장과 일별 예시의 JSON 다운로드에는 직접 생성한 가상 경로만 들어갑니다.
 
 ## 공개 범위와 이용 안내
 

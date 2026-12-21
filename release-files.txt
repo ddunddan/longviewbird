@@ -1,6 +1,8 @@
 .github/workflows/ui.yml
 .gitignore
 README.md
+docs/accounts-desktop.png
+docs/accounts-mobile.png
 docs/beta.md
 docs/comparison-desktop.png
 docs/comparison-mobile.png
@@ -18,7 +20,9 @@ docs/future-settings-desktop.png
 docs/future-settings-mobile.png
 docs/home-desktop.png
 docs/home-mobile.png
+docs/isa-policy.md
 docs/market-rights.md
+docs/pension-policy.md
 docs/quotes.md
 docs/risk-desktop.png
 docs/risk-mobile.png
@@ -56,6 +60,7 @@ scripts/quotes.mjs
 scripts/release.py
 scripts/smoke.mjs
 scripts/update_fx.py
+src/AccountView.tsx
 src/BetaNotice.tsx
 src/BirdBrand.tsx
 src/Chart.tsx
@@ -70,6 +75,8 @@ src/Sheet.tsx
 src/Statement.tsx
 src/TaxFields.tsx
 src/Themes.tsx
+src/accounts.css
+src/accounts.ts
 src/bird.css
 src/comparison.css
 src/comparison.ts
@@ -86,6 +93,8 @@ src/style.css
 src/tax.ts
 src/themeCatalog.ts
 src/themes.css
+tests/accounts.spec.ts
+tests/accounts.test.mjs
 tests/beta.spec.ts
 tests/comparison.test.mjs
 tests/daily.spec.ts

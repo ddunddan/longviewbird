@@ -35,6 +35,7 @@ import { Chart } from './Chart'
 import { Sheet, type Overlay } from './Sheet'
 import type { loadMarket } from './marketSource'
 import { type FundTicker, findFund } from './themeCatalog'
+import { Accounts } from './AccountView'
 import { Daily } from './Daily'
 import { Themes, ThemeCriteria } from './Themes'
 import { BetaNotice } from './BetaNotice'
@@ -118,6 +119,7 @@ function History({ rows, risk }: { rows: Row[]; risk: boolean }) {
 function App() {
   const [plan, update] = useState(initial)
   const [route, setRoute] = useState(location.hash)
+  const accounts = route === '#accounts'
   const drawdown = route === '#risk'
   const daily = route === '#daily' || drawdown
   const explore = route.startsWith('#themes')
@@ -177,14 +179,14 @@ function App() {
   const edit = () => open('투자 조건')
   const guide = () => open('계산 기준')
   const apply = (next: Plan) => {
-    if (daily || explore) page(false)
+    if (daily || explore || accounts) page(false)
     update(next)
     open(null)
     fail('')
     window.scrollTo(0, 0)
   }
   const page = (v: boolean) => {
-    if (daily || explore) {
+    if (daily || explore || accounts) {
       go('')
     }
     toggle(v)
@@ -257,7 +259,7 @@ function App() {
           </div>
           <nav aria-label="분석 메뉴">
             <button
-              aria-pressed={!daily && !explore}
+              aria-pressed={!daily && !explore && !accounts}
               onClick={() => page(false)}
             >
               투자 시뮬레이터
@@ -274,12 +276,41 @@ function App() {
             <button aria-pressed={explore} onClick={() => go('#themes')}>
               테마 탐색
             </button>
-            <button onClick={() => open('저장한 조건')}>
-              저장한 조건{plans.length > 0 && <small>{plans.length}</small>}
+            <button aria-pressed={accounts} onClick={() => go('#accounts')}>
+              계좌 비교
+            </button>
+            <button
+              className="savedNav"
+              aria-label={
+                '저장한 조건' + (plans.length ? ' ' + plans.length : '')
+              }
+              onClick={() => open('저장한 조건')}
+            >
+              <Bookmark size={17} aria-hidden="true" />
+              <span>저장한 조건</span>
+              {plans.length > 0 && <small>{plans.length}</small>}
             </button>
           </nav>
           <div className="tools">
-            {explore ? (
+            {accounts ? (
+              <button
+                className="demo"
+                onClick={() => {
+                  const notes =
+                    document.querySelector<HTMLDetailsElement>('.accountNotes')
+                  if (notes) {
+                    notes.open = true
+                    notes
+                      .querySelector('summary')
+                      ?.focus({ preventScroll: true })
+                    notes.scrollIntoView({ block: 'start' })
+                  }
+                }}
+              >
+                <ListChecks size={15} />
+                계산 근거
+              </button>
+            ) : explore ? (
               <button className="demo" onClick={() => open('테마 선정 기준')}>
                 <ListChecks size={15} />
                 선정 기준
@@ -316,7 +347,7 @@ function App() {
           <a
             href={
               'https://longviewbird.soonlio.workers.dev/' +
-              (daily || explore ? route : '')
+              (daily || explore || accounts ? route : '')
             }
           >
             새 주소에서 열기
@@ -325,7 +356,9 @@ function App() {
           동기화되지 않아요.
         </aside>
       )}
-      {daily ? (
+      {accounts ? (
+        <Accounts home={() => page(false)} />
+      ) : daily ? (
         <Daily
           carry={carry}
           cached={cached}

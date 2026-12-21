@@ -1,0 +1,391 @@
+.navInner .savedNav svg {
+  display: none;
+}
+
+@media (min-width: 851px) and (max-width: 1150px) {
+  .navInner:has(.savedNav) {
+    column-gap: 16px;
+    width: 97%;
+  }
+  .navInner:has(.savedNav) nav {
+    gap: 14px;
+  }
+  .navInner:has(.savedNav) nav button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 470px), (min-width: 851px) and (max-width: 940px) {
+  .navInner .savedNav svg {
+    display: block;
+  }
+  .navInner .savedNav span {
+    display: none;
+  }
+  .navInner .savedNav {
+    min-width: 26px;
+    gap: 2px;
+  }
+  .navInner nav:has(.savedNav) {
+    gap: 5px;
+  }
+}
+.accountView {
+  padding-top: 32px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.accountTitle {
+  position: relative;
+  margin-bottom: 22px;
+}
+.accountTitle h1 {
+  font-size: 28px;
+  letter-spacing: -0.045em;
+}
+.accountTitle span {
+  position: absolute;
+  right: 0;
+  top: 8px;
+  font-size: 13px;
+  color: var(--blue);
+  background: #e7efff;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-weight: 650;
+}
+.accountView p {
+  color: var(--sub);
+  font-size: 14px;
+  margin-top: 7px;
+  line-height: 1.65;
+}
+.accountLayout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.accountView summary {
+  padding: 18px 22px;
+  font-size: 16px;
+  gap: 9px;
+  font-weight: 680;
+  border-radius: 16px;
+}
+.accountView summary svg:last-child {
+  margin-left: auto;
+}
+.accountView details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.accountView details[open] summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+}
+.accountFields,
+.accountNotes > div {
+  padding: 20px 22px;
+}
+.accountFields {
+  display: grid;
+  gap: 15px;
+}
+.accountView label {
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.accountView select,
+.accountView .number {
+  margin-top: 6px;
+  min-height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 10px;
+}
+.accountView .number {
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--sub);
+}
+.accountView input {
+  height: 40px;
+}
+.accountPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.accountFields p,
+.accountFields .accountCheck {
+  font-size: 13px;
+}
+.accountFields p {
+  margin-top: -7px;
+}
+.accountFields .accountCheck {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+.accountFields input[type='checkbox'] {
+  appearance: auto;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0;
+  accent-color: var(--blue);
+}
+.accountFields input[type='checkbox']:focus-visible {
+  outline: 3px solid var(--blue) !important;
+}
+.accountResults {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.accountPanel {
+  padding: 24px 28px;
+}
+.accountPanel h2 {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+.accountView h3 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.cashHeading,
+.cashRow > div,
+.cashLegend,
+.conversionList > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cashHeading {
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+.cashHeading span {
+  display: block;
+}
+.cashHeading p {
+  text-align: right;
+  margin: 0;
+  font-size: 13px;
+}
+.cashHeading h2 {
+  font-size: 15px;
+  font-weight: 580;
+  color: var(--sub);
+}
+.accountBalance {
+  font-size: clamp(25px, 3vw, 34px);
+  letter-spacing: -0.05em;
+  line-height: 1.4;
+}
+.cashRow strong {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+.cashLegend,
+.cashNote {
+  font-size: 13px;
+  color: var(--sub);
+}
+.cashLegend {
+  justify-content: flex-end;
+  gap: 16px;
+  margin: 14px 0 4px;
+}
+.cashLegend span:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  background: var(--blue);
+}
+.cashLegend span + span:before,
+.cashTrack {
+  background: #d57f32;
+}
+.cashTrack {
+  margin: 7px 0;
+  height: 12px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.cashTrack div {
+  height: 100%;
+  background: var(--blue);
+}
+.cashRow + .cashRow {
+  margin-top: 17px;
+}
+.accountDiff {
+  background: var(--light);
+  color: #1845ad;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin: 19px 0 10px;
+}
+.accountPanel > p,
+.cashRow p,
+.pensionRow p {
+  font-size: 13px;
+}
+.accountPanel > button,
+.accountPanel > .accountPair {
+  margin-top: 18px;
+}
+.pensionRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr repeat(3, 1.2fr);
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.pensionRow div {
+  color: var(--sub);
+  text-align: right;
+  font-size: 12px;
+}
+.pensionRow b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+.pensionRow p {
+  grid-column: 2/-1;
+}
+.pensionRow:last-of-type {
+  margin-bottom: 16px;
+}
+.conversionList {
+  margin: 16px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.conversionList > div {
+  padding: 4px 0;
+  font-size: 14px;
+  color: var(--sub);
+}
+.conversionList dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+}
+.accountNotes h3,
+.accountSources {
+  margin-top: 18px;
+}
+.accountSources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+}
+.accountSources a {
+  color: var(--blue);
+}
+@media (max-width: 1100px) {
+  .accountView {
+    width: 94%;
+  }
+  .accountLayout {
+    gap: 14px;
+    grid-template-columns: 295px minmax(0, 1fr);
+  }
+  .accountPanel {
+    padding: 20px;
+  }
+}
+@media (max-width: 900px) {
+  .accountLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .accountView {
+    max-width: 710px;
+    padding-top: 21px;
+  }
+  .accountTitle {
+    margin-bottom: 16px;
+  }
+  .accountTitle h1 {
+    font-size: 24px;
+  }
+  .accountTitle span {
+    top: 3px;
+    font-size: 12px;
+  }
+  .accountResults {
+    gap: 14px;
+  }
+  .accountView summary {
+    padding: 14px 17px;
+  }
+}
+@media (max-width: 560px) {
+  .accountView .accountPanel,
+  .accountFields,
+  .accountNotes > div {
+    padding: 17px;
+  }
+  .cashHeading {
+    display: block;
+    padding-bottom: 13px;
+  }
+  .cashHeading p {
+    text-align: left;
+    margin-top: 4px;
+  }
+  .cashHeading span:first-child {
+    margin: 4px 0;
+  }
+  .cashHeading span:not(:first-child) {
+    display: inline-block;
+    margin-right: 8px;
+  }
+  .cashRow strong {
+    font-size: 16px;
+  }
+  .cashNote {
+    font-size: 12px;
+  }
+  .accountDiff {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .pensionRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .pensionRow > div:nth-child(3) {
+    text-align: left;
+  }
+  .accountView h2 {
+    font-size: 17px;
+  }
+  .accountView label {
+    font-size: 13px;
+  }
+  .accountView select {
+    font-size: 14px;
+  }
+  .accountView .number {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}
