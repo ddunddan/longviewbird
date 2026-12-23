@@ -6,7 +6,7 @@
 
 한국 거주 개인이 미국 ETF와 주식에 매월 투자하는 경우를 가정해 납입 원금, 계좌 평가액, 종료일 전량 매도 후 예상 수령액을 비교합니다. 가입이나 계좌 연결 없이 브라우저에서 실행됩니다.
 
-종목별 하락과 회복을 분석하고 최대 5개 종목의 공통 기간과 각자 확보한 기간을 비교할 수 있습니다. 테마 탐색에서는 12개 테마의 미국 상장 ETF 후보 24개를 살펴보고 종목을 선택해 미래 가정, 일별 투자, 하락 분석을 시작할 수 있습니다. 계좌 비교에서는 국내 상장 해외주식형 ETF를 일반계좌, ISA, 연금저축, IRP에서 운용하는 가정을 나란히 봅니다. 기본 월별 시연은 가상 가격·배당·환율을 사용합니다. 공개용 일별 시연은 가상 종목과 미국 연방준비제도 이사회의 H.10 원/달러 환율을 사용합니다. 실제 종목의 과거 수익률이나 미래 전망으로 해석할 수 없습니다. [세금 계산 정책 KR-US-2026.2](docs/tax-policy.md)에 추정 조건과 공식 출처를 정리했습니다.
+종목별 하락과 회복을 분석하고 최대 5개 종목의 공통 기간과 각자 확보한 기간을 비교할 수 있습니다. 테마 탐색에서는 12개 테마의 미국 상장 ETF 후보 24개를 살펴보고 종목을 선택해 미래 가정, 일별 투자, 하락 분석을 시작할 수 있습니다. 계좌·연금에서는 연금저축에 매달 넣어 55세 이후 연금으로 받는 금액을 세금까지 계산하고, 국내 상장 해외주식형 ETF를 일반계좌, ISA, 연금저축, IRP에서 운용하는 가정을 나란히 봅니다. 기본 월별 시연은 가상 가격·배당·환율을 사용합니다. 공개용 일별 시연은 가상 종목과 미국 연방준비제도 이사회의 H.10 원/달러 환율을 사용합니다. 실제 종목의 과거 수익률이나 미래 전망으로 해석할 수 없습니다. [세금 계산 정책 KR-US-2026.2](docs/tax-policy.md)에 추정 조건과 공식 출처를 정리했습니다.
 
 ![시뮬레이터 첫 화면](docs/home-desktop.png)
 
@@ -14,11 +14,26 @@
 
 [공개용 검증 보고서](docs/showcase.md) · [배포 가이드](docs/beta.md)
 
+## 연금저축 적립
+
+[브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#pension) · [데스크톱](docs/pension-desktop.png) · [모바일](docs/pension-mobile.png) · [제도 근거와 계산 가정](docs/pension-policy.md#7-연금저축-적립-화면의-계산)
+
+상단 **계좌·연금** 메뉴에서 나이, 납입액, 납입 기간, 받기 시작하는 나이와 받는 기간을 정하면 세금을 뺀 월 연금을 보여줍니다. 미래 가정 화면의 ‘연금저축으로 계산하기’로 금액, 기간, 수익률을 그대로 이어 볼 수 있습니다.
+
+| 단계 | 계산 방법 |
+| --- | --- |
+| 모으기 | 매월 말 납입하고 직접 정한 연 수익률을 월복리로 적용합니다. 한 해 1,800만원을 넘는 납입은 계산하지 않습니다. |
+| 세액공제 | 한 해 600만원까지 지방소득세 포함 16.5% 또는 13.2%입니다. 돌려받은 세금은 잔액에 더하지 않으며, 다음 해 3월에 다시 넣는 조건을 고를 수 있습니다. |
+| 받기 | 만 55세와 가입 5년을 채운 뒤 매월 초 같은 금액을 받습니다. 10년 차까지는 연금수령한도를 넘지 않게 뒤로 넘깁니다. |
+| 연금소득세 | 공제받지 않은 원금은 세금 없이 먼저 나옵니다. 나머지는 나이에 따라 5.5·4.4·3.3%이고, 한 해 1,500만원을 넘으면 전액 16.5%로 계산합니다. |
+
+다른 소득이 적으면 종합과세를 골라 세금이 더 줄 수 있습니다. 2026년 제도가 끝까지 이어진다고 가정하며 물가, 건강보험료, 상품 보수는 반영하지 않습니다. 입력값은 저장하지 않습니다.
+
 ## 계좌 비교
 
 [브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#accounts) · [데스크톱](docs/accounts-desktop.png) · [모바일](docs/accounts-mobile.png)
 
-상단 **계좌 비교** 메뉴에서 국내 상장 해외주식형 ETF 한 종목을 가정합니다. 미국 직상장 ETF나 주식을 절세계좌에 넣거나 미국 종목의 성과를 복사하지 않습니다.
+상단 **계좌·연금 → 일시납 계좌 비교**에서 국내 상장 해외주식형 ETF 한 종목을 가정합니다. 미국 직상장 ETF나 주식을 절세계좌에 넣거나 미국 종목의 성과를 복사하지 않습니다.
 
 | 2026년 정책을 고정한 가상 사례 | 화면에서 구분하는 금액 |
 | --- | --- |
@@ -139,9 +154,9 @@ npm run check
 | 명령 | 확인 범위 |
 | --- | --- |
 | `npm run build` | TypeScript 타입 검사 및 Vite 정적 빌드 |
-| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs), [40년 과거 생성](tests/long.test.mjs), [비관·보통·낙관 조건](tests/scenarios.test.mjs) |
-| `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py) |
-| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [40년 기간과 자체 생성 안내](tests/long.spec.ts), [비관·보통·낙관 비교](tests/scenarios.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
+| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs), [40년 과거 생성](tests/long.test.mjs), [비관·보통·낙관 조건](tests/scenarios.test.mjs), [연금저축 납입·공제·수령](tests/pension.test.mjs) |
+| `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py), [연금저축 적립과 수령 검산](tests/verify_pension.py) |
+| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [40년 기간과 자체 생성 안내](tests/long.spec.ts), [비관·보통·낙관 비교](tests/scenarios.spec.ts), [연금저축 적립](tests/pension.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
 | `node scripts/compare-builds.mjs <기준> <변경>` | [화면만 바꾼 변경 대조](scripts/compare-builds.mjs): 두 빌드에 같은 월별 조건 7개와 일별 예시 2개를 넣어 내보낸 원장 JSON, 정산표, 일별 손익이 같은지 확인 |
 | `npm run release` | 전체 검사 후 [공개 파일 목록](release-files.txt)에 맞춰 소스, 정적 웹 파일, 공개용 보고서를 별도 ZIP으로 생성 |
 | `npm run deploy:check` | Cloudflare Wrangler 업로드 모의 실행 |
@@ -166,6 +181,7 @@ npm run check
 - [src/drawdown.ts](src/drawdown.ts)는 분석 기준일 이후의 가격과 분할을 먼저 제외하고 최대 30년간 관측 고점과 하락 사건을 계산합니다. [src/RiskView.tsx](src/RiskView.tsx)와 [src/RiskPlot.tsx](src/RiskPlot.tsx)는 기간별 통계, 사건별 상세 정보와 차트를 표시합니다.
 - [src/themeCatalog.ts](src/themeCatalog.ts)는 종목 식별 정보와 직접 쓴 설명을 담고 설정일 전 자료를 걸러냅니다. [src/Themes.tsx](src/Themes.tsx)가 비교 화면을 그립니다. 가격이나 수익률은 담지 않습니다.
 - [src/accounts.ts](src/accounts.ts)는 국내 상장 ETF의 일시납 가정만 계산합니다. [src/AccountView.tsx](src/AccountView.tsx)에서 가정과 공식 근거를 펼쳐 볼 수 있습니다.
+- [src/pension.ts](src/pension.ts)는 연금저축 납입부터 수령까지를 월별로 계산하고 [src/PensionView.tsx](src/PensionView.tsx)와 [src/PensionChart.tsx](src/PensionChart.tsx)가 결과를 그립니다.
 - [src/Flow.tsx](src/Flow.tsx)는 계산 방식 선택, 자료 출처 표시, 원금 → 평가액 → 매도 후 수령액 요약을 그립니다. 값은 기존 원장 결과를 그대로 표시하며 새로 계산하지 않습니다.
 - [src/Editor.tsx](src/Editor.tsx)와 [src/main.tsx](src/main.tsx)는 입력, 저장 및 화면 전환을 관리합니다. [Cloudflare 정적 자산 배포](docs/beta.md)에 맞춰 구성했으며 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. 라이브러리·폰트 고지는 [public/licenses](public/licenses)에 있습니다.
 

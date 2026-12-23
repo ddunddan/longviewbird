@@ -8,7 +8,9 @@ import {
 } from 'lucide-react'
 import { accountPolicy, compareAccounts, type Comparison } from './accounts'
 import { fmt } from './demo'
+import { AccountTabs } from './AccountTabs'
 import './accounts.css'
+import './pension.css'
 
 const example = {
   product: 'kr',
@@ -113,7 +115,13 @@ function Cash({
   )
 }
 
-export function Accounts({ home }: { home: () => void }) {
+export function Accounts({
+  home,
+  go,
+}: {
+  home: () => void
+  go: (hash: string) => void
+}) {
   const [d, set] = useState(example)
   const [editing, expand] = useState(
     () => window.matchMedia('(min-width: 901px)').matches,
@@ -146,6 +154,7 @@ export function Accounts({ home }: { home: () => void }) {
   }
   return (
     <main id="main" className="accountView">
+      <AccountTabs pension={false} go={go} />
       <div className="accountTitle">
         <h1>계좌 비교</h1>
         <p>국내 상장 해외주식형 ETF 한 종목을 같은 조건으로 비교합니다.</p>
@@ -316,8 +325,12 @@ export function Accounts({ home }: { home: () => void }) {
               <section className="accountPanel surface">
                 <h2>연금계좌에 남는 돈</h2>
                 <p>
-                  매도한 돈은 계좌에 남습니다. 실제 인출액은 수령 나이와 기간,
-                  공제 이력이 필요해 계산하지 않습니다.
+                  매도한 돈은 계좌에 남고, 인출할 때 세금을 냅니다. 매달 넣고
+                  55세 이후 연금으로 받는 금액은{' '}
+                  <button className="link" onClick={() => go('#pension')}>
+                    연금저축 적립
+                  </button>
+                  에서 계산합니다.
                 </p>
                 {(['pension', 'irp'] as const).map((k) => {
                   const row = r[k]

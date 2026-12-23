@@ -1,0 +1,121 @@
+import { test, expect, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+async function audit(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .withRules(['label-content-name-mismatch', 'target-size'])
+    .analyze()
+  expect(
+    result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+  ).toEqual([])
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true)
+}
+async function edit(page: Page) {
+  if (!(await page.getByLabel('지금 나이').isVisible()))
+    await page.locator('.accountInputs > summary').click()
+}
+
+test('매달 넣은 연금저축이 세금을 빼고 얼마로 돌아오는지 보여준다', async ({
+  page,
+}, info) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '계좌·연금', exact: true }).click()
+  await expect(page).toHaveURL(/#pension$/)
+  const main = page.locator('#main')
+  await expect(page.locator('.pensionMonthly')).toHaveText('1,876,440원')
+  await expect(page.locator('.pensionFlow')).toContainText('180,000,000원')
+  await expect(page.locator('.pensionFlow')).toContainText('407,687,953원')
+  await expect(page.locator('.pensionFlow')).toContainText('450,345,620원')
+  await expect(main).toContainText('29,700,000원')
+  await expect(page.locator('.pensionCases > div')).toHaveCount(3)
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({
+    path: 'docs/pension-' + info.project.name + '.png',
+    fullPage: true,
+  })
+  const graph = page.getByRole('slider')
+  await expect(graph).toHaveAttribute('aria-valuenow', '60')
+  await graph.focus()
+  await page.keyboard.press('Home')
+  await expect(graph).toHaveAttribute('aria-valuetext', /만 30세 · 잔액 0원/)
+  await page.keyboard.press('End')
+  await expect(graph).toHaveAttribute('aria-valuetext', /만 80세 · 잔액 0원/)
+  await page.locator('.pensionYears summary').click()
+  await expect(page.locator('.pensionYears tbody tr')).toHaveCount(50)
+  await page.locator('.accountNotes summary').click()
+  await expect(page.locator('.accountNotes')).toContainText('KR-PENSION-2026.1')
+  await edit(page)
+  await page.locator('.rateGuide summary').click()
+  await expect(page.locator('.rateGuide')).toContainText('배당을 포함해')
+  await audit(page)
+})
+
+test('1,500만원을 넘으면 알리고 더 오래 나눠 받는 조건으로 바꾼다', async ({
+  page,
+}) => {
+  await page.goto('/#pension')
+  await expect(page.locator('.pensionOver')).toContainText('20번')
+  await expect(page.locator('.pensionOver')).toContainText('100세까지')
+  await edit(page)
+  await page.getByLabel('매월 납입').fill('30')
+  await page
+    .getByRole('button', { name: '23년에 나눠 받아 낮은 세율로 보기' })
+    .click()
+  await expect(page.getByLabel('받는 기간')).toHaveValue('23')
+  await expect(page.locator('.pensionOver')).toHaveCount(0)
+  await expect(page.locator('.accountResults')).toContainText(
+    '5.5% → 4.4% → 3.3%',
+  )
+  await page.getByLabel('돌려받은 세금도').check()
+  await expect(page.locator('.accountResults')).toContainText('다시 넣었습니다')
+  await page.getByLabel('세액공제율').selectOption('none')
+  await expect(page.locator('.accountResults')).toContainText('과세 대상의')
+  await audit(page)
+})
+
+test('받을 수 없는 조건은 이유를 알리고 가능한 값으로 고쳐 준다', async ({
+  page,
+}) => {
+  await page.goto('/#pension')
+  await edit(page)
+  await page.getByLabel('받기 시작하는 나이').fill('50')
+  await expect(page.getByRole('alert')).toContainText('만 55세')
+  await expect(page.locator('.pensionMonthly')).toHaveCount(0)
+  await page.getByRole('button', { name: '60세부터 받기' }).click()
+  await expect(page.locator('.pensionMonthly')).toHaveText('1,876,440원')
+  await page.getByLabel('처음 넣는 돈').fill('1300')
+  await expect(page.getByRole('alert')).toContainText('1,800만원')
+  await page.getByRole('button', { name: '1200만원으로' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.getByLabel('받는 기간').fill('')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await audit(page)
+  await page.getByRole('button', { name: '예시로 초기화' }).click()
+  await expect(page.locator('.pensionMonthly')).toHaveText('1,876,440원')
+})
+
+test('미래 가정의 금액과 기간, 수익률을 연금 계산으로 이어 간다', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.pensionPrompt')).toHaveCount(0)
+  await page.locator('.modes').getByText('미래 가정').click()
+  await page.getByRole('button', { name: '연금저축으로 계산하기' }).click()
+  await expect(page.locator('.pensionCarry')).toContainText('VOO, QQQ')
+  await expect(page.locator('.pensionFlow')).toContainText(
+    '처음 1,000만원, 매월 50만원씩 10년',
+  )
+  await expect(page.locator('.pensionTop h2')).toContainText('55세부터')
+  await page
+    .getByRole('button', { name: '투자 시뮬레이터', exact: true })
+    .click()
+  await expect(page.locator('.names')).toContainText('VOO')
+  await page.getByRole('button', { name: '계좌·연금', exact: true }).click()
+  await expect(page.locator('.pensionCarry')).toHaveCount(0)
+  await expect(page.locator('.pensionMonthly')).toHaveText('1,876,440원')
+})

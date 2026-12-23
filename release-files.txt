@@ -24,6 +24,8 @@ docs/isa-policy.md
 docs/long-desktop.png
 docs/long-mobile.png
 docs/market-rights.md
+docs/pension-desktop.png
+docs/pension-mobile.png
 docs/pension-policy.md
 docs/quotes.md
 docs/risk-desktop.png
@@ -64,6 +66,7 @@ scripts/quotes.mjs
 scripts/release.py
 scripts/smoke.mjs
 scripts/update_fx.py
+src/AccountTabs.tsx
 src/AccountView.tsx
 src/BetaNotice.tsx
 src/BirdBrand.tsx
@@ -73,6 +76,8 @@ src/Daily.tsx
 src/Editor.tsx
 src/Flow.tsx
 src/FutureFields.tsx
+src/PensionChart.tsx
+src/PensionView.tsx
 src/RateGuide.tsx
 src/RiskPlot.tsx
 src/RiskView.tsx
@@ -94,6 +99,8 @@ src/example.ts
 src/main.tsx
 src/market.ts
 src/marketSource.ts
+src/pension.css
+src/pension.ts
 src/risk.css
 src/style.css
 src/tax.ts
@@ -114,6 +121,8 @@ tests/long.spec.ts
 tests/long.test.mjs
 tests/market.test.mjs
 tests/parity.test.mjs
+tests/pension.spec.ts
+tests/pension.test.mjs
 tests/quotes.test.mjs
 tests/risk.spec.ts
 tests/scenarios.spec.ts
@@ -127,6 +136,7 @@ tests/verify.py
 tests/verify_comparison.py
 tests/verify_drawdown.py
 tests/verify_market.py
+tests/verify_pension.py
 tests/weights.test.mjs
 tsconfig.json
 wrangler.jsonc

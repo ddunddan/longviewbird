@@ -16,6 +16,12 @@ const routes = [
     figure: '.accountBalance',
     label: '가상 일시납',
   },
+  {
+    name: 'pension',
+    hash: '#pension',
+    figure: '.pensionMonthly',
+    label: '직접 정한 수익률',
+  },
   { name: 'home', hash: '', figure: '.figure', label: '가상 데이터' },
   {
     name: 'daily',
@@ -232,7 +238,7 @@ async function verifyRoute(context, origin, route) {
     assert.equal(inspection.alert, false, 'The page shows an error alert.')
 
     // The theme catalog is editorial content and does not need exchange rates.
-    if (!['home', 'themes', 'accounts'].includes(route.name)) {
+    if (!['home', 'themes', 'accounts', 'pension'].includes(route.name)) {
       const fx = responses.find(
         (res) => new URL(res.url()).pathname === '/h10-krw.json',
       )

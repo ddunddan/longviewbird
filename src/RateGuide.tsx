@@ -1,7 +1,13 @@
 import { ChevronDown } from 'lucide-react'
 
 /** Published figures to compare a typed growth rate with. Not a forecast. */
-export function RateGuide({ dividends }: { dividends: boolean }) {
+export function RateGuide({
+  dividends,
+  pension = false,
+}: {
+  dividends: boolean
+  pension?: boolean
+}) {
   return (
     <details className="rateGuide">
       <summary>
@@ -41,14 +47,20 @@ export function RateGuide({ dividends }: { dividends: boolean }) {
         </div>
       </dl>
       <p>
-        이런 전망은 보통 배당을 포함한 수치입니다. 여기에는 <b>배당을 뺀</b>{' '}
-        가격수익률을 넣으세요.{' '}
-        {dividends
-          ? '전망이 연 7%이고 배당률을 1.5%로 넣는다면 가격수익률은 약 5.5%입니다.'
-          : '간편 가정은 배당을 계산하지 않으므로, 배당까지 보려면 종목별 상세를 고르세요.'}
+        {pension ? (
+          '이런 전망은 보통 배당을 포함하고 비용은 빼지 않은 달러 기준 수치입니다. 여기에도 배당을 포함해 넣되, ETF 보수만큼은 낮춰 잡으세요.'
+        ) : (
+          <>
+            이런 전망은 보통 배당을 포함한 수치입니다. 여기에는 <b>배당을 뺀</b>{' '}
+            가격수익률을 넣으세요.{' '}
+            {dividends
+              ? '전망이 연 7%이고 배당률을 1.5%로 넣는다면 가격수익률은 약 5.5%입니다.'
+              : '간편 가정은 배당을 계산하지 않으므로, 배당까지 보려면 종목별 상세를 고르세요.'}
+          </>
+        )}
       </p>
       <p>
-        한 가지 값만 믿지 말고 결과 화면의 비관·보통·낙관 비교를 함께 보세요.
+        한 가지 값만 믿지 말고 결과 화면의 비관·보통·낙관 결과를 함께 보세요.
         참고 자료일 뿐 수익을 예측하거나 보장하지 않습니다.
       </p>
     </details>

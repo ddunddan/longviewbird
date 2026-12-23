@@ -1,0 +1,233 @@
+.accountTabs {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+.accountTabs.seg button {
+  min-height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.pensionView .accountFields h2 {
+  font-size: 15px;
+}
+.pensionView .accountFields h2 + * {
+  margin-top: -5px;
+}
+.pensionView .accountFields p {
+  margin-top: 0;
+}
+.pensionView .rateGuide {
+  margin-top: -5px;
+}
+.pensionView .rateGuide summary {
+  padding: 0;
+  font-size: 13px;
+  border: 0;
+}
+.accountView .rateGuide:not([open]) summary svg:last-child {
+  transform: none;
+}
+.accountView .rateGuide:not([open]) summary {
+  border: 0;
+}
+.pensionView .periodNotice {
+  margin-bottom: 18px;
+}
+.pensionTop h2 {
+  font-size: 16px;
+  color: var(--sub);
+}
+.pensionMonthly {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.3;
+  letter-spacing: -0.05em;
+}
+.pensionMonthly small {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--sub);
+}
+.pensionFlow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.pensionFlow dt,
+.pensionFlow small {
+  font-size: 13px;
+  color: var(--sub);
+}
+.pensionFlow dd {
+  margin: 3px 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.pensionView .pensionReadout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 8px 0 6px;
+  color: var(--ink);
+}
+.pensionReadout span {
+  color: var(--sub);
+}
+.pensionChart {
+  touch-action: pan-y;
+  cursor: crosshair;
+  border-radius: 6px;
+}
+.pensionChart svg {
+  display: block;
+}
+.pensionChart text {
+  font-size: 12px;
+  fill: var(--sub);
+}
+.pensionKeys {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.pensionKeys span:before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid #2864f6;
+}
+.pensionKeys span + span:before {
+  border-top: 2px dashed #7385a3;
+}
+.pensionView .conversionList > div {
+  flex-wrap: nowrap;
+  padding: 9px 0;
+}
+.pensionView .conversionList dt {
+  color: var(--ink);
+}
+.pensionView .conversionList small {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+}
+.pensionView .conversionList dd {
+  flex-shrink: 0;
+}
+.pensionOver p {
+  color: inherit;
+}
+.pensionOver button {
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 0 14px;
+}
+.pensionCases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.pensionCases > div {
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.pensionCases h3 {
+  color: var(--ink);
+}
+.pensionCases b {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.pensionCases b small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.pensionYears {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.accountView .pensionYears summary {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+.pensionYears .table {
+  max-height: 360px;
+  padding: 0;
+}
+.pensionPrompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 18px;
+  padding: 16px var(--pad);
+  font-size: 14px;
+}
+.pensionPrompt button {
+  min-height: 40px;
+  padding: 0 14px;
+}
+@media (max-width: 700px) {
+  .pensionFlow,
+  .pensionCases {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .pensionFlow > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    padding: 9px 0;
+  }
+  .pensionFlow {
+    padding-top: 6px;
+  }
+  .pensionFlow dd {
+    margin: 0;
+    font-size: 17px;
+  }
+  .pensionFlow small {
+    grid-column: 1 / -1;
+  }
+  .pensionCases > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 11px 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  .pensionCases b {
+    grid-area: 1 / 2;
+    font-size: 16px;
+    text-align: right;
+  }
+  .pensionCases span {
+    text-align: right;
+  }
+  .pensionYears th,
+  .pensionYears td {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}

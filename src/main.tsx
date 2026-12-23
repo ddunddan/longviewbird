@@ -36,6 +36,7 @@ import { Sheet, type Overlay } from './Sheet'
 import type { loadMarket } from './marketSource'
 import { type FundTicker, findFund } from './themeCatalog'
 import { Accounts } from './AccountView'
+import { PensionView, type PensionCarry } from './PensionView'
 import { Daily } from './Daily'
 import { Themes, ThemeCriteria } from './Themes'
 import { BetaNotice } from './BetaNotice'
@@ -120,7 +121,8 @@ function History({ rows, risk }: { rows: Row[]; risk: boolean }) {
 function App() {
   const [plan, update] = useState(initial)
   const [route, setRoute] = useState(location.hash)
-  const accounts = route === '#accounts'
+  const pension = route === '#pension'
+  const accounts = route === '#accounts' || pension
   const drawdown = route === '#risk'
   const daily = route === '#daily' || drawdown
   const explore = route.startsWith('#themes')
@@ -128,6 +130,7 @@ function App() {
   const [focus, setFocus] = useState<string | null>(null)
   // The monthly plan handed to the daily view, so amounts are not retyped.
   const [carry, setCarry] = useState<Plan | null>(null)
+  const [pensionPlan, setPensionPlan] = useState<PensionCarry | null>(null)
   const [cached, cache] = useState<Awaited<ReturnType<typeof loadMarket>>>()
   const [draftFund, draftFor] = useState<FundTicker | null>(null)
   // Retain a file across the three research screens only, including history navigation.
@@ -138,6 +141,9 @@ function App() {
       setCarry(null)
     }
   }, [daily, explore])
+  useEffect(() => {
+    if (!pension) setPensionPlan(null)
+  }, [pension])
   const go = (hash: string) => {
     location.hash = hash
     setRoute(hash)
@@ -279,8 +285,8 @@ function App() {
             <button aria-pressed={explore} onClick={() => go('#themes')}>
               테마 탐색
             </button>
-            <button aria-pressed={accounts} onClick={() => go('#accounts')}>
-              계좌 비교
+            <button aria-pressed={accounts} onClick={() => go('#pension')}>
+              계좌·연금
             </button>
             <button
               className="savedNav"
@@ -359,8 +365,10 @@ function App() {
           동기화되지 않아요.
         </aside>
       )}
-      {accounts ? (
-        <Accounts home={() => page(false)} />
+      {pension ? (
+        <PensionView carry={pensionPlan} go={go} />
+      ) : accounts ? (
+        <Accounts go={go} home={() => page(false)} />
       ) : daily ? (
         <Daily
           carry={carry}
@@ -612,6 +620,29 @@ function App() {
                 setSpread={setSpread}
                 usd={usd}
               />
+            )}
+            {!risk && plan.future && (
+              <section className="pensionPrompt surface">
+                <span>
+                  위 금액은 일반계좌 기준입니다. 연금저축에 넣으면 세금과 받는
+                  방식이 달라집니다.
+                </span>
+                <button
+                  onClick={() => {
+                    setPensionPlan({
+                      initial: plan.initial,
+                      monthly: plan.monthly,
+                      years,
+                      growth: detail ? null : plan.rate,
+                      names: plan.holdings.map((h) => h.id).join(', '),
+                    })
+                    go('#pension')
+                  }}
+                >
+                  연금저축으로 계산하기
+                  <ChevronRight size={16} />
+                </button>
+              </section>
             )}
             {risk ? (
               <section className="events surface">
