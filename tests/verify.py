@@ -237,6 +237,13 @@ def compare(actual, expected, where, tolerance=D("5e-15")):
 
 def verify_fill(plan, frames, where):
     # Rebuild generated months at 7% a year, walking forward from the first. The recorded part starts 120 months from the end.
+    if not plan["future"]:
+        for symbol in (h["id"] for h in plan["holdings"]):
+            for years in (1, 3, 5, 10):
+                if 12 * years < len(frames):
+                    first = D(frames[-1 - 12 * years]["prices"][symbol])
+                    compare(D(frames[-1]["prices"][symbol]), first * D("1.07") ** years,
+                            f"{where} {symbol} {years}-year average", D("1e-14"))
     seam = len(frames) - 121
     if plan["future"] or seam <= 0:
         return 0

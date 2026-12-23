@@ -467,7 +467,10 @@ function App() {
                           ['환율', '1달러당 1,400원 고정'],
                         ]
                       : [
-                          ['주가·배당', '가상 월별 경로 · 실제 종목과 무관'],
+                          [
+                            '주가·배당',
+                            '가상 월별 경로 · 평균 연 7% · 실제 종목과 무관',
+                          ],
                           [
                             '환율',
                             plan.fixed
@@ -491,7 +494,7 @@ function App() {
                       ))}
                     </>
                   ) : (
-                    '투자 조건에서 종목별 가격·배당과 환율을 설정할 수 있어요.'
+                    '가정한 수익률에 따라 결과가 크게 달라져요. 운용사 전망을 참고해 낮은 값과 높은 값을 비교해 보세요.'
                   )}
                 </span>
                 <b>
@@ -500,19 +503,22 @@ function App() {
               </button>
             )}
             {filled && (
-              <p className="periodNotice fillNotice">
-                <b>
-                  과거 자료가 부족해 앞쪽 {filled.months / 12}년은 자체
-                  생성했습니다.
-                </b>{' '}
-                가상 과거는 최근 10년치만 있어{' '}
-                {filled.from.slice(0, 7).replace('-', '.')}–
-                {filled.until.slice(0, 7).replace('-', '.')} 구간에는 모든
-                종목에 미국 주식의 장기 평균을 참고한 연 {filled.rate}%(배당
-                제외)를 똑같이 적용했습니다. 이 구간에는 하락장이 없고 최근
-                10년은 강한 상승장을 본뜬 가상 경로라, 결과가 실제보다 좋게 보일
-                수 있습니다.
-              </p>
+              <div className="periodNotice fillNotice">
+                <p>
+                  <b>
+                    과거 자료가 부족해 앞쪽 {filled.months / 12}년은 자체
+                    생성했습니다.
+                  </b>{' '}
+                  {filled.from.slice(0, 7).replace('-', '.')}–
+                  {filled.until.slice(0, 7).replace('-', '.')} 구간은 모든
+                  종목이 연 {filled.rate}%(배당 제외)로 일정하게 오른다고 가정해
+                  하락장이 없습니다. 최근 10년도 평균은 같은 연 {filled.rate}
+                  %이며 오르내림만 더한 가상 경로입니다.
+                </p>
+                <button className="link" onClick={() => choose('future')}>
+                  연금 같은 장기 계획은 미래 가정으로 보기
+                </button>
+              </div>
             )}
             {!risk &&
               plan.detail &&

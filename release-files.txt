@@ -71,6 +71,7 @@ src/Daily.tsx
 src/Editor.tsx
 src/Flow.tsx
 src/FutureFields.tsx
+src/RateGuide.tsx
 src/RiskPlot.tsx
 src/RiskView.tsx
 src/Sheet.tsx

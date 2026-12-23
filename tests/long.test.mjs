@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { initial, simulate, problem, fillOf } from '../src/demo.ts'
+import { assets, initial, simulate, problem, fillOf } from '../src/demo.ts'
 import { compareAccounts } from '../src/accounts.ts'
 
 const near = (a, b, tolerance = 1e-12) =>
@@ -37,7 +37,7 @@ test('the ten recorded years are kept as they are and never marked as generated'
   assert.deepEqual(forty.input.frames[360].prices, ten.input.frames[0].prices)
 })
 
-test('earlier months compound at the long-run average, not at the pace of the recorded decade', () => {
+test('earlier months compound at the long-run average', () => {
   const { input, filled, rows } = simulate(past(40))
   const { frames } = input
   assert.equal(filled.months, 360)
@@ -47,7 +47,6 @@ test('earlier months compound at the long-run average, not at the pace of the re
   const annual = 1.07
   for (const id of ['VOO', 'QQQ']) {
     const price = (i) => Number(frames[i].prices[id])
-    assert.ok((price(480) / price(360)) ** (1 / 10) > annual)
     for (const i of [0, 12, 180, 348]) near(price(i + 12) / price(i), annual)
     near(price(360) / price(0), annual ** 30)
   }
@@ -57,6 +56,20 @@ test('earlier months compound at the long-run average, not at the pace of the re
   assert.ok(rows.slice(0, 361).every((r) => r.drop === 0))
   const fixed = simulate(past(40, { fixed: true }))
   assert.ok(fixed.input.frames.every((f) => f.fx === '1400'))
+})
+
+test('every asset averages 7% over 1, 3, 5 and 10 years and differs only in swings', () => {
+  const worst = {}
+  for (const id of Object.keys(assets)) {
+    const { input, rows } = simulate(
+      past(10, { fixed: true, holdings: [{ id, weight: 100 }] }),
+    )
+    const price = input.frames.map((f) => Number(f.prices[id]))
+    for (const years of [1, 3, 5, 10])
+      near(price[120] / price[120 - 12 * years], 1.07 ** years)
+    worst[id] = Math.min(...rows.map((r) => r.drop))
+  }
+  assert.ok(worst.NVDA < worst.VOO && worst.VOO < worst.SCHD)
 })
 
 test('an 11 year plan generates only the one missing year', () => {

@@ -1,0 +1,56 @@
+import { ChevronDown } from 'lucide-react'
+
+/** Published figures to compare a typed growth rate with. Not a forecast. */
+export function RateGuide({ dividends }: { dividends: boolean }) {
+  return (
+    <details className="rateGuide">
+      <summary>
+        얼마를 넣어야 할까요? 운용사 전망 참고
+        <ChevronDown size={16} />
+      </summary>
+      <p>
+        운용사들은 최근 수익률을 그대로 늘리지 않고, 지금 주가 수준과 이익
+        성장을 따져 장기 전망을 냅니다. 과거 평균보다 낮게 보는 편입니다.
+      </p>
+      <dl>
+        <div>
+          <dt>
+            <a
+              href="https://am.jpmorgan.com/us/institutional/library/ltcma"
+              target="_blank"
+              rel="noreferrer"
+            >
+              J.P. Morgan
+            </a>{' '}
+            미국 대형주 · 10~15년 · 2026년 9월 기준
+          </dt>
+          <dd>연 7.5%</dd>
+        </div>
+        <div>
+          <dt>
+            <a
+              href="https://corporate.vanguard.com/content/corporatesite/us/en/corp/vemo/vemo-return-forecasts.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Vanguard
+            </a>{' '}
+            미국 주식 · 10년 · 2025년 12월 기준
+          </dt>
+          <dd>연 3.9~5.9%</dd>
+        </div>
+      </dl>
+      <p>
+        이런 전망은 보통 배당을 포함한 수치입니다. 여기에는 <b>배당을 뺀</b>{' '}
+        가격수익률을 넣으세요.{' '}
+        {dividends
+          ? '전망이 연 7%이고 배당률을 1.5%로 넣는다면 가격수익률은 약 5.5%입니다.'
+          : '간편 가정은 배당을 계산하지 않으므로, 배당까지 보려면 종목별 상세를 고르세요.'}
+      </p>
+      <p>
+        한 가지 값만 믿지 말고 낮은 값과 높은 값을 바꿔 넣어 비교해 보세요. 참고
+        자료일 뿐 수익을 예측하거나 보장하지 않습니다.
+      </p>
+    </details>
+  )
+}

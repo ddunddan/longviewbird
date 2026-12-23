@@ -61,9 +61,9 @@ test('키보드로 계산 방식을 고르고 입력부터 정산표까지 확�
 
   // Default: the same numbers the settlement test checks, now in one row.
   await expect(flow).toContainText('70,000,000원')
-  await expect(flow).toContainText('166,438,386원')
-  await expect(flow).toContainText('147,358,657원')
-  await expect(flow).toContainText('예상 양도세 19,079,729원 차감')
+  await expect(flow).toContainText('116,975,216원')
+  await expect(flow).toContainText('108,547,241원')
+  await expect(flow).toContainText('예상 양도세 8,427,975원 차감')
   await expect(sources).toContainText('주가·배당가상 월별 경로')
   await expect(sources).toContainText('환율가상 월별 환율')
   await expect(
@@ -184,5 +184,5 @@ test('같은 조건을 일별 자료로 넘기고 바꾼 내용을 알린다', a
     .getByRole('group', { name: '계산 방식' })
     .getByRole('button', { name: /가상 과거 재현/ })
     .click()
-  await expect(page.locator('.figure')).toHaveText('166,438,386원')
+  await expect(page.locator('.figure')).toHaveText('116,975,216원')
 })

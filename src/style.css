@@ -1791,6 +1791,57 @@ th {
 .withFill .period {
   margin-left: auto;
 }
+.fillNotice p {
+  margin: 0 0 4px;
+}
+.fillNotice .link {
+  min-height: 28px;
+  font-size: 13px;
+}
+.rateGuide {
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sub);
+}
+.rateGuide summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.rateGuide[open] summary svg {
+  transform: rotate(180deg);
+}
+.rateGuide p {
+  margin: 0 0 12px;
+}
+.rateGuide dl {
+  margin: 0 0 12px;
+}
+.rateGuide dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.rateGuide a {
+  color: var(--blue);
+}
+.rateGuide dd {
+  margin: 0;
+  flex-shrink: 0;
+  font-weight: 650;
+  color: var(--ink);
+}
 .fillNotice b {
   color: var(--ink);
 }

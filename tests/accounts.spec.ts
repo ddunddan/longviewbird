@@ -55,7 +55,7 @@ test('별도 국내 ETF 가정에서만 매도·만기·공제·이전을 비교
     .getByRole('button', { name: '투자 시뮬레이터', exact: true })
     .click()
   await expect(page.locator('.names')).toContainText('VOO')
-  await expect(page.locator('.figure').first()).toContainText('166,438,386')
+  await expect(page.locator('.figure').first()).toContainText('116,975,216')
 })
 
 test('한도와 과표, 급여 미확인, 연금 이전 실패가 다른 계좌의 계산을 덮어쓰지 않는다', async ({

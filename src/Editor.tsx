@@ -1,5 +1,6 @@
 import { funds, findFund } from './themeCatalog'
 import { TaxFields } from './TaxFields'
+import { RateGuide } from './RateGuide'
 import { alignDetail, FutureFields, YearField } from './FutureFields'
 import { Mascot } from './BirdBrand'
 import { useState } from 'react'
@@ -197,7 +198,7 @@ export function Editor({
             ? '종목별 가격과 배당, 공통 환율을 직접 정합니다. 결과는 예측이나 수익 보장이 아닙니다.'
             : draft.future
               ? '직접 정한 가격수익률을 전체에 적용합니다. 배당은 제외하며 환율은 1,400원으로 고정합니다.'
-              : '2015.12 – 2025.12 가상 월별 자료입니다. 종목별 실제 수익률과 무관합니다.'}
+              : '2015.12 – 2025.12 가상 월별 자료입니다. 모든 종목이 평균 연 7%(배당 제외)로 오르고 출렁임만 다릅니다. 실제 수익률과 무관합니다.'}
         </p>
         <h3>
           투자 종목 <small>{items.length} / 5</small>
@@ -350,7 +351,10 @@ export function Editor({
               </p>
             )}
             {draft.future ? (
-              field('rate', '연 가격수익률 가정', '%')
+              <>
+                {field('rate', '연 가격수익률 가정', '%')}
+                <RateGuide dividends={false} />
+              </>
             ) : (
               <label>
                 환율

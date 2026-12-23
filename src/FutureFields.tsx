@@ -1,3 +1,4 @@
+import { RateGuide } from './RateGuide'
 import { maxYears, type FutureDetail, type Plan } from './demo'
 
 // Keep inputs attached to their ticker through additions, removals and reordering.
@@ -133,6 +134,7 @@ export function FutureFields({
         가격 −50~50% · 배당 0~100%. 세전 배당률의 1/12을 매월 말 종가에
         적용합니다.
       </p>
+      <RateGuide dividends />
       <h3>투자 기간과 환율</h3>
       <YearField
         name="상세 투자 기간"

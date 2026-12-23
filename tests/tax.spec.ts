@@ -36,7 +36,7 @@ test('월별 조건 확인과 저장 복원, 추정 불가에도 세전 경로 �
   await page.locator('.edit').click()
   await confirm(page)
   await page.locator('.primary').click()
-  await expect(receipt.locator('strong')).toContainText('147,358,657원')
+  await expect(receipt.locator('strong')).toContainText('108,547,241원')
 })
 test('일별 가상 조건에서만 청산 추정, 예시 파일 재입력은 미지원', async ({
   page,

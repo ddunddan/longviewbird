@@ -9,6 +9,7 @@ import {
 } from './engine.ts'
 
 // Synthetic price paths and gross annual dividend assumptions. No provider data.
+// The fourth field scales how widely a path swings, not how fast it grows.
 const D = Decimal.clone({ precision: 40, rounding: Decimal.ROUND_HALF_EVEN })
 export const assets = {
   VOO: ['S&P 500', 'ETF', '#b82941', 1, 0.016],
@@ -192,7 +193,7 @@ function noise(i: number) {
   const n = Math.sin(i * 36.61) * 56789
   return n - Math.floor(n) - 0.5
 }
-function level(t: number, id: Ticker) {
+function rawLevel(t: number, id: Ticker) {
   const i = Math.floor(t / 6)
   const sector = Object.keys(assets).indexOf(id)
   const dip = (m: number, width: number) => Math.exp(-(((t - m) / width) ** 2))
@@ -217,10 +218,20 @@ function level(t: number, id: Ticker) {
 const recorded = 120
 const monthEnd = (t: number) =>
   new Date(Date.UTC(2015, 12 + t, 0)).toISOString().slice(0, 10)
-// Percent a year, before dividends. The S&P 500 price index compounded at
-// about 7.5% from 1957 to 2025; use a rounded-down figure for every asset.
-// The recorded decade imitates a strong market and must not be extended.
+// Percent a year, before dividends, for every synthetic asset. The S&P 500
+// price index compounded at about 7.5% from 1957 to 2025; this is rounded down.
 export const longRunGrowth = 7
+// Starts of the 10, 5, 3 and 1 year periods, and the end. Swings cancel out
+// between them, so each of those periods averages the same annual growth.
+const knots = [0, 60, 84, 108, recorded]
+function swing(t: number, id: Ticker) {
+  if (t <= 0 || knots.includes(t)) return 1
+  const next = knots.findIndex((k) => k > t)
+  const [a, b] = [knots[next - 1], knots[next]]
+  const from = rawLevel(a, id)
+  const line = from * (rawLevel(b, id) / from) ** ((t - a) / (b - a))
+  return rawLevel(t, id) / line
+}
 export type Fill = {
   months: number
   from: string
@@ -264,7 +275,7 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
       ? new D(detail.rates[id].dividend).div(100)
       : new D(p.future ? 0 : exampleAsset(id)[4]),
   }))
-  const backfill = monthlyGrowth(longRunGrowth)
+  const trend = monthlyGrowth(longRunGrowth)
   // A single USD/KRW path applies to every position. Pin both endpoints.
   const fxStep =
     detail && new D(detail.endFx).div(detail.startFx).pow(new D(1).div(months))
@@ -292,7 +303,7 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
     for (const { id, growth, annualYield } of assumptions) {
       const price = p.future
         ? growth.pow(m).times(100)
-        : new D(level(known, id)).times(100).times(t < 0 ? backfill.pow(t) : 1)
+        : trend.pow(t).times(100).times(swing(t, id))
       prices[id] = price.toFixed(places)
       if (m > 0 && annualYield.gt(0))
         dividends.push({

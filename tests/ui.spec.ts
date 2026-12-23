@@ -118,12 +118,12 @@ test('세후 내역·원장 접근성, 월 선택과 내보낸 원장 대조', a
     ).toBe(true)
   }
   await report.locator('summary').click()
-  await expect(report).toContainText('재투자 순배당7,212,347원')
-  await expect(report).toContainText('미국 배당 원천세1,272,767원')
-  await expect(report).toContainText('취득원가77,212,347원')
-  await expect(report).toContainText('예상 양도세 합계19,079,729원')
-  await expect(report).toContainText('환율 효과+11,440,879원')
-  await expect(report).toContainText('+14.61%')
+  await expect(report).toContainText('재투자 순배당6,166,238원')
+  await expect(report).toContainText('미국 배당 원천세1,088,160원')
+  await expect(report).toContainText('취득원가76,166,238원')
+  await expect(report).toContainText('예상 양도세 합계8,427,975원')
+  await expect(report).toContainText('환율 효과+7,624,808원')
+  await expect(report).toContainText('+8.78%')
   await report.screenshot({
     path: 'docs/settlement-' + info.project.name + '.png',
   })
