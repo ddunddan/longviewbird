@@ -1781,6 +1781,125 @@ th {
   border-radius: 3px;
   background: #eef1f6;
 }
+.scenarios {
+  margin-top: 18px;
+  padding: 24px var(--pad);
+}
+.scenarioHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.scenarioHead h2 {
+  margin: 0;
+}
+.scenarioHead .seg button {
+  min-width: 62px;
+  min-height: 34px;
+}
+.scenarios > p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sub);
+}
+.scenarioCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  min-height: 150px;
+  margin-top: 16px;
+}
+.scenarioCard {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.scenarioCard h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--ink);
+}
+.scenarioCard h3 i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.scenarioCard b {
+  margin-top: 4px;
+  font-size: 19px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.scenarios summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.scenarios details[open] summary svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 700px) {
+  .scenarioCards {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .scenarioCard {
+    grid-template-columns: minmax(70px, 1fr) auto;
+    column-gap: 12px;
+    padding: 12px 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  .scenarioCard b {
+    grid-area: 1 / 2;
+    margin: 0;
+    font-size: 17px;
+  }
+  .scenarioCard b,
+  .scenarioCard span {
+    text-align: right;
+  }
+  .scenarioCard small {
+    grid-area: 2 / 1 / span 2;
+  }
+  .scenarioCard span {
+    grid-column: 2;
+  }
+}
+.scenarios details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.scenarios summary {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.scenarios .table {
+  max-height: 340px;
+  padding: 0;
+}
+.keys .scenarioKey i {
+  border-top-style: solid;
+  width: 10px;
+}
+.lineName {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  font-weight: 650;
+}
 .withFill {
   flex-wrap: wrap;
   gap: 8px 14px;

@@ -30,6 +30,8 @@ docs/risk-desktop.png
 docs/risk-mobile.png
 docs/risk-summary-desktop.png
 docs/risk-summary-mobile.png
+docs/scenarios-desktop.png
+docs/scenarios-mobile.png
 docs/settings-desktop.png
 docs/settings-mobile.png
 docs/settlement-desktop.png
@@ -74,6 +76,7 @@ src/FutureFields.tsx
 src/RateGuide.tsx
 src/RiskPlot.tsx
 src/RiskView.tsx
+src/Scenarios.tsx
 src/Sheet.tsx
 src/Statement.tsx
 src/TaxFields.tsx
@@ -113,6 +116,8 @@ tests/market.test.mjs
 tests/parity.test.mjs
 tests/quotes.test.mjs
 tests/risk.spec.ts
+tests/scenarios.spec.ts
+tests/scenarios.test.mjs
 tests/tax.spec.ts
 tests/tax.test.mjs
 tests/themes.spec.ts

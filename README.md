@@ -36,6 +36,14 @@
 
 [상세 입력](docs/future-settings-desktop.png) · [모바일 입력](docs/future-settings-mobile.png) · [계산 결과](docs/future-desktop.png) · [모바일 결과](docs/future-mobile.png)
 
+### 비관·보통·낙관 비교
+
+결과 화면에서 직접 정한 수익률(보통)과 거기서 연 1·2·3%p를 빼고 더한 결과를 나란히 봅니다. 기본 차이는 2%p입니다. 연 가격수익률만 바꾸고 납입액, 배당률, 환율, 세금 조건은 같습니다. 상세 가정에서는 모든 종목에 같은 차이를 적용하며 입력 한도인 −50~50%를 넘지 않습니다. 차트의 선, 매도 전 평가액, 원금 대비 수익률, 매도 후 수령액과 연도별 표를 제공합니다.
+
+[데스크톱](docs/scenarios-desktop.png) · [모바일](docs/scenarios-mobile.png)
+
+확률이나 전망이 아닌 가정 비교입니다. 매년 같은 수익률이 이어진다고 보므로 중간의 하락은 나타나지 않습니다. 실제 결과는 비관보다 낮을 수 있습니다. 선택한 차이는 저장하지 않습니다.
+
 | 상세 조건 | 적용 방법 |
 | --- | --- |
 | 기간 | 1~40년 정수. 2026년 12월 말에 초기 투자하고 다음 달부터 매월 말 적립합니다. 가상 과거와 간편 가정의 기간 선택은 별도로 유지합니다. |
@@ -131,9 +139,9 @@ npm run check
 | 명령 | 확인 범위 |
 | --- | --- |
 | `npm run build` | TypeScript 타입 검사 및 Vite 정적 빌드 |
-| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs), [40년 과거 생성](tests/long.test.mjs) |
+| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs), [40년 과거 생성](tests/long.test.mjs), [비관·보통·낙관 조건](tests/scenarios.test.mjs) |
 | `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py) |
-| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [40년 기간과 자체 생성 안내](tests/long.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
+| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [40년 기간과 자체 생성 안내](tests/long.spec.ts), [비관·보통·낙관 비교](tests/scenarios.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
 | `node scripts/compare-builds.mjs <기준> <변경>` | [화면만 바꾼 변경 대조](scripts/compare-builds.mjs): 두 빌드에 같은 월별 조건 7개와 일별 예시 2개를 넣어 내보낸 원장 JSON, 정산표, 일별 손익이 같은지 확인 |
 | `npm run release` | 전체 검사 후 [공개 파일 목록](release-files.txt)에 맞춰 소스, 정적 웹 파일, 공개용 보고서를 별도 ZIP으로 생성 |
 | `npm run deploy:check` | Cloudflare Wrangler 업로드 모의 실행 |

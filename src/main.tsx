@@ -39,6 +39,7 @@ import { Accounts } from './AccountView'
 import { Daily } from './Daily'
 import { Themes, ThemeCriteria } from './Themes'
 import { BetaNotice } from './BetaNotice'
+import { Scenarios, useScenarios } from './Scenarios'
 import { ModeBar, Outcome, type Final, type Mode } from './Flow'
 import { Wordmark } from './BirdBrand'
 import './style.css'
@@ -164,6 +165,8 @@ function App() {
   const result = useMemo(() => simulate(plan), [plan])
   const { rows, filled } = result
   const events = useMemo(() => episodes(rows), [rows])
+  const [spread, setSpread] = useState(2)
+  const scenarios = useScenarios(plan, rows, spread)
   const last = rows.at(-1)!
   const stored = plans.find((p) => JSON.stringify(plan) === JSON.stringify(p))
   function save(next: Plan[]) {
@@ -494,7 +497,7 @@ function App() {
                       ))}
                     </>
                   ) : (
-                    '가정한 수익률에 따라 결과가 크게 달라져요. 운용사 전망을 참고해 낮은 값과 높은 값을 비교해 보세요.'
+                    '가정한 수익률에 따라 결과가 크게 달라져요. 운용사 전망을 참고해 정하고, 아래에서 비관·낙관 결과와 비교해 보세요.'
                   )}
                 </span>
                 <b>
@@ -551,6 +554,7 @@ function App() {
                 risk={risk}
                 guide={guide}
                 filled={filled?.months}
+                scenarios={scenarios}
                 usd={usd}
                 setUsd={setUsd}
               />
@@ -601,6 +605,14 @@ function App() {
                 </Outcome>
               )}
             </article>
+            {!risk && plan.future && (
+              <Scenarios
+                list={scenarios}
+                spread={spread}
+                setSpread={setSpread}
+                usd={usd}
+              />
+            )}
             {risk ? (
               <section className="events surface">
                 <h2>낙폭이 컸던 구간</h2>

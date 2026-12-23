@@ -1,6 +1,7 @@
 import { useRef, useLayoutEffect, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, Info, ScanLine } from 'lucide-react'
 import { fmt, pct, signed, type Row } from './demo'
+import type { Scenario } from './Scenarios'
 export function Chart({
   rows,
   guide,
@@ -9,7 +10,10 @@ export function Chart({
   setUsd,
   daily = false,
   filled = 0,
+  scenarios = null,
 }: {
+  /** Low, entered and high growth, with the same months as `rows`. */
+  scenarios?: Scenario[] | null
   /** Leading months generated from average growth, not recorded. */
   filled?: number
   daily?: boolean
@@ -24,6 +28,7 @@ export function Chart({
   const [span, setSpan] = useState(0)
 
   const [principal, setPrincipal] = useState(true)
+  const [compare, setCompare] = useState(true)
   const [at, setAt] = useState<number | null>(null)
   useLayoutEffect(() => {
     const el = frame.current!
@@ -51,6 +56,13 @@ export function Chart({
   // Index of the first recorded month within the visible range.
   const seam = Math.max(0, filled - (rows.length - data.length))
   const current = data[at ?? last] ?? data[last]
+  // The entered plan is the main line, so only the outer two are added.
+  const others =
+    compare && !risk && scenarios
+      ? scenarios
+          .filter((s) => s.id !== 'mid')
+          .map((s) => ({ ...s, rows: s.rows.slice(-data.length) }))
+      : []
   const money = (v: number) => (usd ? '$' + fmt(v) : fmt(v) + '원')
   const value = (r: Row) => (risk ? r.drop : usd ? r.usd : r.value)
   const paid = (r: Row) => (usd ? r.usdPaid : r.paid)
@@ -65,6 +77,7 @@ export function Chart({
     ...data.map((r) =>
       risk ? -r.drop : Math.max(value(r), principal ? paid(r) : 0),
     ),
+    ...others.flatMap((s) => s.rows.map(value)),
     risk ? 0.01 : 1,
   )
   const scale = 10 ** Math.floor(Math.log10(raw / 4))
@@ -76,8 +89,8 @@ export function Chart({
   const x = (i: number) => left + (i * (right - left)) / last
   const y = (v: number) =>
     bottom - (bottom - top) * (risk ? 1 + v / max : v / max)
-  const points = (f: (r: Row) => number) =>
-    data.map((r, i) => x(i).toFixed(2) + ',' + y(f(r)).toFixed(2)).join(' ')
+  const points = (f: (r: Row) => number, from = data) =>
+    from.map((r, i) => x(i).toFixed(2) + ',' + y(f(r)).toFixed(2)).join(' ')
   const axis = (n: number) =>
     risk
       ? (n ? '−' : '') + Number((n * 100).toFixed(2)) + '%'
@@ -126,8 +139,19 @@ export function Chart({
     ' · ' +
     amount(current) +
     (risk ? '' : ' · 원금 ' + money(paid(current))) +
+    others
+      .map((s) => ' · ' + s.name + ' ' + money(value(s.rows[cursor])))
+      .join('') +
     (cursor < seam ? ' · 자체 생성 구간' : '')
   const active = at !== null
+  // Name line ends directly, but only where they sit well apart.
+  const names = others.length
+    ? [
+        ...others.map((s) => ({ name: s.name, at: y(value(s.rows[last])) })),
+        { name: '보통', at: y(value(data[last])) },
+      ].sort((a, b) => a.at - b.at)
+    : []
+  const spaced = names.every((n, i) => !i || n.at - names[i - 1].at > 24)
   return (
     <section
       className="graph"
@@ -203,7 +227,7 @@ export function Chart({
           </div>
         )}
       </div>
-      <div className={'toolbar' + (filled ? ' withFill' : '')}>
+      <div className={'toolbar' + (filled || scenarios ? ' withFill' : '')}>
         <div className="keys">
           <span>
             <i />
@@ -217,6 +241,20 @@ export function Chart({
             >
               <i />
               납입 원금
+            </button>
+          )}
+          {!risk && scenarios && (
+            <button
+              className="bare scenarioKey"
+              aria-pressed={compare}
+              onClick={() => setCompare(!compare)}
+            >
+              {scenarios
+                .filter((s) => s.id !== 'mid')
+                .map((s) => (
+                  <i key={s.id} style={{ borderColor: s.color }} />
+                ))}
+              비관·낙관
             </button>
           )}
           {seam > 0 && (
@@ -371,6 +409,18 @@ export function Chart({
               points={points(paid)}
             />
           )}
+          {others.map((s) => (
+            <polyline
+              key={s.id}
+              className="scenarioLine"
+              points={points(value, s.rows)}
+              fill="none"
+              stroke={s.color}
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          ))}
           <polyline
             points={points(value)}
             fill="none"
@@ -403,6 +453,30 @@ export function Chart({
             stroke="white"
             strokeWidth="2"
           />
+          {others.map((s) => (
+            <circle
+              key={s.id}
+              cx={x(cursor)}
+              cy={y(value(s.rows[cursor]))}
+              r="4"
+              fill={s.color}
+              stroke="white"
+              strokeWidth="2"
+            />
+          ))}
+          {!active &&
+            spaced &&
+            names.map((n) => (
+              <text
+                key={n.name}
+                className="lineName"
+                textAnchor="end"
+                x={right - 12}
+                y={Math.max(n.at - 7, top)}
+              >
+                {n.name}
+              </text>
+            ))}
         </svg>
         {active && !mobile && (
           <div
@@ -414,6 +488,11 @@ export function Chart({
             <div>
               {risk ? '낙폭' : '평가액'} <b>{amount(current)}</b>
             </div>
+            {others.map((s) => (
+              <div key={s.id}>
+                {s.name} <b>{money(value(s.rows[cursor]))}</b>
+              </div>
+            ))}
             {!risk && (
               <div>
                 원금 <b>{money(paid(current))}</b>
@@ -434,7 +513,14 @@ export function Chart({
             onClick={() => setAt(null)}
           >
             {current.label}{' '}
-            {mobile && !risk ? '· 원금 ' + money(paid(current)) : ''} ×
+            {!mobile || risk
+              ? ''
+              : others.length
+                ? others
+                    .map((s) => `· ${s.name} ${axis(value(s.rows[cursor]))}`)
+                    .join(' ')
+                : '· 원금 ' + money(paid(current))}{' '}
+            ×
           </button>
         ) : (
           <span>

@@ -379,6 +379,28 @@ export function simulate(p: Plan) {
     assessment: settlement(scope, rows.at(-1)!),
   }
 }
+/** Shift only the assumed price growth; every other condition stays equal. */
+export function scenarioPlans(plan: Plan, spread: number) {
+  const shift = (step: number): Plan => {
+    if (!step) return plan
+    const move = (rate: number) =>
+      Math.max(-50, Math.min(50, Number((rate + step).toFixed(4))))
+    const detail = detailOf(plan)
+    if (!detail) return { ...plan, rate: move(plan.rate) }
+    const rates = Object.fromEntries(
+      Object.entries(detail.rates).map(([id, r]) => [
+        id,
+        { ...r, price: move(r.price) },
+      ]),
+    )
+    return { ...plan, detail: { ...detail, rates } }
+  }
+  return [
+    { id: 'low', name: '비관', plan: shift(-spread) },
+    { id: 'mid', name: '보통', plan },
+    { id: 'high', name: '낙관', plan: shift(spread) },
+  ] as const
+}
 export function preview(p: Plan) {
   return simulate(p).rows
 }
