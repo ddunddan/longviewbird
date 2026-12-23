@@ -37,16 +37,17 @@ test('the ten recorded years are kept as they are and never marked as generated'
   assert.deepEqual(forty.input.frames[360].prices, ten.input.frames[0].prices)
 })
 
-test('earlier months compound at the average annual growth of the recorded decade', () => {
+test('earlier months compound at the long-run average, not at the pace of the recorded decade', () => {
   const { input, filled, rows } = simulate(past(40))
   const { frames } = input
   assert.equal(filled.months, 360)
   assert.equal(filled.from, '1985-12-31')
   assert.equal(filled.until, '2015-12-31')
+  assert.equal(filled.rate, 7)
+  const annual = 1.07
   for (const id of ['VOO', 'QQQ']) {
     const price = (i) => Number(frames[i].prices[id])
-    const annual = (price(480) / price(360)) ** (1 / 10)
-    near(1 + filled.growth[id], annual)
+    assert.ok((price(480) / price(360)) ** (1 / 10) > annual)
     for (const i of [0, 12, 180, 348]) near(price(i + 12) / price(i), annual)
     near(price(360) / price(0), annual ** 30)
   }

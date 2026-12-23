@@ -345,8 +345,8 @@ export function Editor({
             {filled && (
               <p className="hint fillHint">
                 가상 과거는 최근 10년치만 있어요. 그보다 앞선{' '}
-                {filled.months / 12}년은 이 10년의 연평균 상승률로 자체
-                생성합니다.
+                {filled.months / 12}년은 장기 평균을 참고한 연 {filled.rate}%로
+                자체 생성합니다.
               </p>
             )}
             {draft.future ? (

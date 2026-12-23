@@ -236,8 +236,7 @@ def compare(actual, expected, where, tolerance=D("5e-15")):
 
 
 def verify_fill(plan, frames, where):
-    # Rebuild generated months from the recorded decade alone, walking forward
-    # from the first month. The recorded part starts 120 months from the end.
+    # Rebuild generated months at 7% a year, walking forward from the first. The recorded part starts 120 months from the end.
     seam = len(frames) - 121
     if plan["future"] or seam <= 0:
         return 0
@@ -245,7 +244,7 @@ def verify_fill(plan, frames, where):
                   NVDA=".001", SPY=".015", SMH=".006")
     for symbol in (h["id"] for h in plan["holdings"]):
         path = [D(f["prices"][symbol]) for f in frames]
-        monthly = ((path[-1] / path[seam]).ln() / 120).exp()
+        monthly = (D("1.07").ln() / 12).exp()
         price = path[seam] / monthly**seam
         for n in range(seam):
             compare(path[n], price, f"{where} generated {symbol} #{n}", D("1e-20"))
@@ -314,7 +313,7 @@ def main():
                             for s in ("SPY", "AAPL", "MSFT", "NVDA", "SMH")]}]
     plans += [dict(future=True, years=y, rate=r)
               for r in (-50, -20, 0, 5, 10, 50) for y in (1, 10)]
-    # Longer pasts extend the recorded decade backwards at its average growth.
+    # Longer pasts extend the recorded decade backwards at 7% a year.
     plans += [{"years": 40}, {"years": 11, "fixed": True},
               {"years": 35, "initial": 0, "holdings": [{"id": "SCHD", "weight": 100}]},
               {"years": 40, "holdings": [{"id": s, "weight": 20}

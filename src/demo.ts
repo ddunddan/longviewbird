@@ -217,17 +217,17 @@ function level(t: number, id: Ticker) {
 const recorded = 120
 const monthEnd = (t: number) =>
   new Date(Date.UTC(2015, 12 + t, 0)).toISOString().slice(0, 10)
-// Compound growth between the first and last recorded month. An arithmetic
-// mean of monthly changes would overstate what a holder actually earned.
-const averageGrowth = (id: Ticker) =>
-  new D(level(recorded, id)).div(level(0, id))
+// Percent a year, before dividends. The S&P 500 price index compounded at
+// about 7.5% from 1957 to 2025; use a rounded-down figure for every asset.
+// The recorded decade imitates a strong market and must not be extended.
+export const longRunGrowth = 7
 export type Fill = {
   months: number
   from: string
   until: string
-  growth: Record<string, number>
+  rate: number
 }
-/** Months before the recorded history, generated at its average growth. */
+/** Months before the recorded history, generated at the long-run average. */
 export function fillOf(p: Plan): Fill | null {
   const months = p.future ? 0 : 12 * p.years - recorded
   if (months <= 0) return null
@@ -235,12 +235,7 @@ export function fillOf(p: Plan): Fill | null {
     months,
     from: monthEnd(-months),
     until: monthEnd(0),
-    growth: Object.fromEntries(
-      p.holdings.map(({ id }) => [
-        id,
-        averageGrowth(id).pow(new D(12).div(recorded)).minus(1).toNumber(),
-      ]),
-    ),
+    rate: longRunGrowth,
   }
 }
 export type Row = Balance & {
@@ -268,8 +263,8 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
     annualYield: detail
       ? new D(detail.rates[id].dividend).div(100)
       : new D(p.future ? 0 : exampleAsset(id)[4]),
-    backfill: p.future ? null : averageGrowth(id).pow(new D(1).div(recorded)),
   }))
+  const backfill = monthlyGrowth(longRunGrowth)
   // A single USD/KRW path applies to every position. Pin both endpoints.
   const fxStep =
     detail && new D(detail.endFx).div(detail.startFx).pow(new D(1).div(months))
@@ -294,12 +289,10 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
             ).toFixed(6)
     const prices: Record<string, string> = {}
     const dividends: NonNullable<Frame['dividends']> = []
-    for (const { id, growth, annualYield, backfill } of assumptions) {
+    for (const { id, growth, annualYield } of assumptions) {
       const price = p.future
         ? growth.pow(m).times(100)
-        : new D(level(known, id))
-            .times(100)
-            .times(backfill && t < 0 ? backfill.pow(t) : 1)
+        : new D(level(known, id)).times(100).times(t < 0 ? backfill.pow(t) : 1)
       prices[id] = price.toFixed(places)
       if (m > 0 && annualYield.gt(0))
         dividends.push({

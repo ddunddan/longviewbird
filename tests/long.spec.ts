@@ -34,7 +34,7 @@ test('40년 과거는 부족한 앞쪽을 자체 생성했다고 밝히고 저�
   const notice = page.locator('.fillNotice')
   await expect(notice).toContainText('앞쪽 30년은 자체 생성')
   await expect(notice).toContainText('1985.12–2015.12')
-  await expect(notice).toContainText(/VOO \d+\.\d%/)
+  await expect(notice).toContainText('연 7%')
   await expect(page.locator('.filledKey')).toBeVisible()
   const graph = page.getByRole('slider')
   await graph.focus()
