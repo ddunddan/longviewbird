@@ -233,3 +233,37 @@ export function pensionCases(p: Pension, spread = 2) {
     return { name: String(name), plan, result: runPension(plan) }
   })
 }
+
+/** Same deposits, end of saving and payout, but the account opens later. */
+export function lateStarts(p: Pension) {
+  const target = runPension(p).atStart
+  const plans = [10, 5, 3, 1]
+    .filter((delay) => delay < p.years)
+    .map((delay) => ({
+      delay,
+      plan: { ...p, age: p.age + delay, years: p.years - delay },
+    }))
+    .filter(({ plan }) => !pensionIssue(plan))
+    .slice(0, 2)
+    .reverse()
+  return plans.map(({ delay, plan }) => {
+    const reaches = (monthly: number) =>
+      runPension({ ...plan, monthly }).atStart >= target
+    // Smallest whole 만원 a month that catches up inside the yearly limit.
+    let low = p.monthly
+    let high = Math.min(150, Math.floor((1800 - p.initial) / 12))
+    const possible = reaches(high)
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2)
+      if (reaches(middle)) high = middle
+      else low = middle + 1
+    }
+    return {
+      delay,
+      plan,
+      result: runPension(plan),
+      catchUp: possible ? high : null,
+    }
+  })
+}
+export type LateStart = ReturnType<typeof lateStarts>[number]

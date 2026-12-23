@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   example,
+  lateStarts,
   lowTaxPayout,
   pensionCases,
   pensionIssue,
@@ -160,4 +161,34 @@ test('low and high cases move both growth rates and keep the plan', () => {
   assert.deepEqual(mid.plan, example)
   assert.equal(low.plan.monthly, example.monthly)
   assert.ok(low.result.net < mid.result.net && mid.result.net < high.result.net)
+})
+test('a later start keeps the ending ages and shows what catching up takes', () => {
+  const late = (changes) => lateStarts({ ...example, ...changes })
+  // No growth: 1.8억원 saved, so 25 years need 60만원 and 20 years 75만원.
+  const [five, ten] = late(flat)
+  assert.deepEqual([five.delay, ten.delay], [5, 10])
+  assert.deepEqual([ten.plan.age, ten.plan.years], [40, 20])
+  assert.deepEqual([ten.plan.start, ten.plan.payout], [60, 20])
+  assert.deepEqual([five.result.paid, ten.result.paid], [15e7, 12e7])
+  assert.deepEqual([five.catchUp, ten.catchUp], [60, 75])
+  // With growth the first ten years bring more than their deposits.
+  const now = runPension(example)
+  const [, slow] = late({})
+  assert.ok(
+    now.atStart - slow.result.atStart > 2 * (now.paid - slow.result.paid),
+  )
+  const reach = (monthly) => runPension({ ...slow.plan, monthly }).atStart
+  assert.ok(reach(slow.catchUp) >= now.atStart)
+  assert.ok(reach(slow.catchUp - 1) < now.atStart)
+  // The yearly deposit limit can make catching up impossible.
+  assert.equal(late({ monthly: 150 })[1].catchUp, null)
+})
+test('later starts that break a pension rule are left out', () => {
+  const delays = (changes) =>
+    lateStarts({ ...example, ...changes }).map((l) => l.delay)
+  assert.deepEqual(delays({ years: 10 }), [3, 5])
+  assert.deepEqual(delays({ years: 1 }), [])
+  // Joining at 54 or later moves the first payout year past 58.
+  assert.deepEqual(delays({ age: 50, years: 8, start: 58 }), [1, 3])
+  assert.deepEqual(delays({ age: 53, years: 5, start: 58, payout: 10 }), [])
 })

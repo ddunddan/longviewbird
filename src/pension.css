@@ -133,6 +133,75 @@
   margin-top: 10px;
   padding: 0 14px;
 }
+.pensionView .pensionGap {
+  font-size: 16px;
+  color: var(--ink);
+}
+.pensionStarts ul {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+.pensionStarts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.pensionStarts h3 {
+  color: var(--ink);
+}
+.pensionStarts h3 small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.pensionStarts li > b {
+  text-align: right;
+  font-size: 18px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.pensionFirst {
+  text-align: right;
+}
+.pensionBar {
+  display: flex;
+  gap: 2px;
+  grid-column: 1 / -1;
+  height: 14px;
+}
+.pensionBar i {
+  background: #7385a3;
+}
+.pensionBar i + i {
+  background: #2864f6;
+}
+.pensionBar i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.pensionOwn,
+.pensionGrown {
+  display: inline-block;
+  margin-right: 12px;
+}
+.pensionOwn:before,
+.pensionGrown:before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: #7385a3;
+}
+.pensionGrown:before {
+  background: #2864f6;
+}
 .pensionCases {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

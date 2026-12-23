@@ -20,6 +20,8 @@
 
 상단 **계좌·연금** 메뉴에서 나이, 납입액, 납입 기간, 받기 시작하는 나이와 받는 기간을 정하면 세금을 뺀 월 연금을 보여줍니다. 미래 가정 화면의 ‘연금저축으로 계산하기’로 금액, 기간, 수익률을 그대로 이어 볼 수 있습니다.
 
+[일찍 시작하면 얼마나 달라지는지](docs/pension-starts-desktop.png)도 비교합니다. 매월 납입, 납입을 마치는 나이, 받는 조건, 수익률을 같게 두고 5년 뒤와 10년 뒤에 시작한 결과를 보여주며, 늦게 시작해 같은 돈을 모으는 데 필요한 월 납입액을 계산합니다.
+
 | 단계 | 계산 방법 |
 | --- | --- |
 | 모으기 | 매월 말 납입하고 직접 정한 연 수익률을 월복리로 적용합니다. 한 해 1,800만원을 넘는 납입은 계산하지 않습니다. |
@@ -181,7 +183,7 @@ npm run check
 - [src/drawdown.ts](src/drawdown.ts)는 분석 기준일 이후의 가격과 분할을 먼저 제외하고 최대 30년간 관측 고점과 하락 사건을 계산합니다. [src/RiskView.tsx](src/RiskView.tsx)와 [src/RiskPlot.tsx](src/RiskPlot.tsx)는 기간별 통계, 사건별 상세 정보와 차트를 표시합니다.
 - [src/themeCatalog.ts](src/themeCatalog.ts)는 종목 식별 정보와 직접 쓴 설명을 담고 설정일 전 자료를 걸러냅니다. [src/Themes.tsx](src/Themes.tsx)가 비교 화면을 그립니다. 가격이나 수익률은 담지 않습니다.
 - [src/accounts.ts](src/accounts.ts)는 국내 상장 ETF의 일시납 가정만 계산합니다. [src/AccountView.tsx](src/AccountView.tsx)에서 가정과 공식 근거를 펼쳐 볼 수 있습니다.
-- [src/pension.ts](src/pension.ts)는 연금저축 납입부터 수령까지를 월별로 계산하고 [src/PensionView.tsx](src/PensionView.tsx)와 [src/PensionChart.tsx](src/PensionChart.tsx)가 결과를 그립니다.
+- [src/pension.ts](src/pension.ts)는 연금저축 납입부터 수령까지를 월별로 계산하고 [src/PensionView.tsx](src/PensionView.tsx)와 [src/PensionChart.tsx](src/PensionChart.tsx), [src/PensionStarts.tsx](src/PensionStarts.tsx)가 결과를 그립니다.
 - [src/Flow.tsx](src/Flow.tsx)는 계산 방식 선택, 자료 출처 표시, 원금 → 평가액 → 매도 후 수령액 요약을 그립니다. 값은 기존 원장 결과를 그대로 표시하며 새로 계산하지 않습니다.
 - [src/Editor.tsx](src/Editor.tsx)와 [src/main.tsx](src/main.tsx)는 입력, 저장 및 화면 전환을 관리합니다. [Cloudflare 정적 자산 배포](docs/beta.md)에 맞춰 구성했으며 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. 라이브러리·폰트 고지는 [public/licenses](public/licenses)에 있습니다.
 

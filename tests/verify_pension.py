@@ -13,10 +13,13 @@ getcontext().prec = 50
 ROOT = Path(__file__).resolve().parents[1]
 NODE = """
 import {readFileSync} from 'node:fs'
-import {runPension, pensionIssue} from './src/pension.ts'
+import {runPension, pensionIssue, lateStarts} from './src/pension.ts'
 for (const p of JSON.parse(readFileSync(0, 'utf8'))) {
   const issue = pensionIssue(p)
-  console.log(JSON.stringify(issue ? {issue: issue.text} : runPension(p)))
+  console.log(JSON.stringify(issue ? {issue: issue.text} : {
+    ...runPension(p),
+    late: lateStarts(p).map(l => [l.delay, l.result.atStart, l.catchUp]),
+  }))
 }
 """
 MAN = 10000
@@ -57,9 +60,9 @@ def plans():
     return out
 
 
-def expected(p):
+def saved(p):
+    """Balance at the pension start, tax refunds and untaxed principal."""
     f = (1 + D(str(p['growth'])) / 100) ** (D(1) / 12)
-    g = (1 + D(str(p['payoutGrowth'])) / 100) ** (D(1) / 12)
     months = 12 * (p['start'] - p['age'])
     rate = {'low': D('.165'), 'high': D('.132'), 'none': D(0)}[p['credit']]
     # Value at the pension start: every deposit grown by its own months.
@@ -77,10 +80,15 @@ def expected(p):
         refunds += previous
         again += back
         free += own + back - base
+    return value, refunds, again, D(free)
+
+
+def expected(p):
+    value, refunds, again, free = saved(p)
+    g = (1 + D(str(p['payoutGrowth'])) / 100) ** (D(1) / 12)
     start_value = value
     first_age = max(55, p['age'] + 5)
     years = []
-    free = D(free)
     for k in range(p['payout']):
         age = p['start'] + k
         left = 12 * (p['payout'] - k)
@@ -116,7 +124,7 @@ def main():
         check=True)
     results = [json.loads(line) for line in run.stdout.splitlines()]
     assert len(results) == len(cases)
-    checked = over = capped_years = 0
+    checked = over = capped_years = late = blocked = 0
     for p, r in zip(cases, results):
         assert 'issue' not in r, (p, r)
         value, refunds, again, years = expected(p)
@@ -136,11 +144,26 @@ def main():
             checked += 1
             over += got['taxable'] > 15000000
             capped_years += got['capped']
+        # Opening later: same ends, fewer deposits, smallest deposit to catch up.
+        for delay, start_value, catch_up in r['late']:
+            later = {**p, 'age': p['age'] + delay, 'years': p['years'] - delay}
+            assert near(start_value, saved(later)[0], D('.01')), (p, delay)
+            most = min(150, (1800 - p['initial']) // 12)
+            reach = lambda m: saved({**later, 'monthly': m})[0] - value
+            if catch_up is None:
+                assert reach(most) < slack, (p, delay)
+                blocked += 1
+            else:
+                assert p['monthly'] <= catch_up <= most
+                assert reach(catch_up) >= -slack, (p, delay, catch_up)
+                assert catch_up == p['monthly'] or reach(catch_up - 1) < slack
+            late += 1
         # The plan always pays out completely.
         assert near(r['rows'][-1]['closing'], 0, D('.05')), p
-    assert over and capped_years
+    assert over and capped_years and late > blocked > 0
     print(f'OK · {len(cases)} pension plans, {checked} payout years '
-          f'({over} above 15m won, {capped_years} at the receiving limit)')
+          f'({over} above 15m won, {capped_years} at the receiving limit), '
+          f'{late} later starts ({blocked} cannot catch up)')
 
 
 if __name__ == '__main__':

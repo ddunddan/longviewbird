@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import {
   example,
+  lateStarts,
   lowTaxLimit,
   lowTaxPayout,
   pensionCases,
@@ -12,6 +13,7 @@ import {
 } from './pension'
 import { AccountTabs } from './AccountTabs'
 import { PensionChart, shortWon } from './PensionChart'
+import { PensionStarts } from './PensionStarts'
 import { RateGuide } from './RateGuide'
 import { fmt } from './demo'
 import './accounts.css'
@@ -69,6 +71,7 @@ export function PensionView({
             r: runPension(p),
             cases: pensionCases(p),
             longer: lowTaxPayout(p),
+            late: lateStarts(p),
           },
     [p],
   )
@@ -203,12 +206,14 @@ function Result({
   r,
   cases,
   longer,
+  late,
   update,
 }: {
   p: Pension
   r: ReturnType<typeof runPension>
   cases: ReturnType<typeof pensionCases>
   longer: number | null
+  late: ReturnType<typeof lateStarts>
   update: (change: Partial<Pension>) => void
 }) {
   const first = r.received[0]
@@ -266,6 +271,7 @@ function Result({
         <h2>나이별 잔액</h2>
         <PensionChart p={p} r={r} />
       </section>
+      <PensionStarts p={p} r={r} late={late} />
       <section className="accountPanel surface">
         <h2>세금은 언제, 얼마나</h2>
         <dl className="conversionList">

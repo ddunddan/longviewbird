@@ -55,6 +55,35 @@ test('매달 넣은 연금저축이 세금을 빼고 얼마로 돌아오는지 �
   await audit(page)
 })
 
+test('일찍 시작한 계획과 늦게 시작한 계획을 같은 조건으로 비교한다', async ({
+  page,
+}, info) => {
+  await page.goto('/#pension')
+  const starts = page.locator('.pensionStarts')
+  await expect(starts.locator('li')).toHaveCount(3)
+  await expect(starts.locator('.pensionGap')).toHaveText(
+    '지금 시작하면 10년 뒤에 시작할 때보다 60,000,000원을 더 넣고, 60세에 204,785,710원을 더 모읍니다.',
+  )
+  await expect(starts.locator('li').nth(1)).toContainText('292,867,260원')
+  await expect(starts.locator('li').nth(2)).toContainText('202,902,243원')
+  await expect(starts).toContainText('35세부터는 매월 70만원이 필요합니다.')
+  await expect(starts).toContainText('40세부터는 매월 101만원이 필요합니다.')
+  await page.evaluate(() => document.fonts.ready)
+  await starts.screenshot({
+    path: 'docs/pension-starts-' + info.project.name + '.png',
+  })
+  await edit(page)
+  await page.getByLabel('매월 납입').fill('150')
+  await expect(starts).toContainText('따라잡을 수 없습니다')
+  await page.getByLabel('모으는 동안 연 수익률').fill('-5')
+  await expect(starts).toContainText('줄어든 돈')
+  await expect(starts).toContainText('돈이 불어나지 않습니다')
+  await audit(page)
+  await page.getByLabel('납입 기간').fill('1')
+  await expect(starts).toContainText('비교하지 않습니다')
+  await expect(starts.locator('li')).toHaveCount(0)
+})
+
 test('1,500만원을 넘으면 알리고 더 오래 나눠 받는 조건으로 바꾼다', async ({
   page,
 }) => {

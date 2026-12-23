@@ -27,6 +27,8 @@ docs/market-rights.md
 docs/pension-desktop.png
 docs/pension-mobile.png
 docs/pension-policy.md
+docs/pension-starts-desktop.png
+docs/pension-starts-mobile.png
 docs/quotes.md
 docs/risk-desktop.png
 docs/risk-mobile.png
@@ -77,6 +79,7 @@ src/Editor.tsx
 src/Flow.tsx
 src/FutureFields.tsx
 src/PensionChart.tsx
+src/PensionStarts.tsx
 src/PensionView.tsx
 src/RateGuide.tsx
 src/RiskPlot.tsx
