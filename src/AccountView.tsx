@@ -46,7 +46,7 @@ function read(d: Draft): Comparison {
   const rate = amount(d.change, 100)
   // Percent allocation × cumulative ETF return in basis points.
   const gain =
-    rate >= -10000 && rate <= 100000
+    rate >= -10000 && rate <= 1000000
       ? new Decimal(deposit)
           .times(weight)
           .times(rate)
@@ -244,7 +244,7 @@ export function Accounts({ home }: { home: () => void }) {
                 !Number.isFinite(p.gain) &&
                 Number.isFinite(p.deposit) &&
                 Number.isFinite(p.weight)
-                  ? 'ETF 누적 수익률은 −100~1,000% 사이에서 소수 둘째 자리까지 입력하세요.'
+                  ? 'ETF 누적 수익률은 −100~10,000% 사이에서 소수 둘째 자리까지 입력하세요.'
                   : r.error}
               </p>
               {d.product === 'us' ? (

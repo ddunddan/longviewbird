@@ -1764,6 +1764,36 @@ th {
   width: 106px;
   margin: 0 0 0 auto;
 }
+.yearChoices {
+  margin-top: 10px;
+}
+.yearChoices button {
+  min-width: 0;
+  white-space: nowrap;
+}
+.editor > .yearField {
+  display: flex;
+}
+.keys .filledKey i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #a9b5c9;
+  border-radius: 3px;
+  background: #eef1f6;
+}
+.withFill {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.withFill .keys > * {
+  white-space: nowrap;
+}
+.withFill .period {
+  margin-left: auto;
+}
+.fillNotice b {
+  color: var(--ink);
+}
 .futureSummary,
 .periodNotice {
   width: 100%;

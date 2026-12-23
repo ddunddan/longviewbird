@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Copy, Check } from 'lucide-react'
 
 const feedback = [
-  'Longviewbird v0.7 공개 베타',
+  'Longviewbird v0.8 공개 베타',
   '사용한 메뉴와 기기',
   '가상 예시로 문제를 재현하는 순서',
   '기대했던 결과',
@@ -23,7 +23,8 @@ export function BetaNotice() {
       <h3>화면마다 다른 계산 기준</h3>
       <p>
         <strong>투자 시뮬레이터</strong>는 월별 가상 경로와 미래 가정을
-        구분합니다. 2026년 일반계좌 기준의 세금은 추정치입니다.
+        구분합니다. 10년을 넘는 과거는 앞쪽을 연평균 상승률로 자체 생성합니다.
+        2026년 일반계좌 기준의 세금은 추정치입니다.
       </p>
       <p>
         <strong>일별 분석</strong>은 배당을 재투자한 계좌 평가액을 보여줍니다.

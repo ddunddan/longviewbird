@@ -21,6 +21,8 @@ docs/future-settings-mobile.png
 docs/home-desktop.png
 docs/home-mobile.png
 docs/isa-policy.md
+docs/long-desktop.png
+docs/long-mobile.png
 docs/market-rights.md
 docs/pension-policy.md
 docs/quotes.md
@@ -104,6 +106,8 @@ tests/flow.spec.ts
 tests/future.spec.ts
 tests/future.test.mjs
 tests/layout.spec.ts
+tests/long.spec.ts
+tests/long.test.mjs
 tests/market.test.mjs
 tests/parity.test.mjs
 tests/quotes.test.mjs

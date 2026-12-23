@@ -149,7 +149,7 @@ test('reject missing, total-return, stale and malformed assumptions before calcu
   for (const change of [
     { basis: 'total' },
     { years: 0 },
-    { years: 31 },
+    { years: 41 },
     { years: 1.5 },
     { startFx: 0 },
     { endFx: NaN },

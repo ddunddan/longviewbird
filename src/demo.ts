@@ -68,6 +68,8 @@ export type Plan = TaxChoice & {
 // The legacy years/rate/fixed fields remain available when switching back.
 export const detailOf = (p: Plan) => (p.future ? p.detail : undefined)
 export const yearsOf = (p: Plan) => detailOf(p)?.years ?? p.years
+export const maxYears = 40
+const validYears = (n: number) => Number.isInteger(n) && n >= 1 && n <= maxYears
 export function fxLabel(d: FutureDetail) {
   const won = (n: number) => n.toLocaleString('ko-KR') + '원'
   return d.startFx === d.endFx
@@ -124,8 +126,8 @@ function checkDetail(d: FutureDetail, holdings: Plan['holdings']) {
     Object.keys(d.rates).length !== holdings.length
   )
     return '보유 종목별로 배당을 뺀 가격수익률과 배당률을 입력해 주세요.'
-  if (!Number.isInteger(d.years) || d.years < 1 || d.years > 30)
-    return '상세 투자 기간은 1~30년의 정수로 입력해 주세요.'
+  if (!validYears(d.years))
+    return `상세 투자 기간은 1~${maxYears}년의 정수로 입력해 주세요.`
   const valid = (v: number, min: number, max: number, places: number) =>
     Number.isFinite(v) &&
     v >= min &&
@@ -168,8 +170,9 @@ export function problem(p: Plan) {
     !(p.initial + p.monthly)
   )
     return '투자금은 각각 0~100,000만원의 정수로 입력하고 한 항목 이상에 금액을 넣어 주세요.'
+  if (!validYears(p.years))
+    return `투자 기간은 1~${maxYears}년의 정수로 입력해 주세요.`
   if (
-    ![1, 3, 5, 10].includes(p.years) ||
     ![p.fixed, p.future].every((v) => typeof v === 'boolean') ||
     !Number.isFinite(p.rate) ||
     p.rate < -50 ||
@@ -210,6 +213,36 @@ function level(t: number, id: Ticker) {
     exampleAsset(id)[3],
   )
 }
+// The synthetic history runs from 2015.12 to 2025.12.
+const recorded = 120
+const monthEnd = (t: number) =>
+  new Date(Date.UTC(2015, 12 + t, 0)).toISOString().slice(0, 10)
+// Compound growth between the first and last recorded month. An arithmetic
+// mean of monthly changes would overstate what a holder actually earned.
+const averageGrowth = (id: Ticker) =>
+  new D(level(recorded, id)).div(level(0, id))
+export type Fill = {
+  months: number
+  from: string
+  until: string
+  growth: Record<string, number>
+}
+/** Months before the recorded history, generated at its average growth. */
+export function fillOf(p: Plan): Fill | null {
+  const months = p.future ? 0 : 12 * p.years - recorded
+  if (months <= 0) return null
+  return {
+    months,
+    from: monthEnd(-months),
+    until: monthEnd(0),
+    growth: Object.fromEntries(
+      p.holdings.map(({ id }) => [
+        id,
+        averageGrowth(id).pow(new D(12).div(recorded)).minus(1).toNumber(),
+      ]),
+    ),
+  }
+}
 export type Row = Balance & {
   month: number
   label: string
@@ -235,17 +268,16 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
     annualYield: detail
       ? new D(detail.rates[id].dividend).div(100)
       : new D(p.future ? 0 : exampleAsset(id)[4]),
+    backfill: p.future ? null : averageGrowth(id).pow(new D(1).div(recorded)),
   }))
   // A single USD/KRW path applies to every position. Pin both endpoints.
   const fxStep =
     detail && new D(detail.endFx).div(detail.startFx).pow(new D(1).div(months))
   for (let m = 0; m <= months; m++) {
-    const t = 120 - months + m
-    const date = new Date(
-      Date.UTC(p.future ? 2026 : 2015, 12 + (p.future ? m : t), 0),
-    )
-      .toISOString()
-      .slice(0, 10)
+    const t = recorded - months + m
+    // Hold the first recorded rate before the history starts.
+    const known = Math.max(t, 0)
+    const date = monthEnd(p.future ? 132 + m : t)
     const fx =
       detail && fxStep
         ? (m === months
@@ -254,13 +286,20 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
           ).toFixed(places)
         : p.future || p.fixed
           ? '1400'
-          : (1210 + 1.34 * t + 42 * Math.sin(t / 10) + 21 * noise(t)).toFixed(6)
+          : (
+              1210 +
+              1.34 * known +
+              42 * Math.sin(known / 10) +
+              21 * noise(known)
+            ).toFixed(6)
     const prices: Record<string, string> = {}
     const dividends: NonNullable<Frame['dividends']> = []
-    for (const { id, growth, annualYield } of assumptions) {
+    for (const { id, growth, annualYield, backfill } of assumptions) {
       const price = p.future
         ? growth.pow(m).times(100)
-        : new D(level(t, id)).times(100)
+        : new D(level(known, id))
+            .times(100)
+            .times(backfill && t < 0 ? backfill.pow(t) : 1)
       prices[id] = price.toFixed(places)
       if (m > 0 && annualYield.gt(0))
         dividends.push({
@@ -332,6 +371,7 @@ export function simulate(p: Plan) {
     rows,
     ledger,
     investorAnnual,
+    filled: fillOf(p),
     assessment: settlement(scope, rows.at(-1)!),
   }
 }

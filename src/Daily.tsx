@@ -480,6 +480,7 @@ type Link = {
   found: boolean
   short: boolean
   years: number
+  capped: boolean
   future: boolean
 }
 /**
@@ -493,7 +494,9 @@ function adopt(next: Source, carry: Plan): Link {
   const found = ids.every((id) => market.instruments[id])
   const use = found ? ids : Object.keys(initialPlan.weights)
   const span = coverage(market, use)
-  const months = yearsOf(carry) * 12
+  // Daily analysis uses observed prices only, up to 30 years.
+  const years = Math.min(yearsOf(carry), 30)
+  const months = years * 12
   const detail = detailOf(carry)
   return {
     plan: {
@@ -511,7 +514,8 @@ function adopt(next: Source, carry: Plan): Link {
     ids,
     found,
     short: monthNumber(span.end) - monthNumber(span.start) < months,
-    years: yearsOf(carry),
+    years,
+    capped: yearsOf(carry) > years,
     future: carry.future,
   }
 }
@@ -762,8 +766,9 @@ export function Daily({
               일별 JSON을 ‘자료 열기’로 선택하면 원래 비중으로 맞춥니다.{' '}
             </>
           )}
+          {link.capped && '일별 분석은 최대 30년까지 계산합니다. '}
           {link.short
-            ? `자료가 ${link.years}년보다 짧아 있는 기간 전체(${link.plan.start} – ${link.plan.end})를 씁니다.`
+            ? `자료가 ${link.years}년보다 짧아 있는 기간 전체(${link.plan.start} – ${link.plan.end})를 씁니다. 일별 분석은 없는 기간을 생성하지 않습니다.`
             : `기간은 자료의 최근 ${link.years}년(${link.plan.start} – ${link.plan.end})입니다.`}
           {link.future &&
             (carry?.detail

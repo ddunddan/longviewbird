@@ -1,6 +1,6 @@
 import { funds, findFund } from './themeCatalog'
 import { TaxFields } from './TaxFields'
-import { FutureFields, alignDetail } from './FutureFields'
+import { alignDetail, FutureFields, YearField } from './FutureFields'
 import { Mascot } from './BirdBrand'
 import { useState } from 'react'
 import { Plus, RotateCcw, Search, X, Check, ArrowRight } from 'lucide-react'
@@ -11,6 +11,7 @@ import {
   capWeight,
   detailOf,
   fxLabel,
+  fillOf,
   yearsOf,
   type FutureDetail,
   initial,
@@ -100,6 +101,7 @@ export function Editor({
   const items = draft.holdings
   const total = items.reduce((a, b) => a + b.weight, 0)
   const message = explain(draft)
+  const filled = message ? null : fillOf(draft)
   const options: Ticker[] = Object.keys(assets) as Ticker[]
   if (draft.future)
     options.push(...funds.map((f) => f.ticker).filter((id) => !isExample(id)))
@@ -335,19 +337,18 @@ export function Editor({
           />
         ) : (
           <>
-            <h3>투자 기간</h3>
-            <div className="seg">
-              {[1, 3, 5, 10].map((y) => (
-                <button
-                  key={y}
-                  type="button"
-                  aria-pressed={y === draft.years}
-                  onClick={() => patch({ years: y })}
-                >
-                  {y}년
-                </button>
-              ))}
-            </div>
+            <YearField
+              name="투자 기간"
+              value={draft.years}
+              update={(years) => patch({ years })}
+            />
+            {filled && (
+              <p className="hint fillHint">
+                가상 과거는 최근 10년치만 있어요. 그보다 앞선{' '}
+                {filled.months / 12}년은 이 10년의 연평균 상승률로 자체
+                생성합니다.
+              </p>
+            )}
             {draft.future ? (
               field('rate', '연 가격수익률 가정', '%')
             ) : (

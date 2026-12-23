@@ -235,6 +235,30 @@ def compare(actual, expected, where, tolerance=D("5e-15")):
                 f"{where}: expected {expected}, got {actual}")
 
 
+def verify_fill(plan, frames, where):
+    # Rebuild generated months from the recorded decade alone, walking forward
+    # from the first month. The recorded part starts 120 months from the end.
+    seam = len(frames) - 121
+    if plan["future"] or seam <= 0:
+        return 0
+    yields = dict(VOO=".016", QQQ=".007", SCHD=".035", AAPL=".005", MSFT=".009",
+                  NVDA=".001", SPY=".015", SMH=".006")
+    for symbol in (h["id"] for h in plan["holdings"]):
+        path = [D(f["prices"][symbol]) for f in frames]
+        monthly = ((path[-1] / path[seam]).ln() / 120).exp()
+        price = path[seam] / monthly**seam
+        for n in range(seam):
+            compare(path[n], price, f"{where} generated {symbol} #{n}", D("1e-20"))
+            price *= monthly
+            if n:
+                paid = [D(e["perShare"]) for e in frames[n]["dividends"] if e["id"] == symbol]
+                require(len(paid) == 1, f"{where} generated dividend #{n}")
+                compare(paid[0], path[n] * D(yields[symbol]) / 12,
+                        f"{where} generated dividend {symbol} #{n}", D("1e-20"))
+    require(len({f["fx"] for f in frames[:seam + 1]}) == 1, f"{where} generated FX")
+    return seam
+
+
 def verify_demo(plan, data, rows, annual, where):
     detail = plan.get("detail") if plan["future"] else None
     years = detail["years"] if detail else plan["years"]
@@ -248,6 +272,7 @@ def verify_demo(plan, data, rows, annual, where):
     implied = sum(D(frame["deposit"]) * (1 + D(annual)) ** (D(end - n) / 12)
                   for n, frame in enumerate(data["frames"]))
     require(abs(implied - rows[-1]["value"]) < D(".01"), f"{where} investor IRR mismatch")
+    verify_fill(plan, data["frames"], where)
     if detail:
         # Closed form from user inputs alone. Each KRW deposit compounds at
         # a different per-symbol rate, including net dividends and common FX.
@@ -289,6 +314,12 @@ def main():
                             for s in ("SPY", "AAPL", "MSFT", "NVDA", "SMH")]}]
     plans += [dict(future=True, years=y, rate=r)
               for r in (-50, -20, 0, 5, 10, 50) for y in (1, 10)]
+    # Longer pasts extend the recorded decade backwards at its average growth.
+    plans += [{"years": 40}, {"years": 11, "fixed": True},
+              {"years": 35, "initial": 0, "holdings": [{"id": "SCHD", "weight": 100}]},
+              {"years": 40, "holdings": [{"id": s, "weight": 20}
+                                         for s in ("SPY", "AAPL", "MSFT", "NVDA", "SMH")]},
+              {"years": 40, "future": True, "rate": 7}]
     # The largest permitted monthly plan exposes binary IRR precision loss.
     plans += [dict(future=True, years=10, rate=r, initial=100000, monthly=100000)
               for r in (50, -50, 0.000001)]
@@ -299,6 +330,7 @@ def main():
         (12, 1250, 1500, 1000, 50, 4.5, 2, -3, 1.25),
         (7, 1500.65, 1234.56, 500, 0, -50, 0, -12.25, 4),
         (30, 1000, 1375, 100, 12, 7, 0.7, -5, 2.2),
+        (40, 1300, 1700, 0, 75, 6.5, 1.4, 9, 0.5),
     ]:
         plans.append(dict(future=True, rate=37, detail=dict(
             basis="price", years=years, startFx=first, endFx=last,

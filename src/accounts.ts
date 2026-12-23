@@ -27,8 +27,8 @@ function invalid(p: Comparison) {
     return '가입 자격이나 단일 상품 가정이 맞지 않아 비교를 보류합니다.'
   if (!positive(p.deposit))
     return '일시납 원금은 1원부터 10억원까지 입력하세요.'
-  if (!positive(p.years) || p.years > 30)
-    return '투자 기간은 1~30년 사이 정수로 입력하세요.'
+  if (!positive(p.years) || p.years > 40)
+    return '투자 기간은 1~40년 사이 정수로 입력하세요.'
   if (!positive(p.weight) || p.weight > 100)
     return 'ETF 매수 비중은 1~100%의 정수로 입력하세요.'
   if (!won(p.gain) || p.gain * 100 < -p.deposit * p.weight)

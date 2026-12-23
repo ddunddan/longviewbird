@@ -162,7 +162,7 @@ function App() {
   const detail = detailOf(plan)
   const years = yearsOf(plan)
   const result = useMemo(() => simulate(plan), [plan])
-  const { rows } = result
+  const { rows, filled } = result
   const events = useMemo(() => episodes(rows), [rows])
   const last = rows.at(-1)!
   const stored = plans.find((p) => JSON.stringify(plan) === JSON.stringify(p))
@@ -499,6 +499,24 @@ function App() {
                 </b>
               </button>
             )}
+            {filled && (
+              <p className="periodNotice fillNotice">
+                <b>
+                  과거 자료가 부족해 앞쪽 {filled.months / 12}년은 자체
+                  생성했습니다.
+                </b>{' '}
+                가상 과거는 최근 10년치만 있어{' '}
+                {filled.from.slice(0, 7).replace('-', '.')}–
+                {filled.until.slice(0, 7).replace('-', '.')} 구간에는 그 10년의
+                연평균 가격 상승률(
+                {Object.entries(filled.growth)
+                  .map(([id, g]) => id + ' ' + (g * 100).toFixed(1) + '%')
+                  .join(' · ')}
+                )을 매달 똑같이 적용했습니다. 지난 10년의 상승률이 계속됐다는
+                가정이고 하락장도 없어, 금액이 실제보다 크고 안정적으로 보일 수
+                있습니다.
+              </p>
+            )}
             {!risk &&
               plan.detail &&
               !plan.future &&
@@ -529,6 +547,7 @@ function App() {
                 rows={rows}
                 risk={risk}
                 guide={guide}
+                filled={filled?.months}
                 usd={usd}
                 setUsd={setUsd}
               />

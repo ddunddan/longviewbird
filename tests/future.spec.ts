@@ -13,8 +13,8 @@ async function setup(page: Page) {
 
 test('상세 가정에서 저장·재열기와 과거·일별 전환', async ({ page }, info) => {
   const dialog = await setup(page)
-  await dialog.getByLabel('상세 투자 기간').fill('31')
-  await expect(dialog.getByRole('alert')).toContainText('1~30년')
+  await dialog.getByLabel('상세 투자 기간').fill('41')
+  await expect(dialog.getByRole('alert')).toContainText('1~40년')
   await dialog.getByLabel('상세 투자 기간').fill('12')
   await dialog.getByLabel('시작 환율').fill('1250')
   await dialog.getByLabel('종료 환율').fill('0')

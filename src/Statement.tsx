@@ -4,6 +4,7 @@ import {
   exampleAsset,
   detailOf,
   fxLabel,
+  fillOf,
   fmt,
   signed,
   pct,
@@ -28,6 +29,7 @@ function Change({ value, usd = false }: { value: number; usd?: boolean }) {
 }
 export function Notes({ plan }: { plan: Plan }) {
   const forecast = detailOf(plan)
+  const filled = fillOf(plan)
   return (
     <div className="notes">
       <h3>가상 데이터로 체험하는 시뮬레이터</h3>
@@ -72,6 +74,22 @@ export function Notes({ plan }: { plan: Plan }) {
             )
             .join(' · ')}
         </p>
+      )}
+      {filled && (
+        <>
+          <h3>자체 생성한 앞쪽 {filled.months / 12}년</h3>
+          <p>
+            가상 과거는 2015.12–2025.12 10년치입니다. 더 긴 기간을 고르면 첫
+            가격에서 거꾸로 거슬러 올라가며 가격을 만듭니다. 종목별 상승률은
+            10년간 종료가를 시작가로 나눈 값의 10제곱근에서 1을 뺀 연평균 복리
+            상승률이며, 매달 같은 비율로 적용합니다. 배당률은 그대로 쓰고{' '}
+            {plan.fixed
+              ? '환율은 1,400원으로 고정합니다.'
+              : '환율은 2015.12 값으로 고정합니다.'}{' '}
+            지난 10년의 상승률이 그 전에도 이어졌다는 가정일 뿐입니다. 하락과
+            회복이 없으므로 최대 하락률은 최근 10년에서만 나옵니다.
+          </p>
+        </>
       )}
       <h3>수익률과 환율 효과</h3>
       <p>
@@ -385,7 +403,10 @@ export function Ledger({ result, plan }: { result: Result; plan: Plan }) {
         </button>
       </div>
       <div className="notes ledger" key={month}>
-        <p>가상 거래 · 1달러당 {detail(row.fx)}원</p>
+        <p>
+          가상 거래 · 1달러당 {detail(row.fx)}원
+          {month < (result.filled?.months ?? 0) && ' · 자체 생성 구간'}
+        </p>
         <p>
           세전 평가액 {won(row.grossValue)} · 계좌 평가액 {won(row.value)}
         </p>

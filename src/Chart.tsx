@@ -8,7 +8,10 @@ export function Chart({
   usd,
   setUsd,
   daily = false,
+  filled = 0,
 }: {
+  /** Leading months generated from average growth, not recorded. */
+  filled?: number
   daily?: boolean
   usd: boolean
   setUsd: (usd: boolean) => void
@@ -45,6 +48,8 @@ export function Chart({
       : rows.slice(-span - 1)
     : rows
   const last = data.length - 1
+  // Index of the first recorded month within the visible range.
+  const seam = Math.max(0, filled - (rows.length - data.length))
   const current = data[at ?? last] ?? data[last]
   const money = (v: number) => (usd ? '$' + fmt(v) : fmt(v) + '원')
   const value = (r: Row) => (risk ? r.drop : usd ? r.usd : r.value)
@@ -107,12 +112,21 @@ export function Chart({
       ),
     )
   const cuts =
-    width < 360 ? 2 : mobile ? 3 : last === 120 || last === 60 ? 5 : 6
+    width < 360
+      ? 2
+      : mobile
+        ? 3
+        : last === 120 || last === 60
+          ? 5
+          : last === 480 || last === 240
+            ? 4
+            : 6
   const statement =
     current.label +
     ' · ' +
     amount(current) +
-    (risk ? '' : ' · 원금 ' + money(paid(current)))
+    (risk ? '' : ' · 원금 ' + money(paid(current))) +
+    (cursor < seam ? ' · 자체 생성 구간' : '')
   const active = at !== null
   return (
     <section
@@ -189,7 +203,7 @@ export function Chart({
           </div>
         )}
       </div>
-      <div className="toolbar">
+      <div className={'toolbar' + (filled ? ' withFill' : '')}>
         <div className="keys">
           <span>
             <i />
@@ -205,9 +219,15 @@ export function Chart({
               납입 원금
             </button>
           )}
+          {seam > 0 && (
+            <span className="filledKey">
+              <i />
+              자체 생성
+            </span>
+          )}
         </div>
         <div className="period">
-          {[12, 36, 60, 0]
+          {(daily ? [12, 36, 60, 0] : [12, 36, 60, 120, 0])
             .filter((n) =>
               daily ? !n || fromMonth(n) > 0 : n < rows.length - 1,
             )
@@ -278,6 +298,24 @@ export function Chart({
               <stop offset="1" stopColor="#336dff" stopOpacity=".012" />
             </linearGradient>
           </defs>
+          {seam > 0 && (
+            <g className="filledRange">
+              <rect
+                x={left}
+                y={top}
+                width={x(seam) - left}
+                height={bottom - top}
+                fill="#eef1f6"
+              />
+              <line
+                x1={x(seam)}
+                x2={x(seam)}
+                y1={top}
+                y2={bottom}
+                stroke="#a9b5c9"
+              />
+            </g>
+          )}
           {[0, 1, 2, 3, 4].map((i) => {
             const pos = y((risk ? -1 : 1) * i * tick)
             return (
@@ -309,7 +347,12 @@ export function Chart({
                   ? last < 50
                     ? data[step].label.slice(5)
                     : data[step].label.slice(0, 7)
-                  : data[step].label.replace('개월 차', '개월')}
+                  : last > 120 &&
+                      data[step].month &&
+                      data[step].month % 12 === 0 &&
+                      data[step].label.endsWith('차')
+                    ? data[step].month / 12 + '년'
+                    : data[step].label.replace('개월 차', '개월')}
               </text>
             )
           })}
@@ -367,6 +410,7 @@ export function Chart({
             style={{ left: x(cursor) + (cursor > last * 0.55 ? -214 : 16) }}
           >
             {current.label}
+            {cursor < seam && ' · 자체 생성'}
             <div>
               {risk ? '낙폭' : '평가액'} <b>{amount(current)}</b>
             </div>

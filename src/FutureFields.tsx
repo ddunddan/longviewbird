@@ -1,4 +1,4 @@
-import { type FutureDetail, type Plan } from './demo'
+import { maxYears, type FutureDetail, type Plan } from './demo'
 
 // Keep inputs attached to their ticker through additions, removals and reordering.
 export function alignDetail(p: Plan, previous?: FutureDetail): FutureDetail {
@@ -56,6 +56,37 @@ function NumberBox({
   )
 }
 
+export function YearField({
+  name,
+  value,
+  update,
+}: {
+  name: string
+  value: number
+  update: (n: number) => void
+}) {
+  return (
+    <>
+      <label className="yearField">
+        투자 기간 <small>1~{maxYears}년</small>
+        <NumberBox name={name} value={value} unit="년" update={update} />
+      </label>
+      <div className="seg yearChoices">
+        {[1, 3, 5, 10, 20, 30, 40].map((y) => (
+          <button
+            key={y}
+            type="button"
+            aria-pressed={y === value}
+            onClick={() => update(y)}
+          >
+            {y}년
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
 export function FutureFields({
   detail,
   update,
@@ -103,15 +134,11 @@ export function FutureFields({
         적용합니다.
       </p>
       <h3>투자 기간과 환율</h3>
-      <label className="yearField">
-        투자 기간 <small>1~30년</small>
-        <NumberBox
-          name="상세 투자 기간"
-          value={detail.years}
-          unit="년"
-          update={(years) => update({ ...detail, years })}
-        />
-      </label>
+      <YearField
+        name="상세 투자 기간"
+        value={detail.years}
+        update={(years) => update({ ...detail, years })}
+      />
       <div className="pair">
         {(['startFx', 'endFx'] as const).map((key) => {
           const name = key === 'startFx' ? '시작 환율' : '종료 환율'
