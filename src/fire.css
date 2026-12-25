@@ -1,0 +1,76 @@
+.fireWays {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fireWays li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.fireWays span {
+  text-align: right;
+}
+.fireWays b,
+.fireWays small {
+  display: block;
+}
+.fireWays small {
+  font-size: 13px;
+  color: var(--sub);
+}
+.fireWays h3 {
+  font-weight: 550;
+}
+.pensionView .conversionList .fireTotal {
+  margin-top: 6px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.fireTotal dt,
+.fireTotal dd {
+  font-size: 17px;
+  font-weight: 700;
+}
+.accountDiff.fireEmpty {
+  color: #8a3412;
+  background: #fff4ec;
+}
+.accountView .accountDiff p {
+  margin: 0;
+  color: inherit;
+}
+.accountDiff button {
+  min-height: 40px;
+  margin-top: 10px;
+}
+@media (max-width: 560px) {
+  .accountTabs.seg {
+    width: 100%;
+  }
+  .accountTabs.seg button {
+    flex: 1 1 auto;
+    padding: 4px 6px;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .fireWays li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .fireWays span {
+    grid-row: 2;
+    text-align: left;
+  }
+  .fireWays button {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+.fireTop:focus {
+  outline: none;
+}
+.accountResults .fireNext {
+  margin-top: 0;
+}

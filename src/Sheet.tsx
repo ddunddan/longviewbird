@@ -36,7 +36,10 @@ export function Sheet({
       ref={ref}
       className={title.endsWith('투자 조건') ? 'drawer' : ''}
       aria-labelledby="sheet-title"
-      onCancel={dismiss}
+      onCancel={(e) => {
+        // A closed file picker also sends a cancel event through here.
+        if (e.target === e.currentTarget) dismiss()
+      }}
       onClick={(e) => {
         if (e.target === ref.current) dismiss()
       }}

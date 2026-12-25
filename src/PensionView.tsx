@@ -1,5 +1,12 @@
-import { useMemo, useState } from 'react'
-import { ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
+import {
+  ChevronDown,
+  ChevronRight,
+  RotateCcw,
+  SlidersHorizontal,
+} from 'lucide-react'
+import type { LifeEvent } from './life'
+import { pensionEvent } from './links'
 import {
   example,
   lateStarts,
@@ -12,7 +19,8 @@ import {
   type Pension,
 } from './pension'
 import { AccountTabs } from './AccountTabs'
-import { PensionChart, shortWon } from './PensionChart'
+import { PensionChart } from './PensionChart'
+import { shortWon } from './AgeChart'
 import { PensionStarts } from './PensionStarts'
 import { RateGuide } from './RateGuide'
 import { fmt } from './demo'
@@ -36,8 +44,7 @@ const money = (n: number) => fmt(n) + '원'
 const monthly = (n: number) => money(Math.round(n / 12))
 const percent = (perMille: number) => perMille / 10 + '%'
 
-function begin(carry: PensionCarry | null): Pension {
-  if (!carry) return example
+export function beginPension(carry: PensionCarry): Pension {
   const { initial, monthly, years, growth } = carry
   return {
     ...example,
@@ -50,14 +57,23 @@ function begin(carry: PensionCarry | null): Pension {
 }
 
 export function PensionView({
+  bar,
+  p,
+  set,
+  reset,
   carry,
+  join,
   go,
 }: {
+  bar: ReactNode
+  p: Pension
+  set: (p: Pension) => void
+  reset: () => void
   carry: PensionCarry | null
+  /** Hands the pension to the life timeline, or null when it is full. */
+  join: ((event: Omit<LifeEvent, 'id'>) => void) | null
   go: (hash: string) => void
 }) {
-  const [p, set] = useState(() => begin(carry))
-  const [carried, keep] = useState(carry)
   const [editing, expand] = useState(
     () => window.matchMedia('(min-width: 901px)').matches,
   )
@@ -93,7 +109,7 @@ export function PensionView({
   )
   return (
     <main id="main" className="accountView pensionView">
-      <AccountTabs pension go={go} />
+      <AccountTabs current="#pension" go={go} />
       <div className="accountTitle">
         <h1>연금저축 적립</h1>
         <p>
@@ -102,14 +118,15 @@ export function PensionView({
         </p>
         <span>2026년 세법 · 직접 정한 수익률</span>
       </div>
-      {carried && (
+      {carry && (
         <div className="periodNotice pensionCarry" role="status">
           투자 조건의 금액과 기간
-          {carried.growth !== null && ', 수익률'}을 가져왔습니다.{' '}
-          {carried.names} 같은 미국 상장 종목은 연금저축에서 직접 살 수 없어,
-          비슷한 지수를 따르는 국내 상장 ETF를 산다고 가정합니다.
+          {carry.growth !== null && ', 수익률'}을 가져왔습니다. {carry.names}{' '}
+          같은 미국 상장 종목은 연금저축에서 직접 살 수 없어, 비슷한 지수를
+          따르는 국내 상장 ETF를 산다고 가정합니다.
         </div>
       )}
+      {bar}
       <div className="accountLayout">
         <details
           className="accountInputs surface"
@@ -163,14 +180,8 @@ export function PensionView({
             {number('payoutGrowth', '받는 동안 연 수익률', '%')}
             <p>
               받는 동안에는 주식을 줄이는 경우가 많아 예시를 더 낮게 잡았습니다.
-              입력값은 저장하지 않습니다.
             </p>
-            <button
-              onClick={() => {
-                set(example)
-                keep(null)
-              }}
-            >
+            <button onClick={reset}>
               <RotateCcw size={15} />
               예시로 초기화
             </button>
@@ -192,7 +203,7 @@ export function PensionView({
               )}
             </section>
           ) : (
-            <Result p={p} {...view} update={update} />
+            <Result p={p} {...view} update={update} join={join} />
           )}
           <Basis />
         </div>
@@ -208,6 +219,7 @@ function Result({
   longer,
   late,
   update,
+  join,
 }: {
   p: Pension
   r: ReturnType<typeof runPension>
@@ -215,7 +227,9 @@ function Result({
   longer: number | null
   late: ReturnType<typeof lateStarts>
   update: (change: Partial<Pension>) => void
+  join: ((event: Omit<LifeEvent, 'id'>) => void) | null
 }) {
+  const event = pensionEvent(p, r)
   const first = r.received[0]
   const final = r.received.at(-1)!
   const nets = r.received.map((y) => y.net)
@@ -271,6 +285,21 @@ function Result({
         <h2>나이별 잔액</h2>
         <PensionChart p={p} r={r} />
       </section>
+      {event && (
+        <section className="pensionPrompt surface fireNext">
+          <span>
+            {p.start}세부터 {p.payout}년 동안 월 {varies && '평균 '}
+            {fmt(event.amount)}만원을 받는 것으로 인생 타임라인에 넣어, 다른
+            투자금이 얼마나 오래 가는지 볼 수 있습니다.
+            {!join &&
+              ' 타임라인의 사건이 가득 찼습니다. 하나를 지우면 넣을 수 있습니다.'}
+          </span>
+          <button disabled={!join} onClick={() => join?.(event)}>
+            인생 타임라인에 넣기
+            <ChevronRight size={16} />
+          </button>
+        </section>
+      )}
       <PensionStarts p={p} r={r} late={late} />
       <section className="accountPanel surface">
         <h2>세금은 언제, 얼마나</h2>

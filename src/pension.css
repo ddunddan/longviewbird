@@ -300,3 +300,27 @@
     font-size: 12px;
   }
 }
+.keepBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.accountView .keepBar p {
+  margin: 0;
+}
+.keepBar p[role='status'] {
+  flex: 1 1 200px;
+}
+.keepBar p[role='alert'] {
+  flex-basis: 100%;
+}
+.keepBar b {
+  color: var(--ink);
+}
+.keepBar button {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}

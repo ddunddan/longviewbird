@@ -1,5 +1,5 @@
 import type { LateStart, Pension, PensionResult } from './pension'
-import { shortWon } from './PensionChart'
+import { shortWon } from './AgeChart'
 import { fmt } from './demo'
 
 const money = (n: number) => fmt(n) + '원'

@@ -2069,3 +2069,58 @@ th {
 .dailyTax > .link {
   margin-top: 10px;
 }
+.savedItem .savedName {
+  width: 42px;
+  flex-shrink: 0;
+  color: var(--sub);
+}
+.savedItem > button:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.saved > h3:first-child {
+  margin-top: 0;
+}
+.savedItem form {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 0;
+}
+.savedItem form input {
+  text-align: left;
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d6deeb;
+  border-radius: 10px;
+}
+.savedItem form button:last-child {
+  width: auto;
+  padding: 0 14px;
+}
+.savedNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.savedNote button,
+.savedFile button {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.savedFile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

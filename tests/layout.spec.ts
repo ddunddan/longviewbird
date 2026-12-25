@@ -1,11 +1,23 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const screens = ['', '#daily', '#risk', '#themes', '#accounts', '#pension']
+const screens = [
+  '',
+  '#daily',
+  '#risk',
+  '#themes',
+  '#accounts',
+  '#pension',
+  '#fire',
+  '#life',
+  '#portfolio',
+]
 async function visit(page: Page, hash: string) {
   await page.goto('/' + hash)
   await page
-    .locator('.figure, .themePicker small, .accountBalance, .pensionMonthly')
+    .locator(
+      '.figure, .themePicker small, .accountBalance, .pensionMonthly, .folioTop',
+    )
     .first()
     .waitFor()
   await page.evaluate(() => document.fonts.ready)

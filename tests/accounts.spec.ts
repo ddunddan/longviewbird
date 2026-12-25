@@ -24,7 +24,7 @@ test('별도 국내 ETF 가정에서만 매도·만기·공제·이전을 비교
   page,
 }, info) => {
   await page.goto('/')
-  const menu = page.getByRole('button', { name: '계좌·연금', exact: true })
+  const menu = page.getByRole('button', { name: '은퇴·연금', exact: true })
   await menu.click({ timeout: 3500 })
   await expect(menu).toHaveAttribute('aria-pressed', 'true')
   const tab = page.getByRole('button', {

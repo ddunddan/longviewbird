@@ -1,0 +1,192 @@
+.folioBack,
+.pensionStarts li > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.folioBack {
+  min-height: 32px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.planCompare {
+  flex-shrink: 0;
+}
+.planCompare i {
+  font-style: normal;
+}
+.folioTabs {
+  display: flex;
+  gap: 8px;
+}
+.folioTabs .seg {
+  flex: 1;
+}
+.folioTabs .seg button {
+  flex: 1;
+  min-height: 34px;
+}
+.folioHoldings {
+  display: grid;
+  gap: 8px;
+}
+.folioHoldings > div:not(.folioTotal) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 28px;
+  align-items: center;
+  gap: 8px;
+}
+.folioHoldings b,
+.folioRates b {
+  font-size: 14px;
+}
+.accountView .folioHoldings .number,
+.accountView .folioRates .number {
+  margin: 0;
+}
+.folioHoldings .bare {
+  min-height: 32px;
+  color: var(--sub);
+}
+.folioTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--sub);
+}
+.folioTotal button {
+  min-height: 28px;
+}
+.accountFields p[role='alert'] {
+  margin: 0;
+  color: var(--red);
+}
+.folioRates {
+  display: grid;
+  gap: 7px;
+}
+.folioRates > div {
+  display: grid;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+}
+.folioRates > div:first-child {
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: right;
+  color: var(--sub);
+}
+.accountView .folioRates .number {
+  gap: 2px;
+  padding-inline: 5px;
+  font-size: 12px;
+}
+.folioRates input {
+  min-width: 0;
+  font-size: 14px;
+}
+.folioNone {
+  text-align: right;
+  padding-right: 8px;
+  color: var(--sub);
+}
+.pensionStarts li > button {
+  justify-self: end;
+  min-height: 26px;
+  font-size: 13px;
+}
+.folioDrop .pensionBar i + i,
+.folioDrop .pensionGrown:before {
+  background: #d9622b;
+}
+.folioReadout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 8px 0 10px;
+  font-size: 14px;
+}
+.folioReadout i {
+  font-style: normal;
+  font-weight: 700;
+}
+.folioReadout .folioPaid {
+  color: var(--sub);
+}
+.pensionChart .folioDot {
+  font-size: 13px;
+}
+.pensionView .folioTable {
+  max-height: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.folioTable td {
+  white-space: nowrap;
+}
+.folioTable table {
+  width: 100%;
+  margin: 0;
+  table-layout: fixed;
+}
+.folioTable th,
+.folioTable td {
+  padding-inline: 2px;
+}
+.folioTable tr > :first-child {
+  width: 34%;
+}
+.folioTable th[scope='row'] {
+  text-align: left;
+  font-weight: 500;
+  white-space: normal;
+}
+.folioWeights {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.folioWeights h3 small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sub);
+}
+@media (max-width: 720px) {
+  .planCompare {
+    min-height: 38px;
+    padding: 0 10px;
+  }
+  .planCompare i,
+  .planCompare svg {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .folioDrop li > span {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .folioTable th,
+  .folioTable td {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .accountView .folioRates li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .folioRates li > span {
+    grid-row: auto;
+  }
+}
+.folioRates li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -1,9 +1,9 @@
-import { readChecks } from './tax'
 import { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowDownRight,
   Bookmark,
+  ChartNoAxesCombined,
   Check,
   ChevronRight,
   CircleHelp,
@@ -25,18 +25,29 @@ import {
   fmt,
   pct,
   simulate,
-  problem,
   type Plan,
   type Row,
 } from './demo'
-import { Editor, Saved, SymbolIcon } from './Editor'
+import { Editor, SymbolIcon } from './Editor'
+import { Saved } from './SavedList'
+import { KeepBar } from './KeepBar'
+import { useSaved } from './useSaved'
+import { maxPlans, type Kind, type Plans } from './keep'
 import { Notes, Report, Ledger } from './Statement'
 import { Chart } from './Chart'
 import { Sheet, type Overlay } from './Sheet'
 import type { loadMarket } from './marketSource'
 import { type FundTicker, findFund } from './themeCatalog'
 import { Accounts } from './AccountView'
-import { PensionView, type PensionCarry } from './PensionView'
+import { beginPension, PensionView, type PensionCarry } from './PensionView'
+import { example as pensionExample } from './pension'
+import { beginFire, FireView } from './FireView'
+import { example as fireExample } from './fire'
+import { LifeView } from './LifeView'
+import { example as lifeExample, maxEvents, type LifeEvent } from './life'
+import { isPension, withPension } from './links'
+import { PortfolioView } from './PortfolioView'
+import { begin } from './portfolio'
 import { Daily } from './Daily'
 import { Themes, ThemeCriteria } from './Themes'
 import { BetaNotice } from './BetaNotice'
@@ -46,54 +57,6 @@ import { Wordmark } from './BirdBrand'
 import './style.css'
 import './bird.css'
 
-const storage = 'longviewbird:demo:2'
-function read(): Plan[] {
-  try {
-    const saved =
-      localStorage.getItem(storage) ?? localStorage.getItem('longview:demo:2')
-    const items = JSON.parse(
-      saved ?? localStorage.getItem('longview:demo:1') ?? '[]',
-    )
-    if (!Array.isArray(items)) return []
-    const plans: Plan[] = []
-    for (const item of items) {
-      if (
-        !item ||
-        !Array.isArray(item.holdings) ||
-        item.holdings.some((h: unknown) => !h)
-      )
-        continue
-      const { initial, monthly, years, fixed, future, rate } = item
-      const holdings = item.holdings.map(
-        ({ id, weight }: Plan['holdings'][number]) => ({ id, weight }),
-      )
-      const plan = {
-        holdings,
-        initial,
-        monthly,
-        years,
-        fixed,
-        future,
-        rate,
-        tax: saved === null ? 'standard' : item.tax,
-        detail: saved === null ? undefined : item.detail,
-        checks:
-          saved !== null && item.tax === 'checked'
-            ? readChecks(item.checks)
-            : undefined,
-      }
-      if (
-        !problem(plan) &&
-        !plans.some((v) => JSON.stringify(v) === JSON.stringify(plan))
-      )
-        plans.push(plan)
-      if (plans.length === 20) break
-    }
-    return plans
-  } catch {
-    return []
-  }
-}
 function History({ rows, risk }: { rows: Row[]; risk: boolean }) {
   return (
     <div className="table">
@@ -122,7 +85,10 @@ function App() {
   const [plan, update] = useState(initial)
   const [route, setRoute] = useState(location.hash)
   const pension = route === '#pension'
-  const accounts = route === '#accounts' || pension
+  const fire = route === '#fire'
+  const life = route === '#life'
+  const accounts = route === '#accounts' || pension || fire || life
+  const portfolio = route === '#portfolio'
   const drawdown = route === '#risk'
   const daily = route === '#daily' || drawdown
   const explore = route.startsWith('#themes')
@@ -130,7 +96,31 @@ function App() {
   const [focus, setFocus] = useState<string | null>(null)
   // The monthly plan handed to the daily view, so amounts are not retyped.
   const [carry, setCarry] = useState<Plan | null>(null)
-  const [pensionPlan, setPensionPlan] = useState<PensionCarry | null>(null)
+  const [pensionCarry, setPensionCarry] = useState<PensionCarry | null>(null)
+  // What another screen just handed to a retirement plan.
+  const [notes, note] = useState<{ fire?: string; life?: string }>({})
+  // Plans stay for this visit, so other screens can be opened in between.
+  const [work, setWork] = useState<
+    Omit<Plans, 'portfolio'> & { portfolio: Plans['portfolio'] | null }
+  >({
+    fire: fireExample,
+    life: lifeExample,
+    portfolio: null,
+    pension: pensionExample,
+  })
+  const studio = work.portfolio ?? begin(plan)
+  // The saved entry each screen was opened from or last saved to.
+  const [linked, link] = useState<Partial<Record<Kind, string>>>({})
+  const change =
+    <K extends Kind>(kind: K) =>
+    (next: Plans[K]) =>
+      setWork((w) => ({ ...w, [kind]: next }))
+  const start = <K extends Kind>(kind: K, next: Plans[K], id?: string) => {
+    change(kind)(next)
+    link((all) => ({ ...all, [kind]: id }))
+    note((all) => ({ ...all, [kind]: undefined }))
+    if (kind === 'pension') setPensionCarry(null)
+  }
   const [cached, cache] = useState<Awaited<ReturnType<typeof loadMarket>>>()
   const [draftFund, draftFor] = useState<FundTicker | null>(null)
   // Retain a file across the three research screens only, including history navigation.
@@ -141,9 +131,6 @@ function App() {
       setCarry(null)
     }
   }, [daily, explore])
-  useEffect(() => {
-    if (!pension) setPensionPlan(null)
-  }, [pension])
   const go = (hash: string) => {
     location.hash = hash
     setRoute(hash)
@@ -164,8 +151,8 @@ function App() {
   const [overlay, open] = useState<Overlay | null>(null)
   const [risk, toggle] = useState(false)
   const [usd, setUsd] = useState(false)
-  const [plans, setPlans] = useState(read)
-  const [error, fail] = useState('')
+  const store = useSaved()
+  const { plans, error, fail, save } = store
   const detail = detailOf(plan)
   const years = yearsOf(plan)
   const result = useMemo(() => simulate(plan), [plan])
@@ -175,27 +162,52 @@ function App() {
   const scenarios = useScenarios(plan, rows, spread)
   const last = rows.at(-1)!
   const stored = plans.find((p) => JSON.stringify(plan) === JSON.stringify(p))
-  function save(next: Plan[]) {
-    try {
-      localStorage.setItem(storage, JSON.stringify(next))
-      localStorage.removeItem('longview:demo:2')
-      setPlans(next)
-      fail('')
-    } catch {
-      fail('브라우저 저장소를 사용할 수 없습니다. 저장 권한을 확인해 주세요.')
-    }
+  // Only the rate moves; a saved plan then shows that it has changed.
+  const takeRate = (kind: 'fire' | 'life', growth: number, from: string) => {
+    const old = work[kind].growth
+    if (kind === 'fire') change('fire')({ ...work.fire, growth })
+    else change('life')({ ...work.life, growth })
+    note({
+      ...notes,
+      [kind]: `${from}의 수익률을 가져와 모으는 동안 연 수익률을 ${old}%에서 ${growth}%로 바꿨습니다. 나이와 금액은 그대로이니 내 조건인지 확인해 주세요.`,
+    })
+    go('#' + kind)
   }
+  const canJoin =
+    work.life.events.length < maxEvents || work.life.events.some(isPension)
+  const join = (event: Omit<LifeEvent, 'id'>) => {
+    const next = withPension(work.life, event)
+    if (!next) return
+    change('life')(next)
+    note({
+      ...notes,
+      life: `연금저축에서 ${event.age}세부터 ${event.years}년 동안 받는 월 ${fmt(event.amount)}만원을 넣었습니다. 연금 등 월 수입과 따로 더하니 겹치지 않는지 확인해 주세요. 연금저축에 넣는 돈은 월 투자에 들어 있지 않습니다.`,
+    })
+    go('#life')
+  }
+  const total = plans.length + store.keeps.length
+  const bar = (kind: Kind, now: Plans[Kind]) => (
+    <KeepBar
+      key={kind}
+      kind={kind}
+      plan={now}
+      store={store}
+      linked={linked[kind]}
+      link={(id) => link((all) => ({ ...all, [kind]: id }))}
+      list={() => open('저장한 조건')}
+    />
+  )
   const edit = () => open('투자 조건')
   const guide = () => open('계산 기준')
   const apply = (next: Plan) => {
-    if (daily || explore || accounts) page(false)
+    if (daily || explore || accounts || portfolio) page(false)
     update(next)
     open(null)
     fail('')
     window.scrollTo(0, 0)
   }
   const page = (v: boolean) => {
-    if (daily || explore || accounts) {
+    if (daily || explore || accounts || portfolio) {
       go('')
     }
     toggle(v)
@@ -285,23 +297,20 @@ function App() {
             <button aria-pressed={explore} onClick={() => go('#themes')}>
               테마 탐색
             </button>
-            <button aria-pressed={accounts} onClick={() => go('#pension')}>
-              계좌·연금
+            <button aria-pressed={accounts} onClick={() => go('#fire')}>
+              은퇴·연금
             </button>
             <button
               className="savedNav"
-              aria-label={
-                '저장한 조건' + (plans.length ? ' ' + plans.length : '')
-              }
+              aria-label={'저장한 조건' + (total ? ' ' + total : '')}
               onClick={() => open('저장한 조건')}
             >
               <Bookmark size={17} aria-hidden="true" />
-              <span>저장한 조건</span>
-              {plans.length > 0 && <small>{plans.length}</small>}
+              <span>저장한 조건</span> {total > 0 && <small>{total}</small>}
             </button>
           </nav>
           <div className="tools">
-            {accounts ? (
+            {accounts || portfolio ? (
               <button
                 className="demo"
                 onClick={() => {
@@ -356,17 +365,61 @@ function App() {
           <a
             href={
               'https://longviewbird.soonlio.workers.dev/' +
-              (daily || explore || accounts ? route : '')
+              (daily || explore || accounts || portfolio ? route : '')
             }
           >
             새 주소에서 열기
           </a>{' '}
           이 주소에 저장한 조건은 여기서 계속 사용할 수 있어요. 새 주소와는
-          동기화되지 않아요.
+          동기화되지 않아요. 옮기려면 저장한 조건에서 파일로 내보내 주세요.
         </aside>
       )}
-      {pension ? (
-        <PensionView carry={pensionPlan} go={go} />
+      {portfolio ? (
+        <PortfolioView
+          bar={bar('portfolio', studio)}
+          s={studio}
+          set={change('portfolio')}
+          reset={() => start('portfolio', begin(plan))}
+          back={() => page(false)}
+          use={takeRate}
+        />
+      ) : fire ? (
+        <FireView
+          bar={bar('fire', work.fire)}
+          p={work.fire}
+          set={change('fire')}
+          reset={() => start('fire', fireExample)}
+          note={notes.fire}
+          go={go}
+          plan={(p) => {
+            // Events already typed in stay; the example's do not.
+            const events =
+              work.life === lifeExample
+                ? []
+                : work.life.events.filter((e) => e.age >= p.age)
+            start('life', { ...p, events })
+            go('#life')
+          }}
+        />
+      ) : life ? (
+        <LifeView
+          note={notes.life}
+          bar={bar('life', work.life)}
+          p={work.life}
+          set={change('life')}
+          reset={() => start('life', lifeExample)}
+          go={go}
+        />
+      ) : pension ? (
+        <PensionView
+          bar={bar('pension', work.pension)}
+          p={work.pension}
+          set={change('pension')}
+          reset={() => start('pension', pensionExample)}
+          carry={pensionCarry}
+          join={canJoin ? join : null}
+          go={go}
+        />
       ) : accounts ? (
         <Accounts go={go} home={() => page(false)} />
       ) : daily ? (
@@ -446,15 +499,22 @@ function App() {
                 onClick={() =>
                   stored
                     ? save(plans.filter((p) => p !== stored))
-                    : plans.length >= 20
+                    : plans.length >= maxPlans
                       ? fail(
-                          '20개까지 저장할 수 있습니다. 저장한 조건에서 하나를 삭제해 주세요.',
+                          maxPlans +
+                            '개까지 저장할 수 있습니다. 저장한 조건에서 하나를 삭제해 주세요.',
                         )
                       : save([plan, ...plans])
                 }
               >
                 {stored ? <Check size={17} /> : <Bookmark size={17} />}
                 <span>{stored ? '저장됨' : '저장'}</span>
+              </button>
+              <button className="planCompare" onClick={() => go('#portfolio')}>
+                <ChartNoAxesCombined size={17} />
+                <span>
+                  <i>다른 구성과 </i>비교
+                </span>
               </button>
             </section>
             {error && <p role="alert">{error}</p>}
@@ -624,18 +684,39 @@ function App() {
             {!risk && plan.future && (
               <section className="pensionPrompt surface">
                 <span>
-                  위 금액은 일반계좌 기준입니다. 연금저축에 넣으면 세금과 받는
-                  방식이 달라집니다.
+                  이 조건으로 일을 그만둘 수 있는 날을 찾거나, 연금저축에 넣었을
+                  때의 세금과 연금을 볼 수 있습니다. 위 금액은 일반계좌
+                  기준입니다.
                 </span>
                 <button
                   onClick={() => {
-                    setPensionPlan({
+                    const carry = {
+                      initial: plan.initial,
+                      monthly: plan.monthly,
+                      growth: detail ? null : plan.rate,
+                    }
+                    start('fire', beginFire(carry))
+                    note({
+                      ...notes,
+                      fire: `투자 조건의 금액${detail ? '' : '과 수익률'}을 가져왔습니다. 나이와 쓸 돈은 예시이니 내 조건으로 바꿔 주세요.`,
+                    })
+                    go('#fire')
+                  }}
+                >
+                  경제적 자유 달성일 보기
+                  <ChevronRight size={16} />
+                </button>
+                <button
+                  onClick={() => {
+                    const carry = {
                       initial: plan.initial,
                       monthly: plan.monthly,
                       years,
                       growth: detail ? null : plan.rate,
                       names: plan.holdings.map((h) => h.id).join(', '),
-                    })
+                    }
+                    start('pension', beginPension(carry))
+                    setPensionCarry(carry)
                     go('#pension')
                   }}
                 >
@@ -721,9 +802,13 @@ function App() {
               />
             ) : overlay === '저장한 조건' ? (
               <Saved
-                plans={plans}
+                store={store}
                 choose={apply}
-                remove={(p) => save(plans.filter((v) => v !== p))}
+                open={(k) => {
+                  start(k.kind, k.plan, k.id)
+                  fail('')
+                  go('#' + k.kind)
+                }}
               />
             ) : overlay === '거래 원장' ? (
               <Ledger result={result} plan={plan} />

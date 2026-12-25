@@ -2,18 +2,15 @@ import { funds, findFund } from './themeCatalog'
 import { TaxFields } from './TaxFields'
 import { RateGuide } from './RateGuide'
 import { alignDetail, FutureFields, YearField } from './FutureFields'
-import { Mascot } from './BirdBrand'
 import { useState } from 'react'
-import { Plus, RotateCcw, Search, X, Check, ArrowRight } from 'lucide-react'
+import { Plus, RotateCcw, Search, X, ArrowRight } from 'lucide-react'
 import {
   assets,
   hasPast,
   isExample,
   capWeight,
   detailOf,
-  fxLabel,
   fillOf,
-  yearsOf,
   type FutureDetail,
   initial,
   problem,
@@ -408,80 +405,5 @@ export function Editor({
         </button>
       </div>
     </form>
-  )
-}
-export function Saved({
-  plans,
-  choose,
-  remove,
-}: {
-  plans: Plan[]
-  choose: (p: Plan) => void
-  remove: (p: Plan) => void
-}) {
-  return (
-    <div className="saved">
-      {plans.length === 0 ? (
-        <div className="emptyIntro">
-          <Mascot empty />
-          <h3>저장한 조건이 없습니다</h3>
-          <p>
-            투자 시뮬레이터에서 북마크 버튼을 누르면
-            <br />이 브라우저에서 조건을 다시 열 수 있어요.
-          </p>
-        </div>
-      ) : (
-        plans.map((p, i) => (
-          <div key={i} className="savedItem">
-            <button className="bare" onClick={() => choose(p)}>
-              <b>
-                {p.holdings.map((h) => h.id + ' ' + h.weight + '%').join(' · ')}
-              </b>
-              <small>
-                {detailOf(p)
-                  ? '미래 상세'
-                  : p.future
-                    ? '미래 ' + p.rate + '%'
-                    : '가상 과거'}{' '}
-                · {yearsOf(p)}년 · 초기 {p.initial}만원 · 월 {p.monthly}만원
-              </small>
-              {p.future && p.detail && (
-                <small>
-                  가격 / 배당 ·{' '}
-                  {Object.entries(p.detail.rates)
-                    .map(
-                      ([id, r]) =>
-                        id + ' ' + r.price + '% / ' + r.dividend + '%',
-                    )
-                    .join(' · ')}
-                </small>
-              )}
-              <small>
-                {p.future && p.detail
-                  ? fxLabel(p.detail)
-                  : (p.fixed || p.future ? '고정' : '변동') + ' 환율'}{' '}
-                ·{' '}
-                {p.tax === 'standard'
-                  ? '2026년 기본 가정'
-                  : p.tax === 'checked'
-                    ? '세후 조건 직접 확인'
-                    : '세후 추정 제외'}
-              </small>
-            </button>
-            <button
-              aria-label={i + 1 + '번 조건 삭제'}
-              className="bare"
-              onClick={() => remove(p)}
-            >
-              <X size={18} />
-            </button>
-          </div>
-        ))
-      )}
-      <p className="hint">
-        <Check size={15} /> 이 기기에만 저장됩니다. 브라우저 데이터를 지우면
-        사라집니다.
-      </p>
-    </div>
   )
 }

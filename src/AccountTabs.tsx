@@ -1,19 +1,33 @@
-/** Switch between the one-off comparison and the monthly pension plan. */
+const tabs = [
+  ['#fire', '경제적 자유'],
+  ['#life', '인생 타임라인'],
+  ['#pension', '연금저축 적립'],
+  ['#accounts', '일시납 계좌 비교'],
+] as const
+
+/** Switch between the freedom date, the life timeline, the pension plan and the one-off comparison. */
 export function AccountTabs({
-  pension,
+  current,
   go,
 }: {
-  pension: boolean
+  current: (typeof tabs)[number][0]
   go: (hash: string) => void
 }) {
   return (
-    <div className="seg accountTabs" role="group" aria-label="계좌 계산 종류">
-      <button aria-pressed={pension} onClick={() => go('#pension')}>
-        연금저축 적립
-      </button>
-      <button aria-pressed={!pension} onClick={() => go('#accounts')}>
-        일시납 계좌 비교
-      </button>
+    <div
+      className="seg accountTabs"
+      role="group"
+      aria-label="은퇴·연금 계산 종류"
+    >
+      {tabs.map(([hash, name]) => (
+        <button
+          key={hash}
+          aria-pressed={hash === current}
+          onClick={() => go(hash)}
+        >
+          {name}
+        </button>
+      ))}
     </div>
   )
 }

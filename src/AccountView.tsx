@@ -154,7 +154,7 @@ export function Accounts({
   }
   return (
     <main id="main" className="accountView">
-      <AccountTabs pension={false} go={go} />
+      <AccountTabs current="#accounts" go={go} />
       <div className="accountTitle">
         <h1>계좌 비교</h1>
         <p>국내 상장 해외주식형 ETF 한 종목을 같은 조건으로 비교합니다.</p>

@@ -1,7 +1,7 @@
 {
   "name": "longviewbird",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4180 --strictPort",
@@ -9,7 +9,7 @@
     "test": "playwright test",
     "check": "npm run build && npm run test:engine && npm run verify && npm test",
     "test:engine": "node --experimental-strip-types --test tests/*.test.mjs",
-    "verify": "python3 tests/verify.py && python3 tests/verify_market.py && python3 tests/verify_drawdown.py && python3 tests/verify_comparison.py && python3 tests/verify_pension.py",
+    "verify": "python3 tests/verify.py && python3 tests/verify_market.py && python3 tests/verify_drawdown.py && python3 tests/verify_comparison.py && python3 tests/verify_pension.py && python3 tests/verify_fire.py && python3 tests/verify_life.py && python3 tests/verify_portfolio.py",
     "private:preview": "node --experimental-strip-types scripts/local-preview.mjs",
     "fx:update": "python3 scripts/update_fx.py",
     "preview:beta": "wrangler dev --local --ip 127.0.0.1 --port 4182",
