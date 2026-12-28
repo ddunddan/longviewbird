@@ -11,7 +11,7 @@ export type Comparison = {
   transfer: number
   days: number
 }
-export const accountPolicy = 'KR-ETF-2026.1'
+export const accountPolicy = 'KR-ETF-2027.1'
 const won = (x: number) =>
   Number.isSafeInteger(x) && Math.abs(x) <= 1_000_000_000
 const positive = (x: number) => won(x) && x > 0

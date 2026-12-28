@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Download, Pencil, Undo2, Upload, X } from 'lucide-react'
 import { detailOf, fxLabel, yearsOf, type Plan } from './demo'
+import { download } from './download'
 import { Mascot } from './BirdBrand'
 import { describe, fileText, kindName, maxName, today, type Keep } from './keep'
 import type { SavedStore } from './useSaved'
@@ -46,7 +47,7 @@ export function Saved({
           <p>
             투자 시뮬레이터의 저장이나
             <br />
-            은퇴·연금의 계획 저장을 누르면 여기에 모입니다.
+            목표·세금의 계획 저장을 누르면 여기에 모입니다.
           </p>
         </div>
       )}
@@ -81,7 +82,7 @@ export function Saved({
                 : (p.fixed || p.future ? '고정' : '변동') + ' 환율'}{' '}
               ·{' '}
               {p.tax === 'standard'
-                ? '2026년 기본 가정'
+                ? '2027년 기본 가정'
                 : p.tax === 'checked'
                   ? '세후 조건 직접 확인'
                   : '세후 추정 제외'}
@@ -102,7 +103,7 @@ export function Saved({
           </button>
         </div>
       ))}
-      {keeps.length > 0 && <h3>은퇴·연금과 포트폴리오</h3>}
+      {keeps.length > 0 && <h3>목표·세금과 포트폴리오</h3>}
       {keeps.map((k, i) => (
         <div key={k.id} className="savedItem">
           {naming === k.id ? (
@@ -187,14 +188,10 @@ export function Saved({
         <button
           disabled={empty}
           onClick={() => {
-            const url = URL.createObjectURL(
+            download(
+              `longviewbird-saved-${today()}.json`,
               new Blob([fileText(plans, keeps)], { type: 'application/json' }),
             )
-            const link = document.createElement('a')
-            link.href = url
-            link.download = `longviewbird-saved-${today()}.json`
-            link.click()
-            setTimeout(() => URL.revokeObjectURL(url), 1000)
           }}
         >
           <Download size={16} />

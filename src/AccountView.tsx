@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { accountPolicy, compareAccounts, type Comparison } from './accounts'
 import { fmt } from './demo'
+import { policy } from './tax'
 import { AccountTabs } from './AccountTabs'
 import './accounts.css'
 import './pension.css'
@@ -158,7 +159,7 @@ export function Accounts({
       <div className="accountTitle">
         <h1>계좌 비교</h1>
         <p>국내 상장 해외주식형 ETF 한 종목을 같은 조건으로 비교합니다.</p>
-        <span>2026년 세법 · 가상 일시납</span>
+        <span>{policy.year}년 세법 · 가상 일시납</span>
       </div>
       <div className="accountLayout">
         <details
@@ -417,8 +418,9 @@ export function Accounts({
             </summary>
             <div>
               <p>
-                {accountPolicy} · 2026-12-22 확인. 전 기간에 2026년 제도를
-                적용합니다. 과거 세법이나 향후 개정은 반영하지 않습니다.
+                {accountPolicy} · {policy.reviewed} 확인. 전 기간에{' '}
+                {policy.year}년 제도를 적용합니다. 과거 세법이나 그 뒤의 개정은
+                반영하지 않습니다.
               </p>
               <h3>동일한 가상 상품 한 종목</h3>
               <p>
@@ -441,6 +443,19 @@ export function Accounts({
                 다른 손익 없이 비과세 한도를 뺀 양수에 9.9%를 적용합니다. 직전
                 3개 과세기간에 금융소득종합과세 대상이었던 경우 등은 제외합니다.
               </p>
+              <h3>2027년에 새로 생긴 것</h3>
+              <p>
+                2027년에 넣는 돈부터 청년이 IRP에 넣은 돈은 총급여와 관계없이
+                15%를 공제합니다. 청년의 나이 기준을 정할 시행령이 아직 나오지
+                않아 계산에는 넣지 않았습니다. ISA 자금을 연금으로 옮길 때
+                늘어나는 300만원 한도에서는 앞선 두 해에 공제받은 금액을 뺍니다.
+                이 화면은 처음 옮기는 경우라 결과가 같습니다.
+              </p>
+              <p>
+                이자와 배당에 세금이 없는 생산적금융 ISA도 생겼습니다. 국내
+                주식과 국내 주식형 펀드를 담는 계좌이고 해외 주식에 투자하는
+                펀드는 법에서 제외해, 이 비교에는 넣지 않았습니다.
+              </p>
               <h3>연금과 이전</h3>
               <p>
                 연금계좌 합산 연 1,800만원, 공제 대상은 연금저축 600만원, IRP
@@ -459,10 +474,10 @@ export function Accounts({
                 <a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=114973">
                   ETF 과세
                 </a>
-                <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1033238719">
+                <a href="https://www.law.go.kr/법령/조세특례제한법/제91조의18">
                   ISA 특례
                 </a>
-                <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034037067">
+                <a href="https://www.law.go.kr/법령/소득세법/제59조의3">
                   연금계좌 공제
                 </a>
                 <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1016104259">

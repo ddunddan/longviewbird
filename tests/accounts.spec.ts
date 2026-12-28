@@ -24,7 +24,7 @@ test('별도 국내 ETF 가정에서만 매도·만기·공제·이전을 비교
   page,
 }, info) => {
   await page.goto('/')
-  const menu = page.getByRole('button', { name: '은퇴·연금', exact: true })
+  const menu = page.getByRole('button', { name: '목표·세금', exact: true })
   await menu.click({ timeout: 3500 })
   await expect(menu).toHaveAttribute('aria-pressed', 'true')
   const tab = page.getByRole('button', {
@@ -114,7 +114,9 @@ test('원화 누적 손익, 전액 손실, 납입 제한과 계산 근거', asyn
   await page
     .getByRole('button', { name: '계산 근거', exact: true })
     .click({ timeout: 3500 })
-  await expect(page.locator('.accountNotes')).toContainText('KR-ETF-2026.1')
+  await expect(page.locator('.accountNotes')).toContainText('KR-ETF-2027.1')
+  await expect(page.locator('.accountTitle')).toContainText('2027년 세법')
+  await expect(page.locator('.accountNotes')).toContainText('생산적금융 ISA')
   await expect(page.locator('.accountNotes a').first()).toBeVisible()
   await inspect(page)
   const deposit = await edit(page)

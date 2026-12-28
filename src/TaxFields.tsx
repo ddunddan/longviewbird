@@ -22,7 +22,7 @@ export function TaxFields({
           }}
         >
           {!daily && (
-            <option value="standard">2026년 일반계좌 기본 가정</option>
+            <option value="standard">{policy.year}년 일반계좌 기본 가정</option>
           )}
           <option value="checked">가상 일반계좌 · 조건 직접 확인</option>
           <option value="excluded">세후 추정 제외</option>

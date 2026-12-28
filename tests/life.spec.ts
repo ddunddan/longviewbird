@@ -49,7 +49,7 @@ test('예시 인생을 그래프와 타임라인으로 본다', async ({ page },
     /^100세 · 자산 722,985,398원 · 사건이 없다면 [\d,]+원$/,
   )
   await page.locator('.accountNotes summary').click()
-  await expect(page.locator('.accountNotes')).toContainText('KR-LIFE-2026.1')
+  await expect(page.locator('.accountNotes')).toContainText('KR-LIFE-2027.1')
   await edit(page)
   await audit(page)
 })

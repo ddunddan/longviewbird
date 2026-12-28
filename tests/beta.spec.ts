@@ -103,6 +103,9 @@ test('이전 주소의 분석 메뉴를 새 주소로 연결하고 저장 조건
   const newOrigin = 'https://longviewbird.soonlio.workers.dev'
   // Intercept both origins. Serve the local app and keep Vite HMR offline.
   await page.routeWebSocket('**/*', () => {})
+  await page.addInitScript(() =>
+    localStorage.setItem('longviewbird:welcome:1', 'seen'),
+  )
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url())
     if (![oldOrigin, newOrigin].includes(url.origin)) return route.abort()
@@ -124,7 +127,10 @@ test('이전 주소의 분석 메뉴를 새 주소로 연결하고 저장 조건
       page.locator(hash === '#risk' ? '.riskView .figure' : '.daily .figure'),
     ).toBeVisible(wait)
     await expect(page.locator('.addressNotice')).toHaveCount(0)
-    expect(await page.evaluate(() => localStorage.length)).toBe(0)
+    // Saved conditions stay behind; only the closed first guide is remembered.
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([
+      'longviewbird:welcome:1',
+    ])
   }
   await page.goto(oldOrigin)
   await expect(page.locator('.save')).toHaveAttribute(

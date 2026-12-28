@@ -1,4 +1,4 @@
-# Longviewbird (롱뷰버드) · 미국 주식 장기투자 시뮬레이터 · 공개 베타 0.9
+# Longviewbird (롱뷰버드) · 미국 주식 장기투자 시뮬레이터 · 공개 베타 0.10
 
 **[longviewbird.soonlio.workers.dev](https://longviewbird.soonlio.workers.dev/)** · 로그인 없이 바로 체험할 수 있습니다.
 
@@ -6,13 +6,15 @@
 
 한국 거주 개인이 미국 ETF와 주식에 매월 투자하는 경우를 가정해 납입 원금, 계좌 평가액, 종료일 전량 매도 후 예상 수령액을 비교합니다. 가입이나 계좌 연결 없이 브라우저에서 실행됩니다.
 
-종목별 하락과 회복을 분석하고 최대 5개 종목의 공통 기간과 각자 확보한 기간을 비교할 수 있습니다. 테마 탐색에서는 12개 테마의 미국 상장 ETF 후보 24개를 살펴보고 종목을 선택해 미래 가정, 일별 투자, 하락 분석을 시작할 수 있습니다. 은퇴·연금에서는 투자금으로 생활비를 댈 수 있는 날을 찾고, 연금저축에 매달 넣어 55세 이후 연금으로 받는 금액을 세금까지 계산하고, 국내 상장 해외주식형 ETF를 일반계좌, ISA, 연금저축, IRP에서 운용하는 가정을 나란히 봅니다. 기본 월별 시연은 가상 가격·배당·환율을 사용합니다. 공개용 일별 시연은 가상 종목과 미국 연방준비제도 이사회의 H.10 원/달러 환율을 사용합니다. 실제 종목의 과거 수익률이나 미래 전망으로 해석할 수 없습니다. [세금 계산 정책 KR-US-2026.2](docs/tax-policy.md)에 추정 조건과 공식 출처를 정리했습니다.
+종목별 하락과 회복을 분석하고 최대 5개 종목의 공통 기간과 각자 확보한 기간을 비교할 수 있습니다. 테마 탐색에서는 12개 테마의 미국 상장 ETF 후보 24개를 살펴보고 종목을 선택해 미래 가정, 일별 투자, 하락 분석을 시작할 수 있습니다. 목표·세금에서는 투자금으로 생활비를 댈 수 있는 날을 찾고, 1억이 모이는 때와 원하는 월 배당을 받는 데 필요한 돈을 계산하고, 연금저축에 매달 넣어 55세 이후 연금으로 받는 금액을 세금까지 계산하고, 매달 넣는 돈을 연금저축·ISA·일반계좌에 나눠 담은 결과를 비교하고, 해외주식 250만원 공제를 해마다 쓸 때 줄어드는 세금을 계산하고, 국내 상장 해외주식형 ETF를 일반계좌, ISA, 연금저축, IRP에서 운용하는 가정을 나란히 봅니다. 기본 월별 시연은 가상 가격·배당·환율을 사용합니다. 공개용 일별 시연은 가상 종목과 미국 연방준비제도 이사회의 H.10 원/달러 환율을 사용합니다. 실제 종목의 과거 수익률이나 미래 전망으로 해석할 수 없습니다. [세금 계산 정책 KR-US-2027.1](docs/tax-policy.md)에 추정 조건과 공식 출처를 정리했습니다.
 
 ![시뮬레이터 첫 화면](docs/home-desktop.png)
 
 [모바일](docs/home-mobile.png) · [키보드 입력부터 정산까지](docs/flow-mobile.png) · [투자 조건](docs/settings-desktop.png) · [세후 내역](docs/settlement-desktop.png) · [모바일 정산표](docs/settlement-mobile.png)
 
 [공개용 검증 보고서](docs/showcase.md) · [배포 가이드](docs/beta.md)
+
+처음 열면 [많이 찾는 질문 일곱 개](docs/welcome.md)가 팝업으로 뜨고, 고르면 예시 금액이 채워진 화면으로 이어집니다.
 
 ## 포트폴리오 비교
 
@@ -26,7 +28,7 @@
 
 [브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#fire) · [데스크톱](docs/fire-desktop.png) · [모바일](docs/fire-mobile.png) · [계산 가정과 근거](docs/fire-policy.md)
 
-상단 **은퇴·연금** 메뉴에서 나이, 모아 둔 투자금, 월 투자금과 자유로워진 뒤 매달 쓸 돈을 넣으면 투자금으로 생활비를 댈 수 있는 연월을 계산합니다. 달성한 뒤에도 100세까지 돈이 남는지 함께 보여주고, 바닥난다면 몇 세인지와 100세까지 가는 인출률을 알려줍니다.
+상단 **목표·세금** 메뉴에서 나이, 모아 둔 투자금, 월 투자금과 자유로워진 뒤 매달 쓸 돈을 넣으면 투자금으로 생활비를 댈 수 있는 연월을 계산합니다. 달성한 뒤에도 100세까지 돈이 남는지 함께 보여주고, 바닥난다면 몇 세인지와 100세까지 가는 인출률을 알려줍니다.
 
 | 단계 | 계산 방법 |
 | --- | --- |
@@ -39,47 +41,81 @@
 
 [브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#life) · [데스크톱](docs/life-desktop.png) · [모바일](docs/life-mobile.png) · [계산 가정](docs/life-policy.md)
 
-**은퇴·연금 → 인생 타임라인**에서 결혼, 집 마련, 육아휴직, 자녀 대학, 퇴직금 같은 일을 나이와 금액으로 넣으면 투자금이 100세까지 이어지는지, 아니면 몇 세에 바닥나는지 보여줍니다. 경제적 자유 화면에서 쓰던 계획을 그대로 이어받을 수 있습니다.
+**목표·세금 → 인생 타임라인**에서 결혼, 집 마련, 육아휴직, 자녀 대학, 퇴직금 같은 일을 나이와 금액으로 넣으면 투자금이 100세까지 이어지는지, 아니면 몇 세에 바닥나는지 보여줍니다. 경제적 자유 화면에서 쓰던 계획을 그대로 이어받을 수 있습니다.
 
 - 사건마다 그 일이 없을 때와 견주어 은퇴할 때 자산이 얼마나 달라지는지 계산합니다.
 - 쓸 돈이 투자금보다 많으면 모자라는 금액을 따로 알립니다. 대출 원금과 이자는 계산하지 않습니다.
 - 포트폴리오 비교의 결과를 연 수익률로 바꿔 넣고, 연금저축에서 받을 돈을 받는 기간만큼 넣을 수 있습니다. 넘기는 값과 한계는 [포트폴리오](docs/portfolio-policy.md)와 [타임라인](docs/life-policy.md) 기준에 적었습니다.
 - 다른 조건을 그대로 두고 가장 빠른 은퇴 나이와 은퇴한 뒤 쓸 수 있는 가장 큰 돈을 찾습니다.
 
+## 1억 모으기
+
+[브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#goal) · [데스크톱](docs/goal-desktop.png) · [모바일](docs/goal-mobile.png) · [계산 가정과 근거](docs/goal-policy.md)
+
+목표 금액이 모이는 연월과 나이를 계산하고, 그날 모두 팔아 세금까지 낸 뒤에도 목표가 남는 때를 따로 보여줍니다. 3년부터 20년까지 기한별로 필요한 월 투자금과 5,000만원, 1억, 3억, 5억, 10억을 지나는 때도 볼 수 있습니다. 같은 조건을 경제적 자유 화면으로 이어 볼 수 있습니다.
+
+## 월 배당 목표
+
+[브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#dividend) · [데스크톱](docs/dividend-desktop.png) · [모바일](docs/dividend-mobile.png) · [계산 가정과 근거](docs/dividend-policy.md)
+
+세금을 떼고 매달 받고 싶은 배당을 넣으면 오늘 필요한 돈과, 모아서 받기 시작하는 때를 계산합니다. 배당률, 배당 성장률, 주가 상승률은 직접 정합니다. 한 해 세전 배당이 2,000만원을 넘는 목표는 다른 소득에 따라 세금이 달라지므로 금액을 단정하지 않고 알립니다.
+
 ## 계획 저장과 옮기기
 
 [데스크톱](docs/saved-desktop.png) · [모바일](docs/saved-mobile.png)
 
-경제적 자유, 인생 타임라인, 포트폴리오 비교, 연금저축 화면의 **계획 저장**을 누르면 상단 **저장한 조건**에 모입니다. 이름을 바꾸고, 고친 내용을 덮어쓰거나 새로 저장하고, 지운 계획을 바로 되돌릴 수 있습니다.
+경제적 자유, 인생 타임라인, 1억 모으기, 월 배당 목표, 계좌 나눠 담기, 250만원 공제, 포트폴리오 비교, 연금저축 화면의 **계획 저장**을 누르면 상단 **저장한 조건**에 모입니다. 이름을 바꾸고, 고친 내용을 덮어쓰거나 새로 저장하고, 지운 계획을 바로 되돌릴 수 있습니다.
 
 - 로그인과 서버 저장소가 없습니다. 저장한 내용은 이 브라우저에만 남으며 투자 조건 20개와 계획 30개까지 보관합니다.
 - 다른 기기로 옮길 때는 파일로 내보내 가져옵니다. 가져오기는 지금 있는 것을 지우지 않고, 같은 계획은 건너뜁니다. 계산할 수 없는 값이나 모르는 항목은 받아들이지 않습니다.
 - 브라우저 기록을 지우면 함께 사라집니다. Safari는 오래 쓰지 않은 사이트의 저장 기록을 스스로 지울 수 있어 파일 보관을 권합니다.
 
+## 결과 공유
+
+[데스크톱](docs/share-desktop.png) · [모바일](docs/share-mobile.png) · [링크에 담기는 내용](docs/share.md)
+
+투자 시뮬레이터의 월별 화면, 목표·세금의 계획 화면, 포트폴리오 비교에서 **결과 공유**를 누르면 같은 조건을 여는 링크를 복사하거나 결과를 그림으로 저장합니다. 보내기 전에 링크에 담기는 값을 모두 보여 줍니다.
+
+- 조건은 주소의 # 뒤에 담겨 이 사이트의 서버로 전송되지 않습니다. 링크를 가진 사람은 누구나 내용을 볼 수 있습니다.
+- 링크에는 결과가 아니라 조건이 들어 있어 여는 날의 계산 기준으로 다시 계산합니다. 받은 조건은 저장하기 전까지 기기에 남지 않습니다.
+- 일별 분석과 일시납 계좌 비교는 공유하지 않습니다.
+
+## 계좌 나눠 담기
+
+[브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#split) · [데스크톱](docs/split-desktop.png) · [모바일](docs/split-mobile.png) · [계산 가정과 근거](docs/split-policy.md)
+
+매달 넣는 돈을 연금저축, ISA, 일반계좌에 어떻게 나누는지 세 가지까지 정해 세금까지 낸 금액을 비교합니다. 넣기를 마친 나이에 바로 쓸 수 있는 돈과 연금으로만 받을 수 있는 돈을 나눠 보여주고, ISA를 3년마다 새로 가입하거나 연금저축으로 옮기는 경우도 계산합니다. 결과는 인생 타임라인으로 이어 볼 수 있습니다. 비율을 추천하지 않습니다.
+
+## 250만원 공제 쓰기
+
+[브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#harvest) · [데스크톱](docs/harvest-desktop.png) · [모바일](docs/harvest-mobile.png) · [계산 가정과 근거](docs/harvest-policy.md)
+
+해외주식을 해마다 이익 250만원어치씩 팔고 다시 살 때와 마지막에 한 번 팔 때의 세금을 비교합니다. 올해 얼마를 팔면 이익 250만원이 확정되는지, 팔고 다시 사는 비용이 아낀 세금보다 큰지도 보여줍니다.
+
 ## 연금저축 적립
 
 [브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#pension) · [데스크톱](docs/pension-desktop.png) · [모바일](docs/pension-mobile.png) · [제도 근거와 계산 가정](docs/pension-policy.md#7-연금저축-적립-화면의-계산)
 
-상단 **은퇴·연금 → 연금저축 적립**에서 나이, 납입액, 납입 기간, 받기 시작하는 나이와 받는 기간을 정하면 세금을 뺀 월 연금을 보여줍니다. 미래 가정 화면의 ‘연금저축으로 계산하기’로 금액, 기간, 수익률을 그대로 이어 볼 수 있습니다.
+상단 **목표·세금 → 연금저축 적립**에서 나이, 납입액, 납입 기간, 받기 시작하는 나이와 받는 기간을 정하면 세금을 뺀 월 연금을 보여줍니다. 미래 가정 화면의 ‘연금저축으로 계산하기’로 금액, 기간, 수익률을 그대로 이어 볼 수 있습니다.
 
 [일찍 시작하면 얼마나 달라지는지](docs/pension-starts-desktop.png)도 비교합니다. 매월 납입, 납입을 마치는 나이, 받는 조건, 수익률을 같게 두고 5년 뒤와 10년 뒤에 시작한 결과를 보여주며, 늦게 시작해 같은 돈을 모으는 데 필요한 월 납입액을 계산합니다.
 
 | 단계 | 계산 방법 |
 | --- | --- |
 | 모으기 | 매월 말 납입하고 직접 정한 연 수익률을 월복리로 적용합니다. 한 해 1,800만원을 넘는 납입은 계산하지 않습니다. |
-| 세액공제 | 한 해 600만원까지 지방소득세 포함 16.5% 또는 13.2%입니다. 돌려받은 세금은 잔액에 더하지 않으며, 다음 해 3월에 다시 넣는 조건을 고를 수 있습니다. |
+| 세액공제 | 한 해 600만원까지 소득세 15% 또는 12%입니다. 2026년까지인 지방소득세 공제는 [넣지 않았습니다](docs/tax-2027.md). 돌려받은 세금은 잔액에 더하지 않으며, 다음 해 3월에 다시 넣는 조건을 고를 수 있습니다. |
 | 받기 | 만 55세와 가입 5년을 채운 뒤 매월 초 같은 금액을 받습니다. 10년 차까지는 연금수령한도를 넘지 않게 뒤로 넘깁니다. |
 | 연금소득세 | 공제받지 않은 원금은 세금 없이 먼저 나옵니다. 나머지는 나이에 따라 5.5·4.4·3.3%이고, 한 해 1,500만원을 넘으면 전액 16.5%로 계산합니다. |
 
-다른 소득이 적으면 종합과세를 골라 세금이 더 줄 수 있습니다. 2026년 제도가 끝까지 이어진다고 가정하며 물가, 건강보험료, 상품 보수는 반영하지 않습니다.
+다른 소득이 적으면 종합과세를 골라 세금이 더 줄 수 있습니다. 2027년 제도가 끝까지 이어진다고 가정하며 물가, 건강보험료, 상품 보수는 반영하지 않습니다.
 
 ## 계좌 비교
 
 [브라우저에서 열기](https://longviewbird.soonlio.workers.dev/#accounts) · [데스크톱](docs/accounts-desktop.png) · [모바일](docs/accounts-mobile.png)
 
-상단 **은퇴·연금 → 일시납 계좌 비교**에서 국내 상장 해외주식형 ETF 한 종목을 가정합니다. 미국 직상장 ETF나 주식을 절세계좌에 넣거나 미국 종목의 성과를 복사하지 않습니다.
+상단 **목표·세금 → 일시납 계좌 비교**에서 국내 상장 해외주식형 ETF 한 종목을 가정합니다. 미국 직상장 ETF나 주식을 절세계좌에 넣거나 미국 종목의 성과를 복사하지 않습니다.
 
-| 2026년 정책을 고정한 가상 사례 | 화면에서 구분하는 금액 |
+| 2027년 정책을 고정한 가상 사례 | 화면에서 구분하는 금액 |
 | --- | --- |
 | [일반계좌와 중개형 ISA](docs/isa-policy.md) | 동일한 매도 전 평가액에서 일반계좌의 매도 시점과 ISA의 만기 해지 시점에 각각 세금을 정산합니다. 과표증분을 모르면 세후 금액을 비워 둡니다. |
 | [연금저축펀드와 개인형 IRP](docs/pension-policy.md) | 계좌 안의 매도 후 잔액과 납입 연도의 국세 공제 한도액을 따로 표시합니다. 실제 인출액은 수령 조건과 과거 공제 내역이 필요합니다. |
@@ -198,9 +234,9 @@ npm run check
 | 명령 | 확인 범위 |
 | --- | --- |
 | `npm run build` | TypeScript 타입 검사 및 Vite 정적 빌드 |
-| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs), [40년 과거 생성](tests/long.test.mjs), [비관·보통·낙관 조건](tests/scenarios.test.mjs), [연금저축 납입·공제·수령](tests/pension.test.mjs), [경제적 자유 달성일](tests/fire.test.mjs), [인생 타임라인](tests/life.test.mjs), [포트폴리오 비교와 비중 맞추기](tests/portfolio.test.mjs), [저장과 파일 가져오기](tests/keep.test.mjs), [화면 사이로 넘기는 값](tests/links.test.mjs) |
-| `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py), [연금저축 적립과 수령 검산](tests/verify_pension.py), [경제적 자유 달성일 검산](tests/verify_fire.py), [인생 타임라인 검산](tests/verify_life.py), [포트폴리오 비교 검산](tests/verify_portfolio.py) |
-| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [40년 기간과 자체 생성 안내](tests/long.spec.ts), [비관·보통·낙관 비교](tests/scenarios.spec.ts), [연금저축 적립](tests/pension.spec.ts), [경제적 자유 달성일](tests/fire.spec.ts), [인생 타임라인](tests/life.spec.ts), [포트폴리오 비교](tests/portfolio.spec.ts), [계획 저장과 불러오기](tests/keep.spec.ts), [화면 사이 연결](tests/links.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
+| `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs), [40년 과거 생성](tests/long.test.mjs), [비관·보통·낙관 조건](tests/scenarios.test.mjs), [연금저축 납입·공제·수령](tests/pension.test.mjs), [경제적 자유 달성일](tests/fire.test.mjs), [인생 타임라인](tests/life.test.mjs), [포트폴리오 비교와 비중 맞추기](tests/portfolio.test.mjs), [1억 모으기](tests/goal.test.mjs), [월 배당 목표](tests/dividend.test.mjs), [저장과 파일 가져오기](tests/keep.test.mjs), [화면 사이로 넘기는 값](tests/links.test.mjs), [공유 링크에 담기는 값](tests/share.test.mjs) |
+| `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py), [연금저축 적립과 수령 검산](tests/verify_pension.py), [경제적 자유 달성일 검산](tests/verify_fire.py), [인생 타임라인 검산](tests/verify_life.py), [포트폴리오 비교 검산](tests/verify_portfolio.py), [계좌 나눠 담기 검산](tests/verify_split.py), [250만원 공제 검산](tests/verify_harvest.py), [1억 모으기 검산](tests/verify_goal.py), [월 배당 목표 검산](tests/verify_dividend.py) |
+| `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [40년 기간과 자체 생성 안내](tests/long.spec.ts), [비관·보통·낙관 비교](tests/scenarios.spec.ts), [연금저축 적립](tests/pension.spec.ts), [경제적 자유 달성일](tests/fire.spec.ts), [인생 타임라인](tests/life.spec.ts), [포트폴리오 비교](tests/portfolio.spec.ts), [1억 모으기](tests/goal.spec.ts), [월 배당 목표](tests/dividend.spec.ts), [계획 저장과 불러오기](tests/keep.spec.ts), [화면 사이 연결](tests/links.spec.ts), [결과 공유](tests/share.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
 | `node scripts/compare-builds.mjs <기준> <변경>` | [화면만 바꾼 변경 대조](scripts/compare-builds.mjs): 두 빌드에 같은 월별 조건 7개와 일별 예시 2개를 넣어 내보낸 원장 JSON, 정산표, 일별 손익이 같은지 확인 |
 | `npm run release` | 전체 검사 후 [공개 파일 목록](release-files.txt)에 맞춰 소스, 정적 웹 파일, 공개용 보고서를 별도 ZIP으로 생성 |
 | `npm run deploy:check` | Cloudflare Wrangler 업로드 모의 실행 |
@@ -217,7 +253,7 @@ npm run check
 ## 구조와 계산 순서
 
 - [src/demo.ts](src/demo.ts)는 가상 과거 경로와 미래 조건을 공통 입력 형식으로 변환합니다. 가상 과거는 2015.12~2025.12의 10년치이며 투자 기간은 1~40년입니다. 10년을 넘으면 [앞쪽을 자체 생성](#10년보다-긴-과거)합니다. 월별 주당 세전 배당은 당월 종가에 가정한 연 배당률의 1/12을 곱하고 그달에 지급합니다. 간편 미래 모드는 사용자가 입력한 포트폴리오 연 가격수익률을 월복리로 환산하고 환율을 1,400원으로 고정하며 배당은 제외합니다.
-- [src/tax.ts](src/tax.ts)는 2026-12-20 확인한 단일 정책과 추정 제외 사유를 관리합니다. [src/example.ts](src/example.ts)에서 생성한 가상 종목만 일별 추정 경로로 연결합니다. [계산 검증](tests/tax.test.mjs)과 [화면·저장·파일 재입력 검증](tests/tax.spec.ts)을 포함합니다.
+- [src/tax.ts](src/tax.ts)는 2026-12-25 확인한 단일 정책과 추정 제외 사유를 관리합니다. 2026년 세법과 비교한 결과는 [2027년 세법 대조](docs/tax-2027.md)에 있습니다. [src/example.ts](src/example.ts)에서 생성한 가상 종목만 일별 추정 경로로 연결합니다. [계산 검증](tests/tax.test.mjs)과 [화면·저장·파일 재입력 검증](tests/tax.spec.ts)을 포함합니다.
 - [src/engine.ts](src/engine.ts)는 React와 분리된 원장입니다. 달러 종가, 원/달러 환율, 원화 입금, 종목별 분할비율, 주당 세전 배당과 지급일을 받습니다. 입력 금액은 십진 문자열이며 decimal.js 40자리 유효숫자로 처리합니다. 손익과 한도 비교 시 소수점 이하 20자리로 정규화합니다. 원장에 수량과 원가를 십진 문자열로 보관하고 화면 표시용 숫자는 반올림합니다. 누락 가격, 지급일 누락, 중복 날짜와 명시된 수정주가 입력은 거부합니다.
 - 순서는 분할, 배당 권리 수량 확정, 당일 지급분 원천징수와 재투자, 신규 납입 매수입니다. 배당락일 이후 매수분은 해당 배당에서 제외합니다. 미지급 배당은 지급 전 평가액에 포함하지 않습니다. 납입금만 목표 비중대로 소수점 매수합니다. 수수료와 환전 비용은 0원, 중간 매도와 매도 리밸런싱은 없습니다.
 - 매 시점 전량 매도 추정은 이후 잔고에 영향을 주지 않습니다. 실현 매매손익은 보유 중 0원입니다. 미실현 손익은 원화 평가액에서 납입 원금과 재투자 순배당을 뺍니다. 매도 시 종목별 원화 손익을 통산하고 연간 공제를 한 번 적용합니다. 원천세는 이미 배당에서 빠졌으므로 매도 시 다시 차감하지 않습니다.
@@ -230,6 +266,7 @@ npm run check
 - [src/life.ts](src/life.ts)는 인생 사건을 넣은 월별 자산을 계산하고 [src/LifeView.tsx](src/LifeView.tsx)와 [src/LifeEditor.tsx](src/LifeEditor.tsx)가 화면을 그립니다. 매수·매도, 평균 취득가액, 연간 양도소득세는 경제적 자유 화면과 [src/wallet.ts](src/wallet.ts)를 함께 씁니다.
 - [src/links.ts](src/links.ts)는 포트폴리오 결과와 같아지는 연 수익률, 연금저축의 월평균 수령액을 구해 은퇴 계획으로 넘깁니다.
 - [src/keep.ts](src/keep.ts)는 저장할 계획과 가져온 파일을 검사하고 합칩니다. [src/useSaved.ts](src/useSaved.ts)가 브라우저 저장소를 읽고 쓰며 [src/KeepBar.tsx](src/KeepBar.tsx)와 [src/SavedList.tsx](src/SavedList.tsx)가 화면을 그립니다.
+- [src/share.ts](src/share.ts)는 공유 링크를 만들고 검사하며, [src/card.ts](src/card.ts)는 결과 그림을 그립니다. 공유 창은 [src/ShareSheet.tsx](src/ShareSheet.tsx)입니다.
 - [src/portfolio.ts](src/portfolio.ts)는 포트폴리오별 매수, 배당 재투자, 이자, 해마다 비중 맞추기와 세금을 월별로 계산합니다. [src/PortfolioView.tsx](src/PortfolioView.tsx), [src/PortfolioEditor.tsx](src/PortfolioEditor.tsx), [src/PortfolioChart.tsx](src/PortfolioChart.tsx)가 화면을 그리고, 그래프의 터치·키보드 탐색은 [src/scrub.ts](src/scrub.ts)를 함께 씁니다.
 - [src/Flow.tsx](src/Flow.tsx)는 계산 방식 선택, 자료 출처 표시, 원금 → 평가액 → 매도 후 수령액 요약을 그립니다. 값은 기존 원장 결과를 그대로 표시하며 새로 계산하지 않습니다.
 - [src/Editor.tsx](src/Editor.tsx)와 [src/main.tsx](src/main.tsx)는 입력, 저장 및 화면 전환을 관리합니다. [Cloudflare 정적 자산 배포](docs/beta.md)에 맞춰 구성했으며 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. 라이브러리·폰트 고지는 [public/licenses](public/licenses)에 있습니다.

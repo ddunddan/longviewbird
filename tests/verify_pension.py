@@ -64,7 +64,7 @@ def saved(p):
     """Balance at the pension start, tax refunds and untaxed principal."""
     f = (1 + D(str(p['growth'])) / 100) ** (D(1) / 12)
     months = 12 * (p['start'] - p['age'])
-    rate = {'low': D('.165'), 'high': D('.132'), 'none': D(0)}[p['credit']]
+    rate = {'low': D('.15'), 'high': D('.12'), 'none': D(0)}[p['credit']]
     # Value at the pension start: every deposit grown by its own months.
     value = D(p['initial'] * MAN) * f ** months
     n, idle = 12 * p['years'], months - 12 * p['years']

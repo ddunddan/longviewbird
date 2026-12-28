@@ -15,6 +15,7 @@ import {
   type LifeResult,
 } from './life'
 import { AccountTabs } from './AccountTabs'
+import { policy } from './tax'
 import { AgeChart, shortWon, type AgePoint } from './AgeChart'
 import { LifeEditor } from './LifeEditor'
 import { fmt } from './demo'
@@ -97,7 +98,7 @@ export function LifeView({
           결혼, 집 마련, 휴직, 은퇴까지 넣고 투자금이 {lastAge}세까지 이어지는지
           봅니다.
         </p>
-        <span>2026년 세법 · 직접 정한 수익률</span>
+        <span>{policy.year}년 세법 · 직접 정한 수익률</span>
       </div>
       {note && (
         <div className="periodNotice" role="status">
@@ -483,10 +484,10 @@ function Basis() {
       </summary>
       <div>
         <p>
-          KR-LIFE-2026.1 · 2026-12-24 확인. 2026년 세법이 끝까지 그대로라고
-          가정합니다. 매년 같은 수익률이 이어진다고 보므로 중간의 큰 하락은
-          나타나지 않습니다. 은퇴 직후 크게 하락하면 돈이 더 빨리 바닥날 수
-          있습니다.
+          KR-LIFE-2027.1 · {policy.reviewed} 확인. {policy.year}년 세법이 끝까지
+          그대로라고 가정합니다. 매년 같은 수익률이 이어진다고 보므로 중간의 큰
+          하락은 나타나지 않습니다. 은퇴 직후 크게 하락하면 돈이 더 빨리 바닥날
+          수 있습니다.
         </p>
         <h3>일하는 동안</h3>
         <p>

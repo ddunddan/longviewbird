@@ -11,6 +11,7 @@ import {
   type Plan,
   type simulate,
 } from './demo'
+import { download as saveFile } from './download'
 import { policy, type Balance } from './engine'
 
 type Result = ReturnType<typeof simulate>
@@ -124,10 +125,10 @@ export function Notes({ plan }: { plan: Plan }) {
       </p>
       <h3>일반계좌 · {policy.version}</h3>
       <p>
-        {policy.reviewed} 확인 · 2026년 규칙을 전체 경로에 고정한 추정입니다.
-        과거 세법을 재현하지 않습니다. 한국에 5년 이상 계속 거주하는 개인이자
-        미국 비거주·비시민권자, 국내 증권사 이용, 조약 적용, 다른 금융소득과
-        다른 주식 양도손익이 없는 경우를 가정합니다.
+        {policy.reviewed} 확인 · {policy.year}년 규칙을 전체 경로에 고정한
+        추정입니다. 과거 세법을 재현하지 않습니다. 한국에 5년 이상 계속 거주하는
+        개인이자 미국 비거주·비시민권자, 국내 증권사 이용, 조약 적용, 다른
+        금융소득과 다른 주식 양도손익이 없는 경우를 가정합니다.
       </p>
       <p>
         예시 ETF는 모두 회사형, 분배금은 전액 일반 배당, 국내 추가 원천세는
@@ -279,7 +280,7 @@ export function Settlement({
             )}
             {last.capitalTax === null
               ? '매도세와 최종 수령액은 추정하지 않습니다.'
-              : '가상 일반계좌 · 2026년 규칙을 전 기간에 적용합니다. 다른 계좌 손익과 추가 과세, 신고용 절사는 반영하지 않습니다.'}
+              : '가상 일반계좌 · 2027년 규칙을 전 기간에 적용합니다. 다른 계좌 손익과 추가 과세, 신고용 절사는 반영하지 않습니다.'}
           </p>
         </section>
       </div>
@@ -309,7 +310,7 @@ export function Report({
       <summary>
         <span>
           <Landmark size={19} />
-          매도 후 수령액 <small>종료일 · 2026년 가정</small>
+          매도 후 수령액 <small>종료일 · {policy.year}년 가정</small>
         </span>
         <strong>
           {last.takeHome === null ? '추정 제외' : won(last.takeHome)}{' '}
@@ -374,16 +375,12 @@ export function Ledger({ result, plan }: { result: Result; plan: Plan }) {
       plan,
       ...result,
     }
-    const url = URL.createObjectURL(
+    saveFile(
+      'longviewbird-simulation.json',
       new Blob([JSON.stringify(payload, null, 2)], {
         type: 'application/json',
       }),
     )
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'longviewbird-simulation.json'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   return (
     <>

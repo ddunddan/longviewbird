@@ -5,6 +5,10 @@ import { example as fire } from '../src/fire.ts'
 import { example as life } from '../src/life.ts'
 import { example as pension } from '../src/pension.ts'
 import { begin } from '../src/portfolio.ts'
+import { example as split } from '../src/split.ts'
+import { example as harvest } from '../src/harvest.ts'
+import { example as goal } from '../src/goal.ts'
+import { example as dividend } from '../src/dividend.ts'
 import {
   addKeep,
   describe,
@@ -20,7 +24,16 @@ import {
   report,
 } from '../src/keep.ts'
 
-const all = { fire, life, pension, portfolio: begin(initial) }
+const all = {
+  fire,
+  life,
+  pension,
+  portfolio: begin(initial),
+  split,
+  harvest,
+  goal,
+  dividend,
+}
 const kinds = Object.keys(all)
 const every = () =>
   kinds.reduce((list, kind) => addKeep(list, kind, all[kind]), [])
@@ -28,7 +41,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v))
 
 test('every kind of plan comes back exactly as it was saved', () => {
   const list = readKeeps(copy(every()))
-  assert.equal(list.length, 4)
+  assert.equal(list.length, 8)
   for (const k of list) {
     assert.deepEqual(k.plan, all[k.kind])
     assert.ok(isSame(k, all[k.kind]))
@@ -48,6 +61,22 @@ test('saving never keeps a plan that cannot be calculated', () => {
     )
   assert.equal(readPlan('pension', { ...pension, credit: 'toString' }), null)
   assert.equal(readPlan('pension', { ...pension, reinvest: 1 }), null)
+  for (const wrong of [
+    { items: [] },
+    { items: [...split.items, split.items[0]] },
+    { items: [{ pension: 50, isa: 60, route: 'keep' }] },
+    { items: [{ pension: 50, isa: 0, route: 'constructor' }] },
+    { items: [null] },
+    { isa: 'toString' },
+    { harvest: 1 },
+  ])
+    assert.equal(readPlan('split', { ...split, ...wrong }), null)
+  assert.equal(readPlan('harvest', { ...harvest, cost: 0 }), null)
+  assert.equal(readPlan('goal', { ...goal, goal: '10000' }), null)
+  assert.equal(
+    readPlan('dividend', { ...dividend, place: 'constructor' }),
+    null,
+  )
   const s = all.portfolio
   assert.equal(readPlan('portfolio', { ...s, items: [] }), null)
   assert.equal(readPlan('portfolio', { ...s, rates: {} }), null)
@@ -85,10 +114,10 @@ test('names are numbered, can be changed and never become empty', () => {
 test('a file moves everything to an empty browser and repeats nothing', () => {
   const text = fileText([initial], every())
   const first = readFile(text, [], [])
-  assert.equal(first.tally.added, 5)
+  assert.equal(first.tally.added, 9)
   assert.equal(fileText(first.plans, first.keeps), text)
   const again = readFile(text, first.plans, first.keeps)
-  assert.deepEqual(again.tally, { added: 0, known: 5, broken: 0, full: 0 })
+  assert.deepEqual(again.tally, { added: 0, known: 9, broken: 0, full: 0 })
   assert.deepEqual(again.keeps, first.keeps)
 })
 test('a plan changed on another device is added next to the old one', () => {
@@ -99,9 +128,9 @@ test('a plan changed on another device is added next to the old one', () => {
   })
   const { keeps, tally } = readFile(fileText([], there), [], here)
   assert.equal(tally.added, 1)
-  assert.equal(keeps.length, 5)
-  assert.equal(new Set(keeps.map((k) => k.id)).size, 5)
-  assert.deepEqual(keeps.slice(0, 4), here)
+  assert.equal(keeps.length, 9)
+  assert.equal(new Set(keeps.map((k) => k.id)).size, 9)
+  assert.deepEqual(keeps.slice(0, 8), here)
 })
 test('broken entries and full lists are counted instead of hidden', () => {
   const [good] = every()

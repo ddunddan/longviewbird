@@ -1,16 +1,16 @@
 // The inputs describe a hypothetical account. An imported ticker, file flag or
 // source label cannot establish the legal classification of an investment.
 export const policy = {
-  version: 'KR-US-2026.2',
-  reviewed: '2026-12-20',
-  year: 2026,
+  version: 'KR-US-2027.1',
+  reviewed: '2026-12-25',
+  year: 2027,
   exemption: 2500000,
   incomeLimit: 20000000,
   incomeRate: '0.20',
   localRate: '0.02',
   withholdingRate: '0.15',
   assumptions: [
-    '전 기간에 2026년 일반계좌 가정 적용 · 연도별 세법 재현 제외',
+    '전 기간에 2027년 일반계좌 가정 적용 · 연도별 세법 재현 제외',
     '한국에 5년 이상 계속 거주하는 미국 비시민권자·비거주자, 국내 증권사와 조약 적용',
     '다른 합산 금융소득·과세대상 주식거래·특례 없음',
     '적격 미국 보통주·회사형 ETF와 일반 현금배당을 가정한 가상 종목',

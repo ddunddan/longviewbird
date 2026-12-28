@@ -27,7 +27,7 @@ test('메뉴에서 열어 달성하는 달과 목표 자산, 달성한 뒤를 �
   page,
 }, info) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '은퇴·연금', exact: true }).click()
+  await page.getByRole('button', { name: '목표·세금', exact: true }).click()
   await expect(page).toHaveURL(/#fire$/)
   await expect(page.locator('.pensionMonthly')).toHaveText('2044년 12월')
   await expect(page.locator('.pensionTop')).toContainText('18년 뒤, 48세')
@@ -57,7 +57,8 @@ test('메뉴에서 열어 달성하는 달과 목표 자산, 달성한 뒤를 �
     /^100세 · 자산 [\d,]+원$/,
   )
   await page.locator('.accountNotes summary').click()
-  await expect(page.locator('.accountNotes')).toContainText('KR-FIRE-2026.1')
+  await expect(page.locator('.accountNotes')).toContainText('KR-FIRE-2027.1')
+  await expect(page.locator('.accountTitle')).toContainText('2027년 세법')
   await edit(page)
   await audit(page)
 })

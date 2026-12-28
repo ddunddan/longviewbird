@@ -24,7 +24,7 @@ test('매달 넣은 연금저축이 세금을 빼고 얼마로 돌아오는지 �
   page,
 }, info) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '은퇴·연금', exact: true }).click()
+  await page.getByRole('button', { name: '목표·세금', exact: true }).click()
   await page.getByRole('button', { name: '연금저축 적립' }).click()
   await expect(page).toHaveURL(/#pension$/)
   const main = page.locator('#main')
@@ -32,7 +32,7 @@ test('매달 넣은 연금저축이 세금을 빼고 얼마로 돌아오는지 �
   await expect(page.locator('.pensionFlow')).toContainText('180,000,000원')
   await expect(page.locator('.pensionFlow')).toContainText('407,687,953원')
   await expect(page.locator('.pensionFlow')).toContainText('450,345,620원')
-  await expect(main).toContainText('29,700,000원')
+  await expect(main).toContainText('27,000,000원')
   await expect(page.locator('.pensionCases > div')).toHaveCount(3)
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({
@@ -49,7 +49,9 @@ test('매달 넣은 연금저축이 세금을 빼고 얼마로 돌아오는지 �
   await page.locator('.pensionYears summary').click()
   await expect(page.locator('.pensionYears tbody tr')).toHaveCount(50)
   await page.locator('.accountNotes summary').click()
-  await expect(page.locator('.accountNotes')).toContainText('KR-PENSION-2026.1')
+  const notes = page.locator('.accountNotes')
+  await expect(notes).toContainText('KR-PENSION-2027.1 · 2026-12-25 확인')
+  await expect(notes).toContainText('공제율 15%와 12%는 소득세 공제입니다')
   await edit(page)
   await page.locator('.rateGuide summary').click()
   await expect(page.locator('.rateGuide')).toContainText('배당을 포함해')
@@ -103,7 +105,10 @@ test('1,500만원을 넘으면 알리고 더 오래 나눠 받는 조건으로 �
   )
   await page.getByLabel('돌려받은 세금도').check()
   await expect(page.locator('.accountResults')).toContainText('다시 넣었습니다')
+  const local = page.getByText('연장되면 16.5%가 됩니다')
+  await expect(local).toBeVisible()
   await page.getByLabel('세액공제율').selectOption('none')
+  await expect(local).toBeHidden()
   await expect(page.locator('.accountResults')).toContainText('과세 대상의')
   await audit(page)
 })
@@ -145,7 +150,7 @@ test('미래 가정의 금액과 기간, 수익률을 연금 계산으로 이어
     .getByRole('button', { name: '투자 시뮬레이터', exact: true })
     .click()
   await expect(page.locator('.names')).toContainText('VOO')
-  await page.getByRole('button', { name: '은퇴·연금', exact: true }).click()
+  await page.getByRole('button', { name: '목표·세금', exact: true }).click()
   await page.getByRole('button', { name: '연금저축 적립' }).click()
   // The plan stays with its notice until it is reset.
   await expect(page.locator('.pensionCarry')).toContainText('VOO, QQQ')

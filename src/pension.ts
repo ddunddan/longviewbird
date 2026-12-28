@@ -10,7 +10,7 @@ export type Pension = {
   credit: 'low' | 'high' | 'none'
   reinvest: boolean
 }
-export const pensionPolicy = 'KR-PENSION-2026.1'
+export const pensionPolicy = 'KR-PENSION-2027.1'
 export const example: Pension = {
   age: 30,
   initial: 0,
@@ -26,11 +26,13 @@ export const example: Pension = {
 const annualLimit = 18_000_000
 const creditLimit = 6_000_000
 export const lowTaxLimit = 15_000_000
+// Per mille. Income tax only: the local 10% on top applies until 2026-12-31.
+// If a law extends it, these become 165 and 132 (docs/tax-2027.md).
+export const creditRate = { low: 150, high: 120, none: 0 }
 // Per mille, national plus local income tax.
-const creditRate = { low: 165, high: 132, none: 0 }
-const separateRate = 165
-const ageRate = (age: number) => (age < 70 ? 55 : age < 80 ? 44 : 33)
-const share = (won: number, perMille: number) =>
+export const separateRate = 165
+export const ageRate = (age: number) => (age < 70 ? 55 : age < 80 ? 44 : 33)
+export const share = (won: number, perMille: number) =>
   Math.floor((won * perMille + 500) / 1000)
 
 // Ages are counted on 1 January, so every plan year is one tax year.

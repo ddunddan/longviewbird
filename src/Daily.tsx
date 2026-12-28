@@ -1,4 +1,5 @@
 import { TaxFields } from './TaxFields'
+import { download } from './download'
 import { Settlement } from './Statement'
 import { policy } from './tax'
 import { useEffect, useRef, useState } from 'react'
@@ -6,14 +7,12 @@ import {
   ArrowDownRight,
   CalendarDays,
   ChevronDown,
-  ChevronRight,
   ListOrdered,
-  Pencil,
-  SlidersHorizontal,
   Upload,
 } from 'lucide-react'
 import { Chart } from './Chart'
-import { Sheet, type Overlay } from './Sheet'
+import { isCommon, Sheet, type Overlay } from './Sheet'
+import { SetupButton } from './SetupButton'
 import {
   capWeight,
   detailOf,
@@ -358,7 +357,8 @@ function Journal({ result }: { result: Result }) {
 
 function sampleFile(m: Source['market']) {
   const instrument = m.instruments.LVA
-  const url = URL.createObjectURL(
+  download(
+    'longviewbird-example.json',
     new Blob(
       [
         JSON.stringify({
@@ -371,11 +371,6 @@ function sampleFile(m: Source['market']) {
       { type: 'application/json' },
     ),
   )
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'longviewbird-example.json'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 function Notes({ source, result }: { source: Source; result: Result }) {
   const { market } = source
@@ -841,11 +836,6 @@ export function Daily({
     <>
       {notice}
       {linkNotice}
-      <button className="tab" onClick={edit}>
-        <SlidersHorizontal size={19} />
-        투자 조건
-        <ChevronRight size={16} />
-      </button>
       <main id="main" className="daily">
         <section className="plan">
           <button className="edit bare" onClick={edit}>
@@ -857,7 +847,6 @@ export function Daily({
                     <small>{plan.weights[id]}%</small>
                   </span>
                 ))}
-                <Pencil size={15} />
               </span>
               <span className="terms">
                 {plan.start} – {plan.end} <i /> 초기 {fmt(plan.initial / 10000)}
@@ -866,6 +855,7 @@ export function Daily({
             </span>
             <span className="sr">일별 투자 조건 변경</span>
           </button>
+          <SetupButton edit={edit} />
           {input}
         </section>
         <ModeBar
@@ -998,16 +988,12 @@ export function Daily({
                     dataAsOf: market.asOf,
                     source: '가상 일별 예시',
                   }
-                  const url = URL.createObjectURL(
+                  download(
+                    'longviewbird-daily-settlement.json',
                     new Blob([JSON.stringify(data, null, 2)], {
                       type: 'application/json',
                     }),
                   )
-                  const link = document.createElement('a')
-                  link.href = url
-                  link.download = 'longviewbird-daily-settlement.json'
-                  link.click()
-                  setTimeout(() => URL.revokeObjectURL(url), 1000)
                 }}
               >
                 정산 JSON
@@ -1092,7 +1078,7 @@ export function Daily({
           <button onClick={() => void load()}>기본 자료로 복귀</button>
         </footer>
       </main>
-      {overlay && overlay !== '저장한 조건' && overlay !== '공개 베타 안내' && (
+      {overlay && !isCommon(overlay) && (
         <Sheet title={overlay} dismiss={close}>
           {overlay === '일별 투자 조건' ? (
             <Conditions source={source} plan={plan} apply={(v) => run(v)} />

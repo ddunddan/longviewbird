@@ -1,8 +1,10 @@
 # 미국 주식 일반계좌 세후 금액 추정
 
-**KR-US-2026.2** · 적용 기준 2026년 · 공식 자료 확인 2026-12-20
+**KR-US-2027.1** · 적용 기준 2027년 · 공식 자료 확인 2026-12-25
 
-시뮬레이션의 모든 기간에 2026년 기준을 동일하게 적용한다. 과거 연도별 법령, 미래 세제 변경, 실제 증권사의 원천징수 및 신고 단위 절사는 재현하지 않는다. 세후 수령액은 종료일에 전량을 매도하고 예상 세금을 따로 남겨 두었을 때의 금액이다. 양도세가 매도 당일 자동 공제된다는 뜻은 아니다.
+이 정책에 쓰는 세율과 공제는 2026년과 같다. 2026년과의 차이는 [2027년 세법 대조](tax-2027.md)에 정리했다.
+
+시뮬레이션의 모든 기간에 2027년 기준을 동일하게 적용한다. 과거 연도별 법령, 미래 세제 변경, 실제 증권사의 원천징수 및 신고 단위 절사는 재현하지 않는다. 세후 수령액은 종료일에 전량을 매도하고 예상 세금을 따로 남겨 두었을 때의 금액이다. 양도세가 매도 당일 자동 공제된다는 뜻은 아니다.
 
 ## 어떤 금액을 보여주나
 
@@ -27,9 +29,9 @@
 ## 배당과 재투자
 
 1. 배당 전액을 미국 원천의 일반 현금배당으로 가정한다. 수익적 소유자가 유효한 조약 서류를 제출해 [한미 조세조약 제12조](https://www.irs.gov/pub/irs-trty/korea.pdf#page=17)의 일반 배당 제한세율 15%를 적용받는 경우다. 서류 요건은 [IRS W-8BEN 안내](https://www.irs.gov/instructions/iw8ben)에서 확인할 수 있다.
-2. 미국에서 15%를 원천징수한다. 국내 증권사 지급 단계에서 국내 소득세 14%에서 차감 가능한 외국세액을 빼면 추가 원천징수할 소득세와 이에 따른 지방소득세가 0원이다. 초과분을 환급으로 더하지 않는다. [소득세법 제127조·제129조 제4항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=134) 및 [국세청 안내서 본문 6~7쪽](https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=7199df9ed3ecaf4c706b8b55367b1e53#page=8) 참조.
+2. 미국에서 15%를 원천징수한다. 국내 증권사 지급 단계에서 국내 소득세 14%에서 차감 가능한 외국세액을 빼면 추가 원천징수할 소득세와 이에 따른 지방소득세가 0원이다. 초과분을 환급으로 더하지 않는다. [소득세법 제127조·제129조 제4항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=131) 및 [국세청 안내서 본문 6~7쪽](https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=7199df9ed3ecaf4c706b8b55367b1e53#page=8) 참조.
 3. 세후 배당 85%만 같은 종목에 재투자한다. 해당 매수 금액을 달러 및 매수 시점 원화 취득원가에 더한다. 외부 납입 원금은 늘지 않는다. 계좌 평가액에는 이 원천징수가 반영되어 있으므로 최종 매도 계산에서 다시 빼지 않는다.
-4. 매년 1월부터 12월까지 지급된 세전 배당을 지급 시점 환율로 원화 환산해 합산한다. 어느 한 해라도 2,000만 원을 **초과**하면 종합과세 추가 세액을 계산할 자료가 부족하므로 최종 세후 금액 산정을 지원하지 않는다. 정확히 2,000만 원은 이 조건을 넘지 않는다. 실제 판단은 다른 금융소득과 국내 원천징수 여부 등을 포함한다. 해외 증권사를 통한 국내 미원천징수 소득은 기준액 이하도 종합과세 대상이 될 수 있다. [소득세법 제14조 제3항 제6호](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032008497) 참조.
+4. 매년 1월부터 12월까지 지급된 세전 배당을 지급 시점 환율로 원화 환산해 합산한다. 어느 한 해라도 2,000만 원을 **초과**하면 종합과세 추가 세액을 계산할 자료가 부족하므로 최종 세후 금액 산정을 지원하지 않는다. 정확히 2,000만 원은 이 조건을 넘지 않는다. 실제 판단은 다른 금융소득과 국내 원천징수 여부 등을 포함한다. 해외 증권사를 통한 국내 미원천징수 소득은 기준액 이하도 종합과세 대상이 될 수 있다. [소득세법 제14조 제3항 제6호](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=10) 참조.
 
 ### 실제 지급과 세무상 귀속의 구분
 
@@ -48,7 +50,7 @@
 | 개인지방소득세 | 과세표준 × 2% |
 | 추정 세후 수령액 | 전량 매도대금 − 국세 − 개인지방소득세 |
 
-연간 기본공제는 과세 대상 국내·국외주식을 합쳐 한 번만 적용한다. 미실현 이익에 매년 공제를 적용하거나 손실을 배당소득에서 빼지 않는다. [소득세법 제102~104조, 제104조 제1항 제12호 나목](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=97)과 [지방세법 제103조의3 제1항 제12호 나목](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=282559&mokChaChk=N#page=64)을 적용한다.
+연간 기본공제는 과세 대상 국내·국외주식을 합쳐 한 번만 적용한다. 미실현 이익에 매년 공제를 적용하거나 손실을 배당소득에서 빼지 않는다. [소득세법 제102~104조, 제104조 제1항 제12호 나목](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=95)과 [지방세법 제103조의3 제1항 제12호 나목](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=282559&mokChaChk=N#page=60)을 적용한다.
 
 세무상 입출금일별 환산 기준은 [소득세법 시행령 제178조의5](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=204)를 따른다. 연준 H.10이나 고정 환율은 모의 평가용이다. 화면은 원 단위로 반올림한다. [국고금 관리법 제47조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1031067671)와 [지방회계법 제55조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1033382405)의 끝수 규칙을 각 거래에 일괄 적용하지 않는다. 실제 납부액을 재현하지 않는다.
 

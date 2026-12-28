@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import type { LifeEvent } from './life'
 import { pensionEvent } from './links'
+import { policy } from './tax'
 import {
   example,
   lateStarts,
@@ -116,7 +117,7 @@ export function PensionView({
           매달 넣고, 세액공제를 받고, 55세가 지나 연금으로 받을 때까지 한 번에
           계산합니다.
         </p>
-        <span>2026년 세법 · 직접 정한 수익률</span>
+        <span>{policy.year}년 세법 · 직접 정한 수익률</span>
       </div>
       {carry && (
         <div className="periodNotice pensionCarry" role="status">
@@ -158,11 +159,18 @@ export function PensionView({
                   update({ credit: e.target.value as Pension['credit'] })
                 }
               >
-                <option value="low">16.5% · 총급여 5,500만원 이하</option>
-                <option value="high">13.2% · 총급여 5,500만원 초과</option>
+                <option value="low">15% · 총급여 5,500만원 이하</option>
+                <option value="high">12% · 총급여 5,500만원 초과</option>
                 <option value="none">공제받지 않음</option>
               </select>
             </label>
+            {p.credit !== 'none' && (
+              <p>
+                지방소득세 공제는 법에 2026년 말까지로 정해져 있어 넣지
+                않았습니다. 연장되면 {p.credit === 'low' ? '16.5' : '13.2'}%가
+                됩니다.
+              </p>
+            )}
             <label className="accountCheck">
               <input
                 type="checkbox"
@@ -446,15 +454,20 @@ function Basis() {
       </summary>
       <div>
         <p>
-          {pensionPolicy} · 2026-12-23 확인. 2026년 제도가 끝까지 그대로라고
-          가정합니다. 수십 년 사이 세법은 바뀔 수 있습니다.
+          {pensionPolicy} · {policy.reviewed} 확인. {policy.year}년 제도가
+          끝까지 그대로라고 가정합니다. 수십 년 사이 세법은 바뀔 수 있습니다.
         </p>
         <h3>납입과 세액공제</h3>
         <p>
           지금 1월 1일에 새로 만든 연금저축펀드 하나를 가정합니다. 매월 말에
           넣고 수익률은 매달 복리로 반영합니다. 한 해 납입은 1,800만원, 공제
-          대상은 600만원까지이며 지방소득세를 포함한 공제율입니다. 급여 구간은
-          전 기간 같다고 봅니다. IRP, ISA 만기 이전, 퇴직금은 포함하지 않습니다.
+          대상은 600만원까지입니다. 급여 구간은 전 기간 같다고 봅니다. IRP, ISA
+          만기 이전, 퇴직금은 포함하지 않습니다.
+        </p>
+        <p>
+          공제율 15%와 12%는 소득세 공제입니다. 2026년까지는 지방소득세 공제
+          1.5%와 1.2%가 더 있었지만, 법에 2026년 12월 31일까지로 정해져 있고
+          확인한 날까지 연장이 공포되지 않아 넣지 않았습니다.
         </p>
         <h3>연금 받기</h3>
         <p>
@@ -480,13 +493,11 @@ function Basis() {
           하락은 나타나지 않습니다.
         </p>
         <div className="accountSources">
-          <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034037067">
-            세액공제
-          </a>
+          <a href="https://www.law.go.kr/법령/소득세법/제59조의3">세액공제</a>
           <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1016104259">
             납입·수령 한도
           </a>
-          <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029626627">
+          <a href="https://www.law.go.kr/법령/소득세법/제129조">
             연금소득 세율
           </a>
           <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7885&mi=6605">

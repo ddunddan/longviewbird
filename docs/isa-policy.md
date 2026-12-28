@@ -1,8 +1,10 @@
 # 국내 상장 해외주식형 ETF의 일반계좌와 중개형 ISA 비교
 
-**KR-ETF-2026.1** · 대한민국 거주 개인 · 적용 기준 및 자료 확인일 2026-12-22
+**KR-ETF-2027.1** · 대한민국 거주 개인 · 적용 기준 및 자료 확인일 2026-12-25
 
-같은 가상 ETF에 같은 금액을 투자해 전량 매도한 뒤 일반계좌에서 받을 금액과 중개형 개인종합자산관리계좌(ISA)를 정상 해지해 받을 금액을 비교한다. 모든 기간에 2026년 제도를 고정한다. 과거 과세 내역이나 미래의 세금, 증권사의 원 단위 처리까지 재현하지 않는다.
+비교에 쓰는 세율과 한도는 2026년과 같다. 2026년과의 차이는 [2027년 세법 대조](tax-2027.md)에 정리했다.
+
+같은 가상 ETF에 같은 금액을 투자해 전량 매도한 뒤 일반계좌에서 받을 금액과 중개형 개인종합자산관리계좌(ISA)를 정상 해지해 받을 금액을 비교한다. 모든 기간에 2027년 제도를 고정한다. 과거 과세 내역이나 미래의 세금, 증권사의 원 단위 처리까지 재현하지 않는다.
 
 ## 상품과 계좌 선택
 
@@ -12,7 +14,7 @@
 | 미국 거래소에 직접 상장한 주식·ETF | 기존 [미국 일반계좌 정책](tax-policy.md)에서 적격 여부를 따로 판단한다. | 직접 매수 불가. 같은 지수를 추종하는 국내 상품으로 자동 변경하지 않는다. |
 | 국내주식형 ETF, ETN, 레버리지·인버스, 파생·혼합 상품, 과세 분류 미확인 상품 | 이번 비교에서 제외한다. | 실제 편입 가능 여부와 별개로 이번 비교에서 제외한다. |
 
-[조세특례제한법 제91조의18 제3항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1033238719)은 외국 집합투자증권을 제외한다. [같은 법 시행령 제93조의4 제5~8항](https://www.law.go.kr/LSW/lsLinkProc.do?joNo=009304&lsClsCd=L&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9&mode=11)은 중개 계약과 추가 편입 자산을 규정한다. 신용공여나 일반계좌 보유 종목의 현물 이전은 가정하지 않는다. 해외주식과 해외 상장 ETF의 매수 제한은 [삼성증권 중개형 ISA 안내, 2026-08-11](https://blog.onestopsamsungpop.co.kr/brokerage-isa-investment-products)에서도 확인할 수 있다.
+[조세특례제한법 제91조의18 제3항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292831&mokChaChk=N#page=150)은 외국 집합투자증권을 제외한다. [같은 법 시행령 제93조의4 제5~8항](https://www.law.go.kr/LSW/lsLinkProc.do?joNo=009304&lsClsCd=L&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9&mode=11)은 중개 계약과 추가 편입 자산을 규정한다. 신용공여나 일반계좌 보유 종목의 현물 이전은 가정하지 않는다. 해외주식과 해외 상장 ETF의 매수 제한은 [삼성증권 중개형 ISA 안내, 2026-08-11](https://blog.onestopsamsungpop.co.kr/brokerage-isa-investment-products)에서도 확인할 수 있다.
 
 ## 비교에 사용하는 금액
 
@@ -40,13 +42,13 @@
 | 금융소득 종합과세 | 다른 합산 대상 금융소득이 없고 국내 원천징수 대상인 경우만 가정한다. 해당 연도 합산 대상 이자·배당이 2,000만 원을 초과하면 최종 세금과 수령액을 보류한다. | 정상적으로 특례를 적용받는 ISA의 비과세·분리과세 소득은 종합소득에 합산하지 않는다. 가입·연장 시점의 별도 제한은 아래 표를 따른다. |
 | 예상 수령액 | 평가액에서 매도에 따른 세금을 뺀다. | 전량 매도해 현금화한 뒤 해지 세금을 뺀다. 이후 연금계좌에 이전하는 금액은 즉시 사용 가능한 현금에서 제외한다. |
 
-개인지방소득세는 원천징수하는 국세의 10%다. 비교에서는 표시 전에 소액 기준을 판정하고 합산 세금을 원 단위로 반올림한다. 실제 납부액의 끝수 처리는 생략한다. [소득세법 제14조 제3항 제6호](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032008497), [제86조 제1호](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1032883279), [제127·129·130조](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=154), [지방세법 제103조의13](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&lsiSeq=282559&mokChaChk=N#page=63), [조세특례제한법 제91조의18 제1·2·5·6항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1033238719)을 따른다.
+개인지방소득세는 원천징수하는 국세의 10%다. 비교에서는 표시 전에 소액 기준을 판정하고 합산 세금을 원 단위로 반올림한다. 실제 납부액의 끝수 처리는 생략한다. [소득세법 제14조 제3항 제6호](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=10), [제86조 제1호](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=75), [제127·129·130조](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=131), [지방세법 제103조의13](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=282559&mokChaChk=N#page=66), [조세특례제한법 제91조의18 제1·2·5·6항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292831&mokChaChk=N#page=150)을 따른다.
 
-**외국세가 있는 실제 펀드**에서는 위 합산세율을 그대로 곱할 수 없다. 2025년 귀속분부터 국내 펀드의 외국납부세액 공제 방식이 바뀌었다. 투자자별 간접투자외국법인세액, 공제 한도와 기공제액, 이월 내역, 전량 매도 여부가 필요하다. ISA에서도 비과세 한도와 공제 대상 배당소득을 구분해야 한다. 해외에서 낸 세금을 전액 돌려받거나 미국 주식 배당 원천세율을 한 번 더 차감하는 것으로 가정하지 않는다. [국세청 2026-04-24 안내](https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=12363&nttSn=1350542), [소득세법 제129조 제5~7항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=159), [같은 법 시행령 제189조의2 제1~3항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=226) 참조.
+**외국세가 있는 실제 펀드**에서는 위 합산세율을 그대로 곱할 수 없다. 2025년 귀속분부터 국내 펀드의 외국납부세액 공제 방식이 바뀌었다. 투자자별 간접투자외국법인세액, 공제 한도와 기공제액, 이월 내역, 전량 매도 여부가 필요하다. ISA에서도 비과세 한도와 공제 대상 배당소득을 구분해야 한다. 해외에서 낸 세금을 전액 돌려받거나 미국 주식 배당 원천세율을 한 번 더 차감하는 것으로 가정하지 않는다. [국세청 2026-04-24 안내](https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=12363&nttSn=1350542), [소득세법 제129조 제5~7항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=136), [같은 법 시행령 제189조의2 제1~3항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=226) 참조.
 
 ## 중개형 ISA 자격·납입·해지 결정표
 
-| 확인 항목 | 2026년 제도와 비교 조건 |
+| 확인 항목 | 2027년 제도와 비교 조건 |
 | --- | --- |
 | 가입 및 연장 | 1인 1계좌다. 가입일 또는 연장일 현재 거주자로 19세 이상이거나, 15~18세라면 직전 과세기간에 근로소득이 있어야 한다. 비과세소득만 있는 경우는 원칙적으로 이 근로소득 요건을 충족하지 못한다. 직전 3개 과세기간 중 한 번이라도 금융소득 종합과세 기준금액을 초과하면 특례를 적용하지 않는다. |
 | 비과세 유형 | 직전 과세기간 기준으로 근로소득만 있거나 근로소득 외에는 종합과세에 합산되지 않는 소득만 있고 총급여가 5,000만 원 이하인 경우, 또는 합산 종합소득금액이 3,800만 원 이하이고 총급여가 5,000만 원 이하인 경우에 400만 원 한도를 적용한다. 법정 농어민도 합산 종합소득금액이 3,800만 원 이하이면 400만 원이다. 그 외 적격자는 200만 원이다. |
@@ -57,13 +59,13 @@
 | 중도해지 | 최초 계약일부터 3년이 되는 날 전에 해지하거나 이 기간 중 누적 납입액을 초과해 인출하면 원칙적으로 특례 세액을 추징한다. 사망·해외이주 또는 해지 전 6개월 내 발생한 법정 사유 등은 특별해지 신고와 증빙을 확인한다. 중도·특별해지, 자격 상실, 만기 후 실물 보유, 연장에 따른 유형 변경은 별도 정산이 필요해 비교하지 않는다. |
 | 연금계좌 납입 | 최초 계약일부터 3년이 되는 날 이후 법정 요건에 따라 잔액 전부 또는 일부를 연금계좌에 납입하면 ISA 계약기간이 만료된 것으로 본다. 연금계좌로 옮긴 돈과 그에 따른 세액공제는 ISA 운용수익에 더하지 않는다. |
 
-- [조세특례제한법 제91조의18](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1033238719), [제91조의24](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031568535), [제129조의2](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031580897), [제146조의2](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1034879843)는 2026-09-18 시행본을 확인했다.
-- [조세특례제한법 시행령 제93조의4](https://www.law.go.kr/LSW/lsLinkProc.do?joNo=009304&lsClsCd=L&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9&mode=11), [제93조의10](https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=184425)은 2026-12-03 시행본, [같은 법 시행규칙 제42조의3](https://www.law.go.kr/lsLinkProc.do?joNo=004203&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95+%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99&mode=10)은 2026-09-18 시행본을 확인했다. 소득세법·시행규칙과 지방세법은 2026-07-01, 소득세법 시행령은 2026-12-03 시행본을 기준으로 했다.
+- [조세특례제한법 제91조의18](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292831&mokChaChk=N#page=150), [제91조의24](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292831&mokChaChk=N#page=156), [제129조의2](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292831&mokChaChk=N#page=330), [제146조의2](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292831&mokChaChk=N#page=343)는 2027-01-01 시행본을 확인했다.
+- [조세특례제한법 시행령 제93조의4](https://www.law.go.kr/LSW/lsLinkProc.do?joNo=009304&lsClsCd=L&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9&mode=11), [제93조의10](https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=184425)은 2026-12-03 시행본, [같은 법 시행규칙 제42조의3](https://www.law.go.kr/lsLinkProc.do?joNo=004203&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95+%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99&mode=10)은 2026-09-18 시행본을 확인했다. 소득세법과 지방세법은 2027-01-01, 소득세법 시행규칙은 2026-07-01, 소득세법 시행령은 2026-12-03 시행본을 기준으로 했다.
 - [미래에셋증권 중개형 ISA 설명서](https://securities.miraeasset.com/hki/hki3032/n20.do)는 인출 한도와 해지·외국납부세액 공제 실무의 예다. 금융회사별 처리 기한과 출금 절차는 각 계약을 확인해야 한다.
 - [금융위원회 2024-01-17 발표](https://www.fsc.go.kr/po010101/81489?curPage=&srchBeginDt=&srchCtgry=&srchEndDt=&srchKey=&srchText=)의 연 4,000만 원·총 2억 원 확대 방안은 기준일 시행 조문에 반영되지 않아 사용하지 않는다.
 
 ## 미국 직상장 일반계좌와 비교할 때
 
-기존 **KR-US-2026.2**는 양도일까지 국내에 계속 5년 이상 주소·거소를 둔 한국 거주 개인이 미국 시민권자·세법상 미국 거주자에 해당하지 않고 한미 조세조약을 적용받는 경우를 가정한다. 일반 현금배당에는 미국 원천세 15%를 가정한다. 적격 보통주·회사형 역외 주식 ETF의 원화 양도손익은 같은 해 과세 대상 국내외 주식과 통산해 연간 기본공제 250만 원을 한 번 적용하고 초과분에 국세 20%와 지방세 2%를 추정한다. 양도세는 신고·납부를 위해 남겨 두는 금액이다. 회사형 외 역외 ETF 양도이익은 배당소득 분류를 확인해야 하며, 분류가 불명확하면 이 계산을 적용하지 않는다. [국세청 국외주식 과세 범위](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=8800&mi=12274), [국세청 『2026년 해외주식과 세금』 본문 11~16쪽](https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=7199df9ed3ecaf4c706b8b55367b1e53#page=13), [한미 조세조약 제12·16조](https://www.irs.gov/pub/irs-trty/korea.pdf#page=17) 참조.
+**KR-US-2027.1**은 양도일까지 국내에 계속 5년 이상 주소·거소를 둔 한국 거주 개인이 미국 시민권자·세법상 미국 거주자에 해당하지 않고 한미 조세조약을 적용받는 경우를 가정한다. 일반 현금배당에는 미국 원천세 15%를 가정한다. 적격 보통주·회사형 역외 주식 ETF의 원화 양도손익은 같은 해 과세 대상 국내외 주식과 통산해 연간 기본공제 250만 원을 한 번 적용하고 초과분에 국세 20%와 지방세 2%를 추정한다. 양도세는 신고·납부를 위해 남겨 두는 금액이다. 회사형 외 역외 ETF 양도이익은 배당소득 분류를 확인해야 하며, 분류가 불명확하면 이 계산을 적용하지 않는다. [국세청 국외주식 과세 범위](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=8800&mi=12274), [국세청 『2026년 해외주식과 세금』 본문 11~16쪽](https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=7199df9ed3ecaf4c706b8b55367b1e53#page=13), [한미 조세조약 제12·16조](https://www.irs.gov/pub/irs-trty/korea.pdf#page=17) 참조.
 
 미국 직상장 상품과 국내 대체 ETF는 같은 지수를 추종해도 환헤지, 기준시각, 분배와 재투자, 외국 원천세, 보수·매매비용·환전비용, 추적오차와 시장가격 괴리로 원화 수익이 달라진다. 이 비교의 차액은 동일한 국내 상품과 동일한 손익을 가정한 계좌별 정산 차이다.

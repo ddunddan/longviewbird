@@ -37,6 +37,8 @@ test('40년 과거는 부족한 앞쪽을 자체 생성했다고 밝히고 저�
   await expect(notice).toContainText('연 7%')
   await expect(page.locator('.filledKey')).toBeVisible()
   const graph = page.getByRole('slider')
+  // Keeps the mouse that pressed the button off the chart.
+  await page.mouse.move(0, 0)
   await graph.focus()
   await page.keyboard.press('Home')
   await expect(graph).toHaveAttribute(

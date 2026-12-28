@@ -18,6 +18,25 @@ import {
   studioIssue,
   type Studio,
 } from './portfolio.ts'
+import {
+  example as harvestExample,
+  harvestIssue,
+  type Harvest,
+} from './harvest.ts'
+import { example as goalExample, goalIssue, type Goal } from './goal.ts'
+import {
+  dividendIssue,
+  example as dividendExample,
+  taxOf,
+  type Dividend,
+} from './dividend.ts'
+import {
+  example as splitExample,
+  shareIssue,
+  splitIssue,
+  splitNames,
+  type Split,
+} from './split.ts'
 import { readChecks } from './tax.ts'
 
 export type Plans = {
@@ -25,6 +44,10 @@ export type Plans = {
   life: Life
   portfolio: Studio
   pension: Pension
+  split: Split
+  harvest: Harvest
+  goal: Goal
+  dividend: Dividend
 }
 export type Kind = keyof Plans
 export type Keep = {
@@ -39,6 +62,10 @@ export const kindName: Record<Kind, string> = {
   life: '인생 타임라인',
   portfolio: '포트폴리오',
   pension: '연금저축',
+  split: '계좌 나눠 담기',
+  harvest: '250만원 공제',
+  goal: '1억 모으기',
+  dividend: '월 배당 목표',
 }
 export const maxPlans = 20
 export const maxKeeps = 30
@@ -110,6 +137,38 @@ const readers: { [K in Kind]: (raw: Raw) => Plans[K] | null } = {
       !pensionIssue(p)
       ? p
       : null
+  },
+  split(raw) {
+    const s = pick(raw, splitExample)
+    if (
+      !['low', 'high', 'none'].includes(s.credit) ||
+      !['basic', 'preferred'].includes(s.isa) ||
+      typeof s.harvest !== 'boolean' ||
+      typeof s.reinvest !== 'boolean' ||
+      !s.items.length ||
+      s.items.length > splitNames.length ||
+      splitIssue(s)
+    )
+      return null
+    s.items = s.items.map((p) => pick(p as Raw, splitExample.items[0]))
+    return s.items.some(
+      (p) =>
+        !['keep', 'renew', 'pension'].includes(p.route) || shareIssue(s, p),
+    )
+      ? null
+      : s
+  },
+  harvest(raw) {
+    const p = pick(raw, harvestExample)
+    return harvestIssue(p) ? null : p
+  },
+  goal(raw) {
+    const p = pick(raw, goalExample)
+    return goalIssue(p) ? null : p
+  },
+  dividend(raw) {
+    const p = pick(raw, dividendExample)
+    return Object.hasOwn(taxOf, p.place) && !dividendIssue(p) ? p : null
   },
 }
 
@@ -285,6 +344,26 @@ export function describe({ kind, plan }: Keep) {
     case 'pension': {
       const p = plan as Pension
       return `${p.age}세 · 매월 ${man(p.monthly)} · ${p.years}년 납입 · ${p.start}세부터 수령`
+    }
+    case 'split': {
+      const s = plan as Split
+      const items = s.items.map(
+        (p) =>
+          `연금 ${p.pension}·ISA ${p.isa}·일반 ${s.monthly - p.pension - p.isa}`,
+      )
+      return `${s.age}세 · 매월 ${man(s.monthly)} · ${s.years}년 · ${items.join(' / ')}`
+    }
+    case 'harvest': {
+      const p = plan as Harvest
+      return `평가액 ${man(p.value)} · 매월 ${man(p.monthly)} · ${p.years}년`
+    }
+    case 'goal': {
+      const p = plan as Goal
+      return `목표 ${man(p.goal)} · ${p.age}세 · 매월 ${man(p.monthly)} · 연 ${p.growth}%`
+    }
+    case 'dividend': {
+      const p = plan as Dividend
+      return `월 배당 ${man(p.goal)} · 매월 ${man(p.monthly)} · 배당률 ${p.rate}%`
     }
     case 'portfolio': {
       const s = plan as Studio

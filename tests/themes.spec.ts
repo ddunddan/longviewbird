@@ -199,13 +199,11 @@ test('개인 파일은 테마에서 닫거나 월별 화면으로 돌아가면 �
   const upload = async () => {
     await open.click()
     await expect(page.locator('.focusNotice')).toContainText('가상 예시 자료')
-    await page
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'fixture.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(earlySmh())),
-      })
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'fixture.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(earlySmh())),
+    })
     await expect(page.getByLabel('분석 종목')).toHaveValue('SMH')
     await page.getByRole('button', { name: '테마 탐색' }).click()
     await page.getByRole('button', { name: /반도체/ }).click()

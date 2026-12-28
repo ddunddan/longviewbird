@@ -1,12 +1,12 @@
 # 연금저축펀드·IRP와 ISA 만기 이전 결정표
 
-**한국 거주 개인 · 2026년 적용 기준 · 원문 확인 2026-12-22**
+**한국 거주 개인 · 2027년 적용 기준 · 원문 확인 2026-12-25**
 
 국내 증권사 연금저축펀드와 개인형퇴직연금(IRP)의 본인 납입을 비교한다. 계좌에 남은 평가액, 계좌 밖에서 줄어드는 소득세, 인출 후 받을 현금은 각각 다른 금액이다. 아래 표는 계산에 필요한 조건과 제외 사유를 정리한 것으로, 모든 경우를 앱이 지원한다는 뜻은 아니다.
 
 **일시납 계좌 비교 화면의 범위**는 신규 계좌에 한 번 납입한 경우의 인출 전 잔액과 근로소득만 있는 사람의 국세 공제 한도액이다. ISA 이전은 다른 연금 납입 없이 만기 자금을 한 번에 연금저축으로 옮기는 경우를 가정한다. 연금저축에 매달 넣고 연금으로 받는 계산은 [7장](#7-연금저축-적립-화면의-계산)에 따로 정리했다. 두 화면에 쓰지 않는 규정은 제도를 설명하기 위한 참고자료다.
 
-기준일의 제도를 장기간 고정하는 모의 비교다. 실제 연도별 법령은 달라질 수 있다. [소득세법 제59조의3의 현행 조문과 개정 조문, 60~61쪽](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=60)에 함께 실린 **2026-12-22 개정분은 2027-01-01 시행**이다. 청년의 퇴직연금 납입액 우대, 생산적금융 ISA, 전환 추가 한도 계산 시 직전 2개 과세기간의 공제 적용액을 차감하는 규정은 2026년 계산에서 제외한다. 발표안·입법예고도 시행 전에는 반영하지 않는다.
+기준일의 제도를 장기간 고정하는 모의 비교다. 실제 연도별 법령은 달라질 수 있다. 2026-12-22 공포된 개정분까지 넣은 2027-01-01 시행 조문을 쓴다. [소득세법 제59조의3](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=47)에 새로 들어온 청년의 퇴직연금 납입액 15% 공제는 나이 기준을 정할 시행령이 나오지 않아 계산에서 제외한다. 발표안·입법예고와 국회 심사 중인 법안은 공포 전에는 반영하지 않는다. 2026년과의 차이는 [2027년 세법 대조](tax-2027.md)에 정리했다.
 
 ## 1. 매수 가능한 조합
 
@@ -32,16 +32,16 @@ IRP는 가입자별 전체 적립금 중 **위험자산 합계 70% 이하**가 �
 
 다른 금융회사 계좌와 DC 본인 추가납입액까지 같은 과세기간에 합산한다. 각 계좌를 따로 비교할 때는 동일한 사람이 각 대안을 하나씩 선택한다고 가정한다. 동시에 운용한다면 한도를 나눠 써야 한다.
 
-| 구분 | 2026년 판단과 계산 |
+| 구분 | 2027년 판단과 계산 |
 | --- | --- |
 | 일반 납입 | 본인 연금계좌 합산 연 1,800만 원까지다. 초과하는 계획은 금액이나 기간을 조정하기 전까지 계산하지 않는다. 연금수령 개시 신청일 또는 약정 개시일 이후 해당 계좌에 추가 납입하는 경우는 제외한다. |
 | 기본 공제대상 납입액 | 연금저축은 합산 600만 원까지 인정한다. 여기에 IRP 등 퇴직연금 본인 적격 납입액을 더해 총 900만 원까지다. IRP만 납입해도 900만 원까지 가능하다. |
 | 공제에서 제외 | 이연퇴직소득, 연금계좌 간 계약 이전액은 공제대상에서 제외한다. 사용자 부담금, 운용수익과 분배금 재투자도 본인 신규 납입에 더하지 않는다. |
 | 소득 구간 | 종합소득이 있는 거주자 중 근로소득만 있다면 총급여 5,500만 원 이하, 그 외에는 합산 대상 종합소득금액 4,500만 원 이하일 때 국세 15%다. 기준 초과 시 12%다. |
-| 세액공제 효과 | 개인지방소득세 공제는 실제 국세 공제액의 10%다. 전액 공제가 가능하면 합계 16.5% 또는 13.2%다. 소득 구간과 공제할 세액을 모르면 실제 환급액은 표시하지 않는다. 공제 효과는 계좌 잔고나 투자수익률에 더하지 않는다. |
+| 세액공제 효과 | 국세 15% 또는 12%만 계산한다. 국세 공제액의 10%를 더 빼 주던 개인지방소득세 공제는 2026-12-31까지로 정해져 있고 확인일까지 연장이 공포되지 않았다. 연장되면 합계 16.5% 또는 13.2%다. 소득 구간과 공제할 세액을 모르면 실제 환급액은 표시하지 않는다. 공제 효과는 계좌 잔고나 투자수익률에 더하지 않는다. |
 | 별도 특례 | 일정 요건의 주택차액·기초연금 수급자의 부동산 양도차액에는 합산 누적 1억 원 한도의 추가 납입 규정이 있다. 자격·기한·사후 요건, 과거 미공제 납입액의 전환 신청은 별도 확인이 필요하므로 일반 납입 계산에서 제외한다. |
 
-[소득세법 제59조의3](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034037067)과 [제61조](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=68), [지방세특례제한법 제167조의2](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1021964939), [소득세법 시행령 제40조의2 제2항·제7~11항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1016104259) 및 [제118조의2·제118조의3](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=95)을 적용한다. [근로자퇴직급여 보장법 시행령 제17조의2](https://www.law.go.kr/LSW/lsInfoP.do?lsId=010035)는 이전 직장의 퇴직급여 일시금 등을 IRP 본인 납입한도에서 제외한다.
+[소득세법 제59조의3](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=47)과 [제61조](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=52), [지방세특례제한법 제167조의2](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292911&mokChaChk=N#page=156), [소득세법 시행령 제40조의2 제2항·제7~11항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1016104259) 및 [제118조의2·제118조의3](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=95)을 적용한다. [근로자퇴직급여 보장법 시행령 제17조의2](https://www.law.go.kr/LSW/lsInfoP.do?lsId=010035)는 이전 직장의 퇴직급여 일시금 등을 IRP 본인 납입한도에서 제외한다.
 
 ## 3. ISA 만기 자금을 연금으로 옮길 때
 
@@ -50,12 +50,12 @@ IRP는 가입자별 전체 적립금 중 **위험자산 합계 70% 이하**가 �
 | 만기 확인 | ISA 계약 만료일부터 **60일 이내** 연금저축 또는 IRP로 납입한 잔액의 전부 또는 일부가 대상이다. 최초 계약일부터 3년이 되는 날 이후 적격 연금 전환을 한 경우도 계약 만료로 본다. 단순 중도인출을 전환으로 간주하지 않는다. |
 | 이전액 확인 | ISA 세금과 비용을 정산한 뒤 실제로 옮기는 금액을 쓴다. 누적 전환액은 만료일 잔액 이내여야 한다. 이전액은 일반 납입한도 1,800만 원에 추가할 수 있다. ISA에서 나온 돈을 두 계좌의 잔고나 외부 납입 원금에 중복 집계하지 않는다. |
 | 공제 계산 | 전환액은 납입일이 속한 해에 해당 연금계좌 납입액에 포함해 기본 공제 한도를 적용한다. 여기에 **전환액의 10%와 300만 원 중 작은 금액**만큼 공제대상 한도를 늘린다. 총 공제대상액은 실제 적격 납입액을 넘을 수 없다. |
-| 두 해에 나눠 이전 | 같은 만기 잔액에서 전년에 이전한 금액을 뺀다. 추가 한도 300만 원에서도 직전 과세기간에 적용된 추가 한도를 뺀다. 두 해의 실제 납입일에 적용되는 법령이 다르면 연도별 재확인이 필요하다. |
+| 두 해에 나눠 이전 | 같은 만기 잔액에서 전년에 이전한 금액을 뺀다. 추가 한도 300만 원에서도 직전 2개 과세기간에 적용된 추가 한도를 뺀다. 2026년 납입분에는 직전 한 해만 빼는 종전 규정을 적용하므로 연도별로 확인한다. |
 | 인출 시점 | 실제 공제받은 이전 원금과 나머지 원금을 구분한다. 연금계좌에서의 운용수익은 별도 추적한다. 만기일, 납입일, 이전 이력 또는 정산액이 빠지면 전환 효과를 보류한다. |
 
-예를 들어 같은 해 기본 한도를 모두 채운 뒤 ISA에서 3,000만 원을 적격 이전하면 공제대상액이 300만 원 늘어난다. 전액 공제 가능한 경우 추가 절세액은 지방세 포함 49만 5천 원 또는 39만 6천 원이다.
+예를 들어 같은 해 기본 한도를 모두 채운 뒤 ISA에서 3,000만 원을 적격 이전하면 공제대상액이 300만 원 늘어난다. 전액 공제 가능한 경우 추가 절세액은 국세 45만 원 또는 36만 원이다.
 
-[조세특례제한법 제91조의18 제11항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032880959), [소득세법 제59조의3 제3·4항](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034037067), [시행령 제118조의2 제3항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=95) 및 [국세청 연금계좌 납입요건](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7885&mi=6605)을 따른다.
+[조세특례제한법 제91조의18 제11항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292831&mokChaChk=N#page=152), [소득세법 제59조의3 제3·4항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=48), [시행령 제118조의2 제3항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=95) 및 [국세청 연금계좌 납입요건](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7885&mi=6605)을 따른다.
 
 ## 4. 매도·손실·인출의 구분
 
@@ -84,7 +84,7 @@ IRP는 가입자별 전체 적립금 중 **위험자산 합계 70% 이하**가 �
 | 공제받은 원금·운용수익의 일반 연금외수령 | 기타소득 국세 15%, 지방세 포함 16.5%로 분리과세한다. 인출 총액 전체에 일괄 적용하지 않는다. |
 | 이연퇴직소득 | 연금외수령은 퇴직소득으로 과세한다. 연금수령 시 연금외수령 원천징수세율에 실제 수령연차 10년 이하 70%, 11~20년 60%, 21년 이상 50%를 곱한다. 마지막 구간은 2026-01-01 이후 수령분부터다. 수령한도 산정 연차와 구분하며 이연퇴직소득세 기록이 없으면 산출하지 않는다. |
 
-근거는 [시행령 제40조의2 제3~5항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1016104259)과 [제20조의2](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=15), [국세청 연금소득 원천징수 안내](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7888&mi=6605), [소득세법 제14조 제3항 제9호](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=14)·[제64조의4](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=71)·[제129조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029626627), [지방세법 제93조](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=282559&mokChaChk=N#page=57)·[제103조의13](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=282559&mokChaChk=N#page=74)이다.
+근거는 [시행령 제40조의2 제3~5항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1016104259)과 [제20조의2](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=15), [국세청 연금소득 원천징수 안내](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7888&mi=6605), [소득세법 제14조 제3항 제9호](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=10)·[제64조의4](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=55)·[제129조](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=134), [지방세법 제93조](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=282559&mokChaChk=N#page=54)·[제103조의13](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=282559&mokChaChk=N#page=66)이다.
 
 ## 6. 해외 투자 펀드의 외국납부세액
 
@@ -92,17 +92,17 @@ IRP는 가입자별 전체 적립금 중 **위험자산 합계 70% 이하**가 �
 
 일반계좌의 미국 배당 원천세율을 국내 ETF 분배금에 다시 곱하거나 세금 전액을 환급으로 더하지 않는다. 상품별 세후 기준가격, 귀속 외국세액, 지급·인출 및 기공제 내역이 없으면 해당 공제를 반영한 실제 인출세와 순수령액은 보류한다. 계좌 평가액만 계산 가능하다면 인출 전 금액으로 구분한다.
 
-[소득세법 제57조의2](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20260701&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=280405&mokChaChk=N#page=56)와 [제129조 제8~11항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029626627), [법률 제21221호 부칙 제4조·제15조](https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20260701&lsiSeq=280405), [소득세법 시행령 제189조의2 제4항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=227)을 참조한다.
+[소득세법 제57조의2](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=45)와 [제129조 제8~11항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20270101&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292829&mokChaChk=N#page=136), [법률 제21221호 부칙 제4조·제15조](https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20260701&lsiSeq=280405), [소득세법 시행령 제189조의2 제4항](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261203&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=292131&mokChaChk=N#page=227)을 참조한다.
 
 ## 7. 연금저축 적립 화면의 계산
 
-정책 버전 `KR-PENSION-2026.1` · 2026-12-23 확인. 새로 만든 연금저축펀드 하나에 본인 돈만 넣는 경우다. IRP, ISA 만기 이전, 이연퇴직소득, 계좌 승계, 중도 인출은 포함하지 않는다.
+정책 버전 `KR-PENSION-2027.1` · 2026-12-25 확인. 새로 만든 연금저축펀드 하나에 본인 돈만 넣는 경우다. IRP, ISA 만기 이전, 이연퇴직소득, 계좌 승계, 중도 인출은 포함하지 않는다.
 
 | 항목 | 적용 방법 |
 | --- | --- |
 | 시점 | 1월 1일에 가입하고 나이도 매년 1월 1일 기준으로 센다. 계획의 1년이 과세기간 1년과 같다. 처음 넣는 돈은 가입일, 월 납입은 매월 말에 들어간다. |
 | 수익률 | 모으는 동안과 받는 동안을 따로 입력한다. (1 + 연 수익률)의 12제곱근을 매월 곱한다. 배당, 보수, 환율은 입력한 수익률에 반영되어 있다고 본다. |
-| 세액공제 | 한 해 납입액 중 600만 원까지 16.5% 또는 13.2%(지방소득세 포함)를 원 단위로 반올림한다. 산출세액이 충분하고 급여 구간이 전 기간 같다고 가정한다. |
+| 세액공제 | 한 해 납입액 중 600만 원까지 국세 15% 또는 12%를 원 단위로 반올림한다. 산출세액이 충분하고 급여 구간이 전 기간 같다고 가정한다. |
 | 재납입 | 선택하면 전년도 공제액을 3월 말에 다시 넣는다. 연 1,800만 원에서 남은 한도까지만 넣고, 납입 기간이 끝난 뒤에는 넣지 않는다. 다시 넣은 돈도 그해 공제 대상에 포함한다. |
 | 월 수령액 | 매년 1월 1일 잔액을 남은 개월 수로 나눈 기초급 연금액이다. 연금수령한도에 걸리면 한도의 1/12을 받고 남은 돈은 다음 해에 다시 계산한다. |
 | 연금수령연차 | 만 55세와 가입 5년을 모두 채운 첫해가 1년 차다. 늦게 받기 시작해도 연차는 쌓인다. 10년 차까지 한도가 있으므로 받는 기간은 최소 11 − 시작 연차(1년 이상)다. |

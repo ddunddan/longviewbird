@@ -1,10 +1,5 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
-import {
-  ChevronDown,
-  ChevronRight,
-  RotateCcw,
-  SlidersHorizontal,
-} from 'lucide-react'
+import { useMemo, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import {
   example,
   fireCases,
@@ -17,33 +12,17 @@ import {
   type FireResult,
 } from './fire'
 import type { Life } from './life'
-import { AccountTabs } from './AccountTabs'
+import { ageAt, dateOf, money, span, yearly } from './compare'
+import { PlanPage, useAnswer } from './PlanPage'
+import { WayList } from './WayList'
+import { policy } from './tax'
 import { AgeChart, shortWon, type AgePoint } from './AgeChart'
 import { RateGuide } from './RateGuide'
 import { fmt } from './demo'
-import './accounts.css'
-import './pension.css'
-import './fire.css'
 
 export type FireCarry = Pick<Fire, 'initial' | 'monthly'> & {
   growth: number | null
 }
-const money = (n: number) => fmt(n) + '원'
-
-/** Years and months, leaving out a zero part. */
-function span(months: number) {
-  const [years, rest] = [Math.floor(months / 12), months % 12]
-  return (
-    [years && `${years}년`, rest && `${rest}개월`].filter(Boolean).join(' ') ||
-    '0개월'
-  )
-}
-function dateOf(months: number) {
-  const now = new Date()
-  const d = new Date(now.getFullYear(), now.getMonth() + months, 1)
-  return `${d.getFullYear()}년 ${d.getMonth() + 1}월`
-}
-const ageAt = (p: Fire, months: number) => p.age + Math.floor(months / 12)
 
 export function beginFire(carry: FireCarry): Fire {
   return { ...example, ...carry, growth: carry.growth ?? example.growth }
@@ -66,9 +45,6 @@ export function FireView({
   go: (hash: string) => void
   plan: (p: Life) => void
 }) {
-  const [editing, expand] = useState(
-    () => window.matchMedia('(min-width: 901px)').matches,
-  )
   const update = (change: Partial<Fire>) => set({ ...p, ...change })
   const issue = fireIssue(p)
   const view = useMemo(
@@ -100,83 +76,52 @@ export function FireView({
     </label>
   )
   return (
-    <main id="main" className="accountView pensionView">
-      <AccountTabs current="#fire" go={go} />
-      <div className="accountTitle">
-        <h1>경제적 자유 달성일</h1>
-        <p>
-          일하지 않아도 투자금에서 생활비를 꺼내 쓸 수 있는 날을 계산합니다.
-        </p>
-        <span>2026년 세법 · 직접 정한 수익률</span>
-      </div>
-      {note && (
-        <div className="periodNotice" role="status">
-          {note}
-        </div>
-      )}
-      {bar}
-      <div className="accountLayout">
-        <details
-          className="accountInputs surface"
-          open={editing}
-          onToggle={(e) => expand(e.currentTarget.open)}
-        >
-          <summary>
-            <SlidersHorizontal size={17} />내 조건
-            <ChevronDown size={17} />
-          </summary>
-          <div className="accountFields">
-            <h2>모으는 동안</h2>
-            {number('age', '지금 나이', '세')}
-            <div className="accountPair">
-              {number('initial', '모아 둔 투자금', '만원')}
-              {number('monthly', '매월 투자', '만원')}
-            </div>
-            <div className="accountPair">
-              {number('raise', '매년 늘리기', '%')}
-              {number('growth', '연 수익률', '%')}
-            </div>
-            <RateGuide dividends={false} pension />
-            <h2>자유로워진 뒤</h2>
-            {number('spend', '매달 쓸 돈', '만원')}
-            <p>
-              세금을 내고 실제로 쓸 돈입니다. 지금 물가가 아니라 그때의 금액으로
-              넣으세요.
-            </p>
-            <div className="accountPair">
-              {number('income', '연금 등 월 수입', '만원')}
-              {number('incomeAge', '받는 나이', '세')}
-            </div>
-            <div className="accountPair">
-              {number('rate', '연 인출률', '%')}
-              {number('after', '이후 연 수익률', '%')}
-            </div>
-            <p>
-              인출률은 목표 자산에서 한 해에 꺼내 쓰는 비율입니다. 낮출수록 더
-              모아야 하고, 돈은 더 오래 갑니다.
-            </p>
-            <button onClick={reset}>
-              <RotateCcw size={15} />
-              예시로 초기화
-            </button>
+    <PlanPage
+      current="#fire"
+      go={go}
+      title="경제적 자유 달성일"
+      lead="일하지 않아도 투자금에서 생활비를 꺼내 쓸 수 있는 날을 계산합니다."
+      note={note}
+      bar={bar}
+      reset={reset}
+      issue={issue}
+      basis={<Basis />}
+      fields={
+        <>
+          <h2>모으는 동안</h2>
+          {number('age', '지금 나이', '세')}
+          <div className="accountPair">
+            {number('initial', '모아 둔 투자금', '만원')}
+            {number('monthly', '매월 투자', '만원')}
           </div>
-        </details>
-        <div className="accountResults">
-          {view ? (
-            <Result p={p} {...view} update={update} plan={plan} />
-          ) : (
-            <section className="accountPanel surface">
-              <h2>조건을 확인해 주세요</h2>
-              <p role="alert">{issue}</p>
-              {!editing && (
-                <button onClick={() => expand(true)}>내 조건 열기</button>
-              )}
-            </section>
-          )}
-          <Basis />
-        </div>
-      </div>
-    </main>
+          <div className="accountPair">
+            {number('raise', '매년 늘리기', '%')}
+            {number('growth', '연 수익률', '%')}
+          </div>
+          <RateGuide dividends={false} pension />
+          <h2>자유로워진 뒤</h2>
+          {number('spend', '매달 쓸 돈', '만원')}
+          <p>
+            세금을 내고 실제로 쓸 돈입니다. 지금 물가가 아니라 그때의 금액으로
+            넣으세요.
+          </p>
+          <div className="accountPair">
+            {number('income', '연금 등 월 수입', '만원')}
+            {number('incomeAge', '받는 나이', '세')}
+          </div>
+          <div className="accountPair">
+            {number('rate', '연 인출률', '%')}
+            {number('after', '이후 연 수익률', '%')}
+          </div>
+          <p>
+            인출률은 목표 자산에서 한 해에 꺼내 쓰는 비율입니다. 낮출수록 더
+            모아야 하고, 돈은 더 오래 갑니다.
+          </p>
+        </>
+      }
+    >
+      {view && <Result p={p} {...view} update={update} plan={plan} />}
+    </PlanPage>
   )
 }
 
@@ -199,12 +144,10 @@ function Result({
 }) {
   const { months } = r
   const grown = r.value - r.paid
-  const top = useRef<HTMLElement>(null)
-  // The new date is above the button, so bring it back into view.
+  const [top, show] = useAnswer()
   const apply = (change: Partial<Fire>) => {
     update(change)
-    top.current!.focus({ preventScroll: true })
-    top.current!.scrollIntoView({ block: 'start' })
+    show()
   }
   return (
     <>
@@ -354,14 +297,7 @@ function Result({
 function FireChart({ p, r }: { p: Fire; r: FireResult }) {
   const last = r.path.length - 1
   const seam = r.months ?? last
-  // One point a year, plus the exact months of freedom and of the last won.
-  const months = [
-    ...new Set([
-      ...Array.from({ length: Math.floor(last / 12) + 1 }, (_, i) => 12 * i),
-      seam,
-      last,
-    ]),
-  ].sort((a, b) => a - b)
+  const months = yearly(last, seam)
   const points = months.map((m): AgePoint => ({
     at: p.age + m / 12,
     label: `${ageAt(p, m)}세${m % 12 ? ` ${m % 12}개월` : ''}`,
@@ -396,38 +332,27 @@ function Ways({
         {now === null ? '무엇을 바꾸면 닿을까' : '얼마나 앞당길 수 있을까'}
       </h2>
       <p>한 번에 하나만 바꾼 결과입니다.</p>
-      <ul className="fireWays">
-        {ways.map((w) => {
+      <WayList
+        rows={ways.map((w) => {
           // A deposit found by searching is the answer, so it leads the row.
           const found = w.name.endsWith('려면')
           const gap = now === null || w.months === null ? null : now - w.months
-          return (
-            <li key={w.name}>
-              <h3>{w.name}</h3>
-              <span>
-                <b>
-                  {found
-                    ? `매달 ${fmt(w.change.monthly!)}만원`
-                    : gap === null
-                      ? w.months === null
-                        ? '아직 닿지 않습니다'
-                        : `${ageAt(p, w.months)}세에 도달`
-                      : gap
-                        ? `${span(gap)} 빨라집니다`
-                        : '달성하는 달은 같습니다'}
-                </b>
-                {w.months !== null && <small>{dateOf(w.months)}</small>}
-              </span>
-              <button
-                aria-label={`적용: ${w.name}`}
-                onClick={() => update(w.change)}
-              >
-                적용
-              </button>
-            </li>
-          )
+          return {
+            name: w.name,
+            lead: found
+              ? `매달 ${fmt(w.change.monthly!)}만원`
+              : gap === null
+                ? w.months === null
+                  ? '아직 닿지 않습니다'
+                  : `${ageAt(p, w.months)}세에 도달`
+                : gap
+                  ? `${span(gap)} 빨라집니다`
+                  : '달성하는 달은 같습니다',
+            note: w.months === null ? undefined : dateOf(w.months),
+            apply: () => update(w.change),
+          }
         })}
-      </ul>
+      />
       {p.raise > 0 && <p>바꾼 투자금도 매년 {p.raise}%씩 늘린다고 봅니다.</p>}
     </section>
   )
@@ -493,62 +418,56 @@ function Target({ p, r }: { p: Fire; r: FireResult }) {
 
 function Basis() {
   return (
-    <details className="surface accountNotes">
-      <summary>
-        계산 가정과 근거
-        <ChevronDown size={16} />
-      </summary>
-      <div>
-        <p>
-          KR-FIRE-2026.1 · 2026-12-23 확인. 2026년 세법이 끝까지 그대로라고
-          가정합니다. 매년 같은 수익률이 이어진다고 보므로 중간의 큰 하락은
-          나타나지 않습니다. 달성 직후 크게 하락하면 돈이 더 빨리 바닥날 수
-          있습니다.
-        </p>
-        <h3>모으기</h3>
-        <p>
-          이번 달 말부터 매달 넣고 수익률은 매달 복리로 반영합니다. 12개월마다
-          월 투자금을 정한 비율만큼 늘립니다. 자산이 그달의 목표 자산과 같거나
-          커지는 첫 달을 달성일로 봅니다. 나이는 오늘이 생일이라고 보고 셉니다.
-        </p>
-        <h3>목표 자산</h3>
-        <p>
-          한 해에 꺼낼 돈을 인출률로 나눕니다. 연금 등이 나오기 전에 달성하면
-          그때까지 모자라는 돈을 이자 없이 더합니다. 이 금액이 연금을 아예 뺀
-          목표보다 커지면 연금을 뺀 목표를 씁니다. 연금 수입은 세금을 뺀
-          금액으로 넣으세요.
-        </p>
-        <h3>인출률 4%</h3>
-        <p>
-          미국 주식과 채권의 과거 자료에서 30년 동안 돈이 남은 비율을 찾은
-          연구로 널리 알려진 값입니다. 물가만큼 인출액을 늘리는 조건이라 이
-          화면의 계산과는 다릅니다. 더 오래 써야 하거나 한국에서 쓸 때도
-          맞는다는 보장은 없으니, 낮춘 값과도 비교해 보세요.
-        </p>
-        <h3>세금과 비용</h3>
-        <p>
-          국내 증권사 일반계좌에서 미국 상장 ETF를 가진 경우로 보고, 판 금액의
-          수익에서 한 해 250만원을 뺀 나머지에 22%를 매깁니다. 모아 둔 투자금은
-          지금 금액을 산 가격으로 봅니다. 이미 오른 상태라면 세금은 더
-          늘어납니다. 달성한 뒤에는 12개월마다 한 해치 세금을 냅니다.
-          배당소득세, 금융소득종합과세, 건강보험료, 보수, 환율은 따로 빼지
-          않습니다. 건강보험료는 쓸 돈에 포함하세요.
-        </p>
-        <h3>쓰기</h3>
-        <p>
-          달성한 달부터 투자를 멈추고 매월 초 같은 금액을 꺼냅니다. 연금 등이
-          나오면 그만큼 덜 꺼냅니다. 연금이 쓸 돈보다 많아도 남는 돈은 다시
-          투자하지 않습니다.
-        </p>
-        <div className="accountSources">
-          <a href="https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=13452&nttSn=1350977">
-            해외주식 세금
-          </a>
-          <a href="https://www.financialplanningassociation.org/sites/default/files/2021-05/It%20Was%2020%20Years%20Ago%20Today.pdf">
-            4% 인출률 연구
-          </a>
-        </div>
+    <>
+      <p>
+        KR-FIRE-2027.1 · {policy.reviewed} 확인. {policy.year}년 세법이 끝까지
+        그대로라고 가정합니다. 매년 같은 수익률이 이어진다고 보므로 중간의 큰
+        하락은 나타나지 않습니다. 달성 직후 크게 하락하면 돈이 더 빨리 바닥날 수
+        있습니다.
+      </p>
+      <h3>모으기</h3>
+      <p>
+        이번 달 말부터 매달 넣고 수익률은 매달 복리로 반영합니다. 12개월마다 월
+        투자금을 정한 비율만큼 늘립니다. 자산이 그달의 목표 자산과 같거나 커지는
+        첫 달을 달성일로 봅니다. 나이는 오늘이 생일이라고 보고 셉니다.
+      </p>
+      <h3>목표 자산</h3>
+      <p>
+        한 해에 꺼낼 돈을 인출률로 나눕니다. 연금 등이 나오기 전에 달성하면
+        그때까지 모자라는 돈을 이자 없이 더합니다. 이 금액이 연금을 아예 뺀
+        목표보다 커지면 연금을 뺀 목표를 씁니다. 연금 수입은 세금을 뺀 금액으로
+        넣으세요.
+      </p>
+      <h3>인출률 4%</h3>
+      <p>
+        미국 주식과 채권의 과거 자료에서 30년 동안 돈이 남은 비율을 찾은 연구로
+        널리 알려진 값입니다. 물가만큼 인출액을 늘리는 조건이라 이 화면의
+        계산과는 다릅니다. 더 오래 써야 하거나 한국에서 쓸 때도 맞는다는 보장은
+        없으니, 낮춘 값과도 비교해 보세요.
+      </p>
+      <h3>세금과 비용</h3>
+      <p>
+        국내 증권사 일반계좌에서 미국 상장 ETF를 가진 경우로 보고, 판 금액의
+        수익에서 한 해 250만원을 뺀 나머지에 22%를 매깁니다. 모아 둔 투자금은
+        지금 금액을 산 가격으로 봅니다. 이미 오른 상태라면 세금은 더 늘어납니다.
+        달성한 뒤에는 12개월마다 한 해치 세금을 냅니다. 배당소득세,
+        금융소득종합과세, 건강보험료, 보수, 환율은 따로 빼지 않습니다.
+        건강보험료는 쓸 돈에 포함하세요.
+      </p>
+      <h3>쓰기</h3>
+      <p>
+        달성한 달부터 투자를 멈추고 매월 초 같은 금액을 꺼냅니다. 연금 등이
+        나오면 그만큼 덜 꺼냅니다. 연금이 쓸 돈보다 많아도 남는 돈은 다시
+        투자하지 않습니다.
+      </p>
+      <div className="accountSources">
+        <a href="https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=13452&nttSn=1350977">
+          해외주식 세금
+        </a>
+        <a href="https://www.financialplanningassociation.org/sites/default/files/2021-05/It%20Was%2020%20Years%20Ago%20Today.pdf">
+          4% 인출률 연구
+        </a>
       </div>
-    </details>
+    </>
   )
 }

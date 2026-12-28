@@ -9,7 +9,19 @@ export default defineConfig({
     url: 'http://127.0.0.1:4180/',
     reuseExistingServer: !process.env.CI,
   },
-  use: { baseURL: 'http://127.0.0.1:4180/' },
+  use: {
+    baseURL: 'http://127.0.0.1:4180/',
+    // Returning visitors. tests/welcome.spec.ts covers the first visit.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://127.0.0.1:4180',
+          localStorage: [{ name: 'longviewbird:welcome:1', value: 'seen' }],
+        },
+      ],
+    },
+  },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 1000 } } },
     {

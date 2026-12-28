@@ -11,6 +11,10 @@ const screens = [
   '#fire',
   '#life',
   '#portfolio',
+  '#split',
+  '#harvest',
+  '#goal',
+  '#dividend',
 ]
 async function visit(page: Page, hash: string) {
   await page.goto('/' + hash)

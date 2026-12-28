@@ -35,6 +35,30 @@ const routes = [
     label: '직접 정한 수익률',
   },
   {
+    name: 'split',
+    hash: '#split',
+    figure: '.folioTop li > b',
+    label: '직접 정한 수익률',
+  },
+  {
+    name: 'harvest',
+    hash: '#harvest',
+    figure: '.pensionMonthly',
+    label: '직접 정한 수익률',
+  },
+  {
+    name: 'goal',
+    hash: '#goal',
+    figure: '.pensionMonthly',
+    label: '직접 정한 수익률',
+  },
+  {
+    name: 'dividend',
+    hash: '#dividend',
+    figure: '.pensionMonthly',
+    label: '직접 정한 수익률',
+  },
+  {
     name: 'pension',
     hash: '#pension',
     figure: '.pensionMonthly',
@@ -206,6 +230,12 @@ async function verifyRoute(context, origin, route) {
       'Unexpected navigation origin.',
     )
     verifyPageHeaders(await navigation.allHeaders())
+    if (route.name === 'home') {
+      // A new visitor meets the questions first.
+      await page
+        .getByRole('button', { name: '바로 둘러보기' })
+        .click({ timeout })
+    }
     if (route.name === 'comparison') {
       await page.getByRole('button', { name: '종목 비교' }).click({ timeout })
       await page.locator('.cmpPlot').waitFor({ state: 'visible', timeout })
@@ -236,6 +266,22 @@ async function verifyRoute(context, origin, route) {
       'Figures must use tabular numerals.',
     )
 
+    if (route.name === 'goal') {
+      // The picture is drawn in the browser under the production headers.
+      await page.getByRole('button', { name: '결과 공유' }).click({ timeout })
+      await page
+        .getByRole('button', { name: '이미지 저장', disabled: false })
+        .waitFor({ state: 'visible', timeout })
+      const answer = await figure.innerText()
+      const card = page.getByRole('dialog').getByRole('img')
+      assert.ok(
+        (await card.getAttribute('aria-label'))?.includes(answer) &&
+          (await card.evaluate((node) => node.width === 1080)),
+        'The shared picture does not match the page.',
+      )
+      await page.keyboard.press('Escape')
+    }
+
     const inspection = await page.evaluate(
       (label) => ({
         example: document.body.innerText.includes(label),
@@ -262,6 +308,10 @@ async function verifyRoute(context, origin, route) {
         'themes',
         'accounts',
         'pension',
+        'split',
+        'harvest',
+        'goal',
+        'dividend',
         'fire',
         'life',
         'portfolio',

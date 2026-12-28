@@ -9,7 +9,7 @@ export const shortWon = (n: number) =>
       : fmt(n / 1e4) + '만'
 
 export type AgePoint = {
-  at: number // age, with a fraction inside a year
+  at: number // age or year, with a fraction inside a year
   label: string
   value: number
   dash?: number
@@ -24,6 +24,7 @@ export function AgeChart({
   label,
   names,
   whole = false,
+  tick = (at) => `${at}세`,
 }: {
   points: AgePoint[]
   seam: number // index where saving ends
@@ -31,6 +32,7 @@ export function AgeChart({
   label: string
   names: { value: string; line: string; dash: string }
   whole?: boolean // keep the dashed line after the seam
+  tick?: (at: number) => string // whole years on the axis
 }) {
   const { width, at, bind } = useScrub()
   const last = points.length - 1
@@ -167,7 +169,7 @@ export function AgeChart({
               y={height - 4}
               textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
             >
-              {Math.floor(points[i].at)}세
+              {tick(Math.floor(points[i].at))}
             </text>
           ))}
         </svg>

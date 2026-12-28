@@ -1,4 +1,4 @@
-import { Bookmark, Check } from 'lucide-react'
+import { Bookmark, Check, Share2 } from 'lucide-react'
 import { isSame, readPlan, type Kind, type Plans } from './keep'
 import type { SavedStore } from './useSaved'
 
@@ -10,6 +10,8 @@ export function KeepBar({
   linked,
   link,
   list,
+  share,
+  note,
 }: {
   kind: Kind
   plan: Plans[Kind]
@@ -17,6 +19,8 @@ export function KeepBar({
   linked?: string
   link: (id: string) => void
   list: () => void
+  share: () => void
+  note?: string
 }) {
   const keep = store.keeps.find((k) => k.id === linked)
   const ready = !!readPlan(kind, plan)
@@ -27,6 +31,11 @@ export function KeepBar({
   }
   return (
     <div className="keepBar">
+      {note && (
+        <div className="periodNotice" role="status">
+          {note}
+        </div>
+      )}
       <p role="status">
         {keep && <b>{keep.name}</b>}{' '}
         {!ready
@@ -58,6 +67,10 @@ export function KeepBar({
           </button>
         </>
       )}
+      <button disabled={!ready} onClick={share}>
+        <Share2 size={16} />
+        결과 공유
+      </button>
       {store.error && <p role="alert">{store.error}</p>}
     </div>
   )

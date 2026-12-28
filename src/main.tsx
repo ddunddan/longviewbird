@@ -8,9 +8,7 @@ import {
   ChevronRight,
   CircleHelp,
   FlaskConical,
-  PanelLeftOpen,
-  Pencil,
-  SlidersHorizontal,
+  Share2,
   Database,
   ListChecks,
 } from 'lucide-react'
@@ -32,10 +30,14 @@ import { Editor, SymbolIcon } from './Editor'
 import { Saved } from './SavedList'
 import { KeepBar } from './KeepBar'
 import { useSaved } from './useSaved'
+import { ShareSheet } from './ShareSheet'
+import { readShare, type Shared, type ShareKind } from './share'
 import { maxPlans, type Kind, type Plans } from './keep'
 import { Notes, Report, Ledger } from './Statement'
 import { Chart } from './Chart'
-import { Sheet, type Overlay } from './Sheet'
+import { FeedbackLine, FeedbackSheet } from './Feedback'
+import { isCommon, Sheet, type Overlay } from './Sheet'
+import { SetupButton } from './SetupButton'
 import type { loadMarket } from './marketSource'
 import { type FundTicker, findFund } from './themeCatalog'
 import { Accounts } from './AccountView'
@@ -45,7 +47,16 @@ import { beginFire, FireView } from './FireView'
 import { example as fireExample } from './fire'
 import { LifeView } from './LifeView'
 import { example as lifeExample, maxEvents, type LifeEvent } from './life'
-import { isPension, withPension } from './links'
+import { isPension, splitLife, withPension } from './links'
+import { SplitView } from './SplitView'
+import { example as splitExample, type Share } from './split'
+import { HarvestView } from './HarvestView'
+import { example as harvestExample } from './harvest'
+import { GoalView } from './GoalView'
+import { example as goalExample } from './goal'
+import { DividendView } from './DividendView'
+import { example as dividendExample } from './dividend'
+import { isFirstVisit, rememberVisit, Welcome, type Answer } from './Welcome'
 import { PortfolioView } from './PortfolioView'
 import { begin } from './portfolio'
 import { Daily } from './Daily'
@@ -81,13 +92,39 @@ function History({ rows, risk }: { rows: Row[]; risk: boolean }) {
     </div>
   )
 }
+const screenOf = (kind: ShareKind) => (kind === 'plan' ? '' : '#' + kind)
+/** Conditions leave the address once read, so they do not stay in history. */
+function settle(kind: ShareKind) {
+  history.replaceState(null, '', location.pathname + screenOf(kind))
+  return screenOf(kind)
+}
+
 function App() {
-  const [plan, update] = useState(initial)
-  const [route, setRoute] = useState(location.hash)
+  // What a shared link brought in, or its screen when it could not be read.
+  const [came, receive] = useState(() => readShare(location.hash))
+  const [plan, update] = useState(
+    came?.kind === 'plan' && came.plan ? came.plan : initial,
+  )
+  const [route, setRoute] = useState(() =>
+    came ? screenOf(came.kind) : location.hash,
+  )
+  const [sharing, share] = useState<Shared | null>(null)
   const pension = route === '#pension'
   const fire = route === '#fire'
   const life = route === '#life'
-  const accounts = route === '#accounts' || pension || fire || life
+  const split = route === '#split'
+  const harvest = route === '#harvest'
+  const goal = route === '#goal'
+  const dividend = route === '#dividend'
+  const accounts =
+    route === '#accounts' ||
+    pension ||
+    fire ||
+    life ||
+    split ||
+    harvest ||
+    goal ||
+    dividend
   const portfolio = route === '#portfolio'
   const drawdown = route === '#risk'
   const daily = route === '#daily' || drawdown
@@ -107,6 +144,11 @@ function App() {
     life: lifeExample,
     portfolio: null,
     pension: pensionExample,
+    split: splitExample,
+    harvest: harvestExample,
+    goal: goalExample,
+    dividend: dividendExample,
+    ...(came?.plan && came.kind !== 'plan' && { [came.kind]: came.plan }),
   })
   const studio = work.portfolio ?? begin(plan)
   // The saved entry each screen was opened from or last saved to.
@@ -120,6 +162,7 @@ function App() {
     link((all) => ({ ...all, [kind]: id }))
     note((all) => ({ ...all, [kind]: undefined }))
     if (kind === 'pension') setPensionCarry(null)
+    receive(null)
   }
   const [cached, cache] = useState<Awaited<ReturnType<typeof loadMarket>>>()
   const [draftFund, draftFor] = useState<FundTicker | null>(null)
@@ -138,9 +181,17 @@ function App() {
     window.scrollTo(0, 0)
   }
   useEffect(() => {
+    if (came) settle(came.kind)
     const onChange = () => {
       if (location.hash === '#main') return
-      setRoute(location.hash)
+      const next = readShare(location.hash)
+      if (next) {
+        // Pasted into a tab that was already open.
+        if (next.kind === 'plan') next.plan && update(next.plan)
+        else if (next.plan) start(next.kind, next.plan)
+        receive(next)
+        setRoute(settle(next.kind))
+      } else setRoute(location.hash)
       toggle(false)
       open(null)
       window.scrollTo(0, 0)
@@ -148,7 +199,9 @@ function App() {
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
-  const [overlay, open] = useState<Overlay | null>(null)
+  const [overlay, open] = useState<Overlay | null>(() =>
+    !came && isFirstVisit() ? '무엇이 궁금하세요?' : null,
+  )
   const [risk, toggle] = useState(false)
   const [usd, setUsd] = useState(false)
   const store = useSaved()
@@ -185,6 +238,44 @@ function App() {
     })
     go('#life')
   }
+  const follow = (p: Share, name: string) => {
+    const { plan: next, event } = splitLife(
+      work.split,
+      p,
+      work.life,
+      work.life === lifeExample,
+    )
+    if (!next) return
+    change('life')(next)
+    note({
+      ...notes,
+      life: `계좌 나눠 담기 ${name}를 가져왔습니다. 월 투자는 연금저축으로 가는 돈을 뺀 ${fmt(next.monthly)}만원입니다. ${event ? `연금저축은 ${event.age}세부터 ${event.years}년 동안 받는 월 ${fmt(event.amount)}만원으로 넣었습니다. ` : ''}모아 둔 투자금, 은퇴 나이, 쓸 돈은 그대로이니 내 조건인지 확인해 주세요. ISA의 세금 혜택과 돌려받은 세금은 여기에 넣지 않습니다.`,
+    })
+    go('#life')
+  }
+  const close = () => {
+    if (overlay === '무엇이 궁금하세요?') rememberVisit()
+    open(null)
+  }
+  const answer = (to: Answer) => {
+    rememberVisit()
+    if ('plan' in to) apply(to.plan)
+    else if ('studio' in to) {
+      // A comparison already being worked on is not replaced.
+      if (!work.portfolio) start('portfolio', to.studio)
+      go('#portfolio')
+    } else go(to.hash)
+  }
+  const show = (next: Shared) => {
+    share(next)
+    open('결과 공유')
+  }
+  const news = (kind: ShareKind) =>
+    came?.kind !== kind
+      ? undefined
+      : came.plan
+        ? '공유받은 조건입니다. 여기서 고쳐도 보낸 사람의 계획은 바뀌지 않습니다. 계속 쓰려면 저장하세요.'
+        : '공유 링크를 읽을 수 없어 예시를 보여 드립니다. 주소가 중간에 잘리지 않았는지 보낸 사람에게 확인해 주세요.'
   const total = plans.length + store.keeps.length
   const bar = (kind: Kind, now: Plans[Kind]) => (
     <KeepBar
@@ -195,6 +286,8 @@ function App() {
       linked={linked[kind]}
       link={(id) => link((all) => ({ ...all, [kind]: id }))}
       list={() => open('저장한 조건')}
+      share={() => show({ kind, plan: now } as Shared)}
+      note={news(kind)}
     />
   )
   const edit = () => open('투자 조건')
@@ -202,6 +295,7 @@ function App() {
   const apply = (next: Plan) => {
     if (daily || explore || accounts || portfolio) page(false)
     update(next)
+    receive(null)
     open(null)
     fail('')
     window.scrollTo(0, 0)
@@ -298,7 +392,7 @@ function App() {
               테마 탐색
             </button>
             <button aria-pressed={accounts} onClick={() => go('#fire')}>
-              은퇴·연금
+              목표·세금
             </button>
             <button
               className="savedNav"
@@ -410,6 +504,48 @@ function App() {
           reset={() => start('life', lifeExample)}
           go={go}
         />
+      ) : split ? (
+        <SplitView
+          bar={bar('split', work.split)}
+          s={work.split}
+          set={change('split')}
+          reset={() => start('split', splitExample)}
+          join={canJoin || work.life === lifeExample ? follow : null}
+          go={go}
+        />
+      ) : harvest ? (
+        <HarvestView
+          bar={bar('harvest', work.harvest)}
+          p={work.harvest}
+          set={change('harvest')}
+          reset={() => start('harvest', harvestExample)}
+          go={go}
+        />
+      ) : goal ? (
+        <GoalView
+          bar={bar('goal', work.goal)}
+          p={work.goal}
+          set={change('goal')}
+          reset={() => start('goal', goalExample)}
+          go={go}
+          plan={() => {
+            const { goal: _, value, ...rest } = work.goal
+            change('fire')({ ...work.fire, ...rest, initial: value })
+            note({
+              ...notes,
+              fire: '1억 모으기에서 나이, 모아 둔 돈, 월 투자금과 수익률을 가져왔습니다. 자유로워진 뒤의 쓸 돈과 연금은 내 조건인지 확인해 주세요.',
+            })
+            go('#fire')
+          }}
+        />
+      ) : dividend ? (
+        <DividendView
+          bar={bar('dividend', work.dividend)}
+          p={work.dividend}
+          set={change('dividend')}
+          reset={() => start('dividend', dividendExample)}
+          go={go}
+        />
       ) : pension ? (
         <PensionView
           bar={bar('pension', work.pension)}
@@ -453,11 +589,6 @@ function App() {
         />
       ) : (
         <>
-          <button className="tab" onClick={edit}>
-            <SlidersHorizontal size={19} />
-            투자 조건
-            <ChevronRight size={16} />
-          </button>
           <main id="main" className={detail ? 'detailedPlan' : undefined}>
             <section className="plan">
               <button className="edit bare" onClick={edit}>
@@ -473,7 +604,6 @@ function App() {
                         {h.id} <small>{h.weight}%</small>
                       </span>
                     ))}
-                    <Pencil size={15} />
                   </span>
                   <span className="terms">
                     {detail
@@ -485,13 +615,7 @@ function App() {
                 </span>
                 <span className="sr">투자 조건 수정</span>
               </button>
-              <button
-                className="mobile icon"
-                aria-label="투자 조건 열기"
-                onClick={edit}
-              >
-                <PanelLeftOpen size={19} />
-              </button>
+              <SetupButton edit={edit} />
               <button
                 className="save"
                 aria-label={stored ? '저장 취소' : '조건 저장'}
@@ -510,6 +634,13 @@ function App() {
                 {stored ? <Check size={17} /> : <Bookmark size={17} />}
                 <span>{stored ? '저장됨' : '저장'}</span>
               </button>
+              <button
+                className="planShare"
+                onClick={() => show({ kind: 'plan', plan })}
+              >
+                <Share2 size={17} />
+                공유
+              </button>
               <button className="planCompare" onClick={() => go('#portfolio')}>
                 <ChartNoAxesCombined size={17} />
                 <span>
@@ -518,6 +649,11 @@ function App() {
               </button>
             </section>
             {error && <p role="alert">{error}</p>}
+            {news('plan') && (
+              <p className="periodNotice" role="status">
+                {news('plan')}
+              </p>
+            )}
             {!risk && (
               <ModeBar
                 pastEnabled={hasPast(plan)}
@@ -776,6 +912,12 @@ function App() {
                   : '가상 데이터 · 실제 투자 성과 및 세액과 다릅니다.'}
               </span>
               <div>
+                <button onClick={() => open('무엇이 궁금하세요?')}>
+                  많이 찾는 질문
+                </button>
+                <button onClick={() => show({ kind: 'plan', plan })}>
+                  결과 공유
+                </button>
                 {!risk && (
                   <button onClick={() => open('거래 원장')}>거래 원장</button>
                 )}
@@ -786,39 +928,46 @@ function App() {
           </main>
         </>
       )}
-      {overlay &&
-        (!daily ||
-          overlay === '저장한 조건' ||
-          overlay === '공개 베타 안내') && (
-          <Sheet title={overlay} dismiss={() => open(null)}>
-            {overlay === '공개 베타 안내' ? (
-              <BetaNotice />
-            ) : overlay === '테마 선정 기준' ? (
-              <ThemeCriteria />
-            ) : overlay === '투자 조건' ? (
-              <Editor
-                plan={explore && draftFund ? themePlan(draftFund, plan) : plan}
-                apply={apply}
-              />
-            ) : overlay === '저장한 조건' ? (
-              <Saved
-                store={store}
-                choose={apply}
-                open={(k) => {
-                  start(k.kind, k.plan, k.id)
-                  fail('')
-                  go('#' + k.kind)
-                }}
-              />
-            ) : overlay === '거래 원장' ? (
-              <Ledger result={result} plan={plan} />
-            ) : overlay === '월별 내역' ? (
-              <History rows={rows} risk={risk} />
-            ) : (
-              <Notes plan={plan} />
-            )}
-          </Sheet>
-        )}
+      <FeedbackLine open={() => open('의견 보내기')} />
+      {overlay && (!daily || isCommon(overlay)) && (
+        <Sheet key={overlay} title={overlay} dismiss={close}>
+          {overlay === '공개 베타 안내' ? (
+            <BetaNotice
+              ask={() => open('무엇이 궁금하세요?')}
+              write={() => open('의견 보내기')}
+            />
+          ) : overlay === '의견 보내기' ? (
+            <FeedbackSheet route={route} />
+          ) : overlay === '무엇이 궁금하세요?' ? (
+            <Welcome answer={answer} skip={close} />
+          ) : overlay === '결과 공유' && sharing ? (
+            <ShareSheet shared={sharing} />
+          ) : overlay === '테마 선정 기준' ? (
+            <ThemeCriteria />
+          ) : overlay === '투자 조건' ? (
+            <Editor
+              plan={explore && draftFund ? themePlan(draftFund, plan) : plan}
+              apply={apply}
+            />
+          ) : overlay === '저장한 조건' ? (
+            <Saved
+              store={store}
+              choose={apply}
+              open={(k) => {
+                start(k.kind, k.plan, k.id)
+                fail('')
+                go('#' + k.kind)
+              }}
+            />
+          ) : overlay === '거래 원장' ? (
+            <Ledger result={result} plan={plan} />
+          ) : overlay === '월별 내역' ? (
+            <History rows={rows} risk={risk} />
+          ) : (
+            <Notes plan={plan} />
+          )}
+        </Sheet>
+      )}
     </>
   )
 }

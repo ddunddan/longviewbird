@@ -56,7 +56,7 @@ test('일별 가상 조건에서만 청산 추정, 예시 파일 재입력은 �
   await expect(page.locator('.figure')).toHaveText(amount!)
   const summary = page.locator('.dailyTax')
   await expect(summary).toContainText('세전 평가액')
-  await expect(summary).toContainText('KR-US-2026.2')
+  await expect(summary).toContainText('KR-US-2027.1')
   await expect(summary).toContainText('예상 수령액')
   await expect(summary).toContainText('취득원가')
   await page.evaluate(() => document.fonts.ready)
@@ -81,20 +81,18 @@ test('일별 가상 조건에서만 청산 추정, 예시 파일 재입력은 �
     /longviewbird-synthetic-v1|SIM-1|QUOTE_KEY|\/api\/v1\/quotes/,
   )
   await page.keyboard.press('Escape')
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'copy.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(
-        JSON.stringify({
-          ...source,
-          eligible: true,
-          example: true,
-          tax: 'standard',
-        }),
-      ),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'copy.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        ...source,
+        eligible: true,
+        example: true,
+        tax: 'standard',
+      }),
+    ),
+  })
   await expect(page.locator('.unavailable')).toContainText('세금 분류')
   await expect(summary).not.toContainText('예상 수령액')
   await expect(summary).toContainText('세전 평가액')

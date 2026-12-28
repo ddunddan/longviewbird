@@ -120,3 +120,111 @@
     padding-inline: 4px;
   }
 }
+.welcome .birdScene {
+  max-height: 120px;
+  object-fit: cover;
+}
+.welcome ul {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome li button {
+  width: 100%;
+  min-height: 60px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.welcome li span {
+  display: grid;
+  gap: 2px;
+}
+.welcome li svg {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.welcome li b {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.welcome li small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.welcome > .link {
+  min-height: 36px;
+}
+@media (max-width: 560px) {
+  .welcome .birdScene {
+    max-height: 72px;
+  }
+}
+.share canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 46dvh;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.shareWays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.shareWays button {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+.share input {
+  width: 100%;
+  margin-top: 8px;
+}
+.share dl {
+  margin: 0;
+  font-size: 14px;
+}
+.share dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.share dt {
+  flex-shrink: 0;
+  max-width: 50%;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.share dd {
+  margin: 0;
+  text-align: right;
+}
+.keepBar .periodNotice {
+  flex-basis: 100%;
+  margin: 0;
+}
+.planShare {
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .planShare {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .keepBar p[role='status'] {
+    flex-basis: 100%;
+  }
+  .keepBar button {
+    flex: 1 1 auto;
+    padding: 0 10px;
+  }
+}

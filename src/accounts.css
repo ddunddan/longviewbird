@@ -332,6 +332,7 @@
     padding-top: 21px;
   }
   .accountTitle {
+    column-gap: 8px;
     margin-bottom: 16px;
   }
   .accountTitle h1 {

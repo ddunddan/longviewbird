@@ -1,4 +1,4 @@
-"""Independent reference for KR-US-2026.2. Verify amounts, not legal eligibility.
+"""Independent reference for KR-US-2027.1. Verify amounts, not legal eligibility.
 
 Run with python3 tests/verify.py. Node supplies raw inputs and results; Python
 uses split-normalized purchase lots, fund units and Decimal at 64 digits.

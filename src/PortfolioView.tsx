@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 import { portfolioRate } from './links'
+import { policy } from './tax'
 import {
   itemIssue,
   nameOf,
@@ -14,27 +15,13 @@ import {
 import { PortfolioEditor } from './PortfolioEditor'
 import { PortfolioChart } from './PortfolioChart'
 import { shortWon } from './AgeChart'
-import { fmt } from './demo'
+import { cell, colors, dots, money } from './compare'
 import './accounts.css'
 import './pension.css'
 import './portfolio.css'
 
-const money = (n: number) => fmt(n) + '원'
-// Table cells: whole won when small, two decimals of 억 when large.
-const cell = (n: number) =>
-  n < 0.5
-    ? '0'
-    : n < 1e6
-      ? fmt(n)
-      : n < 1e8
-        ? fmt(n / 1e4) + '만'
-        : n < 1e12
-          ? (n / 1e8).toFixed(2) + '억'
-          : shortWon(n)
 const percent = (n: number) =>
   (100 * n).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%'
-const colors = ['#2359cf', '#b45509', '#00766c']
-const dots = ['●', '◆', '▲']
 const describe = (p: Portfolio) =>
   p.holdings
     .map(
@@ -116,7 +103,7 @@ export function PortfolioView({
         <p>
           같은 돈을 다르게 나눠 담으면 얼마나 달라지는지 세금까지 계산합니다.
         </p>
-        <span>2026년 세법 · 직접 정한 수익률</span>
+        <span>{policy.year}년 세법 · 직접 정한 수익률</span>
       </div>
       {bar}
       <div className="accountLayout">
@@ -438,9 +425,9 @@ function Basis() {
       </summary>
       <div>
         <p>
-          KR-PORTFOLIO-2026.1 · 2026-12-23 확인. 2026년 세법이 끝까지 그대로라고
-          가정합니다. 직접 정한 값으로 비교하며, 어떤 구성이 더 낫다고 권하는
-          화면이 아닙니다.
+          KR-PORTFOLIO-2027.1 · {policy.reviewed} 확인. {policy.year}년 세법이
+          끝까지 그대로라고 가정합니다. 직접 정한 값으로 비교하며, 어떤 구성이
+          더 낫다고 권하는 화면이 아닙니다.
         </p>
         <h3>투자와 배당</h3>
         <p>

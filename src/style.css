@@ -215,24 +215,6 @@ nav small {
   padding: 0 11px;
   min-height: 32px;
 }
-.tab {
-  position: fixed;
-  top: 185px;
-  left: 0;
-  writing-mode: vertical-rl;
-  letter-spacing: 1px;
-  gap: 13px;
-  border-left: 0;
-  padding: 18px 14px 13px;
-  border-radius: 0 14px 14px 0;
-  box-shadow: 3px 5px 15px #26386509;
-}
-.tab svg {
-  color: var(--blue);
-}
-.mobile {
-  display: none;
-}
 main {
   max-width: 1040px;
   width: calc(100% - 168px);
@@ -243,6 +225,7 @@ main {
   padding: 34px 2px 24px;
 }
 .edit {
+  flex: 1;
   text-align: left;
   gap: 16px;
   min-width: 0;
@@ -294,9 +277,6 @@ main {
   color: var(--sub);
   font-weight: 540;
 }
-.names svg {
-  color: var(--sub);
-}
 .terms {
   margin-top: 6px;
   font-size: 14px;
@@ -309,8 +289,40 @@ main {
   height: 11px;
   border-left: 1px solid #cdd5e1;
 }
+.setup {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.setup:hover {
+  background: #1546b8;
+  color: white;
+}
+.setup.floating {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  box-shadow: 0 6px 20px #15213a40;
+}
+/* Keeps focused controls and the last line clear of the floating button. */
+html:has(.setup.floating) {
+  scroll-padding-bottom: 80px;
+}
+body:has(.setup) .feedbackLine {
+  padding-bottom: 88px;
+}
 .save {
-  margin-left: auto;
   flex-shrink: 0;
 }
 .save[aria-pressed='true'] {
@@ -621,6 +633,9 @@ dialog {
   max-height: 88dvh;
   box-shadow: 0 20px 60px #10214021;
 }
+dialog:focus {
+  outline: none;
+}
 dialog::backdrop {
   background: #11224444;
 }
@@ -866,6 +881,14 @@ th {
 .table {
   padding-top: 0;
 }
+@media (max-width: 1100px) {
+  .plan {
+    flex-wrap: wrap;
+  }
+  .edit {
+    flex-basis: 100%;
+  }
+}
 @media (max-width: 900px) {
   :root {
     --pad: 24px;
@@ -878,17 +901,6 @@ th {
   }
   main {
     width: 90%;
-  }
-  .tab {
-    display: none;
-  }
-  .mobile {
-    display: flex;
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-  .save {
-    margin-left: 0;
   }
   .stats > * + * {
     padding-left: 9%;
@@ -932,9 +944,8 @@ th {
     width: calc(100% - 28px);
   }
   .plan {
-    padding: 22px 2px 17px;
-    align-items: flex-start;
-    gap: 6px;
+    padding: 20px 2px 17px;
+    gap: 12px 8px;
   }
   .edit {
     display: grid;
@@ -959,15 +970,19 @@ th {
   .names small {
     font-size: 13px;
   }
-  .names svg,
   .save span {
     display: none;
   }
-  .save,
-  .mobile {
-    width: 38px;
+  .plan > button:not(.edit) {
+    min-height: 48px;
+  }
+  .setup:not(.floating) {
+    flex: 1 0 auto;
+    font-size: 16px;
+  }
+  .save {
+    width: 48px;
     padding: 0;
-    min-height: 38px;
   }
   .logos .symbol {
     width: 32px;
@@ -979,9 +994,6 @@ th {
   }
   .terms {
     grid-column: 1 / -1;
-    /* The terms may run below the save buttons beside the symbols. */
-    width: max-content;
-    max-width: calc(100vw - 32px);
     margin-top: 0;
     gap: 8px;
     font-size: 13px;
@@ -1323,10 +1335,6 @@ th {
   }
 }
 
-.daily .plan > button:last-child {
-  margin-left: auto;
-  flex-shrink: 0;
-}
 .daily .events h2 {
   font-size: 17px;
   display: flex;
@@ -1436,12 +1444,6 @@ th {
   .daily .terms {
     font-size: clamp(10px, 3vw, 13px);
     gap: 5px;
-  }
-  .daily .names svg {
-    display: block;
-  }
-  .daily .edit {
-    max-width: 66%;
   }
   .daily .plan > button:last-child {
     padding: 0 10px;
@@ -2123,4 +2125,74 @@ th {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+}
+.feedbackLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px 32px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.feedback fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.feedback legend {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+.feedback fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.feedback fieldset input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.feedback > p {
+  margin: 0 0 16px;
+}
+.feedbackWays + p {
+  margin-top: 12px;
+}
+.feedbackText {
+  display: block;
+  font-weight: 650;
+}
+.feedback textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0 14px;
+  padding: 12px;
+  border: 1px solid #8290a6;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  /* Below 16px iPhone zooms the page in when the field is focused. */
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  resize: vertical;
+}
+.feedbackWays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.feedbackWays button {
+  flex: 1 0 auto;
+  min-height: 48px;
 }

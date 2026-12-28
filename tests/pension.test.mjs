@@ -26,7 +26,7 @@ test('a flat plan returns credits first and pays the balance out evenly', () => 
     monthly: 30,
   })
   assert.equal(r.paid, 36_000_000)
-  assert.equal(r.refunds, 10 * 594_000)
+  assert.equal(r.refunds, 10 * 540_000)
   assert.equal(r.atStart, 36_000_000)
   assert.deepEqual(
     r.received.map((y) => [y.gross, y.tax, y.net]),
@@ -58,7 +58,7 @@ test('money without a tax credit leaves first and is never taxed', () => {
     monthly: 100,
   })
   assert.equal(r.atStart, 120_000_000)
-  assert.equal(r.refunds, 10 * 990_000)
+  assert.equal(r.refunds, 10 * 900_000)
   assert.deepEqual(
     r.received.map((y) => y.taxable),
     [...Array(5).fill(0), ...Array(5).fill(12_000_000)],
@@ -108,17 +108,17 @@ test('the yearly receiving limit pushes money to later years', () => {
 test('refunds go back the next March without passing the deposit limit', () => {
   const r = run({ ...flat, reinvest: true })
   assert.equal(r.rows[0].reinvested, 0)
-  assert.equal(r.rows[1].reinvested, 990_000)
-  assert.equal(r.reinvested, 29 * 990_000)
+  assert.equal(r.rows[1].reinvested, 900_000)
+  assert.equal(r.reinvested, 29 * 900_000)
   assert.equal(r.atStart, r.paid + r.reinvested)
   // The returned refund is above the credited 600만원, so it comes out untaxed.
   assert.equal(
     r.received.reduce((n, y) => n + y.gross - y.taxable, 0),
-    29 * 990_000,
+    29 * 900_000,
   )
   // Below the credited limit, a refund earns another refund.
   const small = run({ ...flat, reinvest: true, monthly: 10 })
-  assert.equal(small.rows[1].refund, Math.round((1_200_000 + 198_000) * 0.165))
+  assert.equal(small.rows[1].refund, Math.round((1_200_000 + 180_000) * 0.15))
   assert.equal(run({ reinvest: true, monthly: 150 }).reinvested, 0)
 })
 test('a loss consumes credited money before untaxed principal', () => {

@@ -1,5 +1,11 @@
 import { policy } from './tax.ts'
-import { gainsTax, monthlyFactor, wallet } from './wallet.ts'
+import {
+  gainsTax,
+  leastMonthly,
+  monthlyFactor,
+  mostMonthly,
+  wallet,
+} from './wallet.ts'
 
 /** Amounts are typed in 만원 and calculated in won. */
 export type Fire = {
@@ -27,7 +33,6 @@ export const example: Fire = {
   after: 4,
 }
 export const lastAge = 100
-const mostMonthly = 10_000
 
 export function fireIssue(p: Fire) {
   const whole = (n: number, lo: number, hi: number) =>
@@ -144,22 +149,12 @@ export function runFire(p: Fire) {
 export type FireResult = ReturnType<typeof runFire>
 
 /** Smallest whole 만원 a month that arrives by the given month. */
-export function monthlyFor(p: Fire, month: number) {
-  const arrives = (monthly: number) => {
+export const monthlyFor = (p: Fire, month: number) =>
+  leastMonthly((monthly) => {
     if (!(p.initial + monthly)) return false
     const at = save({ ...p, monthly }).months
     return at !== null && at <= month
-  }
-  if (!arrives(mostMonthly)) return null
-  let low = 0
-  let high = mostMonthly
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2)
-    if (arrives(middle)) high = middle
-    else low = middle + 1
-  }
-  return high
-}
+  })
 
 /** One change at a time, with the month it leads to. */
 export function levers(p: Fire) {

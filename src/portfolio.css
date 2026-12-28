@@ -159,8 +159,7 @@
 }
 @media (max-width: 720px) {
   .planCompare {
-    min-height: 38px;
-    padding: 0 10px;
+    padding: 0 14px;
   }
   .planCompare i,
   .planCompare svg {
