@@ -1,6 +1,14 @@
 import { useRef, useState } from 'react'
 import { Download, Pencil, Undo2, Upload, X } from 'lucide-react'
-import { detailOf, fxLabel, yearsOf, type Plan } from './demo'
+import {
+  accountOf,
+  detailOf,
+  label,
+  someKorean,
+  fxLabel,
+  yearsOf,
+  type Plan,
+} from './demo'
 import { download } from './download'
 import { Mascot } from './BirdBrand'
 import { describe, fileText, kindName, maxName, today, type Keep } from './keep'
@@ -56,7 +64,9 @@ export function Saved({
         <div key={JSON.stringify(p)} className="savedItem">
           <button className="bare" onClick={() => choose(p)}>
             <b>
-              {p.holdings.map((h) => h.id + ' ' + h.weight + '%').join(' · ')}
+              {p.holdings
+                .map((h) => label(h.id) + ' ' + h.weight + '%')
+                .join(' · ')}
             </b>
             <small>
               {detailOf(p)
@@ -71,7 +81,8 @@ export function Saved({
                 가격 / 배당 ·{' '}
                 {Object.entries(p.detail.rates)
                   .map(
-                    ([id, r]) => id + ' ' + r.price + '% / ' + r.dividend + '%',
+                    ([id, r]) =>
+                      label(id) + ' ' + r.price + '% / ' + r.dividend + '%',
                   )
                   .join(' · ')}
               </small>
@@ -80,7 +91,7 @@ export function Saved({
               {p.future && p.detail
                 ? fxLabel(p.detail)
                 : (p.fixed || p.future ? '고정' : '변동') + ' 환율'}{' '}
-              ·{' '}
+              · {someKorean(p) && accountOf(p) + ' · '}
               {p.tax === 'standard'
                 ? '2027년 기본 가정'
                 : p.tax === 'checked'

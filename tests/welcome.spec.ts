@@ -31,7 +31,7 @@ test('처음 온 사람에게 한 번만 질문을 띄운다', async ({ page }, 
 })
 
 for (const [question, hash, check] of [
-  ['S&P500에 매달 50만원씩', '', '20년'],
+  ['나스닥100에 매달 50만원씩', '', '10년'],
   ['QQQ, VOO, SCHD', '#portfolio', 'VOO 40 · QQQ 30 · SCHD 30'],
   ['1억 모으기, 몇 년', '#goal', '1억원이 모이는 때'],
   ['월 배당 100만원, 얼마가', '#dividend', '매달 100만원을 배당으로'],
@@ -48,7 +48,9 @@ for (const [question, hash, check] of [
     expect(new URL(page.url()).hash).toBe(hash)
     await expect(page.locator('main')).toContainText(check)
     if (!hash) {
-      await expect(page.locator('main')).toContainText('VOO 100%')
+      await expect(page.locator('main')).toContainText(
+        'TIGER 미국나스닥100 100%',
+      )
       await expect(page.locator('main')).toContainText('매월 50만원')
       await expect(page.locator('main')).toContainText('연 5% 가정')
     }

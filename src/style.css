@@ -221,11 +221,13 @@ main {
   margin: 0 auto 30px;
 }
 .plan {
+  flex-wrap: wrap;
   gap: 10px;
   padding: 34px 2px 24px;
 }
 .edit {
-  flex: 1;
+  /* In em, so enlarged text sends the buttons to their own row. */
+  flex: 1 1 24em;
   text-align: left;
   gap: 16px;
   min-width: 0;
@@ -263,7 +265,7 @@ main {
   margin-left: -11px;
 }
 .names {
-  gap: 16px;
+  gap: 2px 16px;
   flex-wrap: wrap;
   font-weight: 720;
   font-size: 20px;
@@ -375,6 +377,38 @@ body:has(.setup) .feedbackLine {
 }
 .change strong {
   font-weight: 600;
+}
+/* A number on its way to the new value. */
+.rolling {
+  transition: color 0.5s;
+}
+.rolling.run {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+  transition: none;
+}
+.sold {
+  display: none;
+}
+@media (max-width: 720px) {
+  .sold {
+    display: block;
+    margin-top: 9px;
+    font-size: 14px;
+    color: var(--sub);
+  }
+  .sold b {
+    margin-left: 4px;
+    font-size: 17px;
+    font-weight: 660;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+}
+.accountSwap {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
 }
 .change span,
 .riskLabel {
@@ -1047,7 +1081,16 @@ th {
     gap: 0;
   }
   .period button {
-    min-width: 34px;
+    min-width: 40px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .toolbar .period {
+    margin-left: auto;
   }
   .plot text,
   .bounds,

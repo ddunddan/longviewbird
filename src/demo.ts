@@ -1,5 +1,14 @@
 import { findFund, type FundTicker } from './themeCatalog.ts'
 import { assess, settlement, type TaxChoice } from './tax.ts'
+import {
+  accountName,
+  isAccount,
+  mostMonthlyIn,
+  settleShelter,
+  shelterIssue,
+  type Account,
+  type Shelter,
+} from './shelter.ts'
 import { Decimal } from 'decimal.js'
 import {
   runLedger,
@@ -20,7 +29,28 @@ export const assets = {
   NVDA: ['엔비디아', '개별주식', '#477708', 1.78, 0.001],
   SPY: ['S&P 500', 'ETF', '#5843b0', 1, 0.015],
   SMH: ['반도체', 'ETF', '#8740ad', 1.5, 0.006],
+  // Listed in Korea. The fund already paid the 15% US tax on its dividends.
+  A133690: ['TIGER 미국나스닥100', '국내 상장 ETF', '#b4530a', 1.27, 0.00595],
+  A360750: ['TIGER 미국S&P500', '국내 상장 ETF', '#8f4a14', 1, 0.0136],
+  A458730: [
+    'TIGER 미국배당다우존스',
+    '국내 상장 ETF',
+    '#76600a',
+    0.76,
+    0.02975,
+  ],
 } as const
+/** Korean funds and the US fund with the same index, so the same path. */
+const twins = {
+  A133690: 'QQQ',
+  A360750: 'VOO',
+  A458730: 'SCHD',
+} as const
+export type Korean = keyof typeof twins
+export const isKorean = (id: string): id is Korean => Object.hasOwn(twins, id)
+export const twinOf = (id: Korean) => twins[id]
+/** The name people know. US tickers already are. */
+export const label = (id: string) => (isKorean(id) ? assets[id][0] : id)
 export type Ticker = keyof typeof assets | FundTicker
 export const isExample = (id: string): id is keyof typeof assets =>
   Object.hasOwn(assets, id)
@@ -57,6 +87,8 @@ export type FutureDetail = {
   rates: Record<string, { price: number; dividend: number }>
 }
 export type Plan = TaxChoice & {
+  /** Missing for a general account. */
+  account?: Account
   detail?: FutureDetail
   holdings: { id: Ticker; weight: number }[]
   initial: number
@@ -90,6 +122,53 @@ export const initial: Plan = {
   rate: 5,
   tax: 'standard',
 }
+/** What the site opens with. A Korean fund fits every account. */
+export const starter: Plan = {
+  ...initial,
+  holdings: [{ id: 'A133690', weight: 100 }],
+}
+export const allKorean = (p: Plan) => p.holdings.every((h) => isKorean(h.id))
+export const someKorean = (p: Plan) => p.holdings.some((h) => isKorean(h.id))
+export const accountOf = (p: Plan) =>
+  p.account ? accountName[p.account] : '일반계좌'
+/** The same plan with Korean funds, when every holding has one. */
+export function koreanPlan(p: Plan): Plan | null {
+  const pairs = p.holdings.map((h) => {
+    if (isKorean(h.id)) return [h, h.id] as const
+    const like = h.id === 'SPY' ? 'VOO' : h.id
+    const id = (Object.keys(twins) as Korean[]).find((k) => twins[k] === like)
+    return [h, id] as const
+  })
+  if (!pairs.length || pairs.some(([, id]) => !id)) return null
+  const holdings: Plan['holdings'] = []
+  const rates: FutureDetail['rates'] = {}
+  for (const [h, id] of pairs) {
+    const known = holdings.find((v) => v.id === id)
+    if (known) known.weight += h.weight
+    else holdings.push({ id: id!, weight: h.weight })
+    if (p.detail) rates[id!] ??= p.detail.rates[h.id]
+  }
+  return {
+    ...p,
+    holdings,
+    tax: p.tax === 'checked' ? 'standard' : p.tax,
+    checks: undefined,
+    ...(p.detail && { detail: { ...p.detail, rates } }),
+  }
+}
+/** Deposits as the account rules count them. */
+export const depositsOf = (p: Plan) => ({
+  initial: p.initial,
+  monthly: p.monthly,
+  years: yearsOf(p),
+})
+/** The monthly amount that would fit the account, when only that is wrong. */
+export const fittingMonthly = (p: Plan) =>
+  p.account &&
+  [p.initial, p.monthly, yearsOf(p)].every(Number.isInteger) &&
+  shelterIssue(p.account, depositsOf(p))
+    ? mostMonthlyIn(p.account, depositsOf(p))
+    : null
 // Very long compound scenarios can exceed the precision of a displayed integer.
 export const fmt = (n: number) =>
   Math.abs(n) >= 1e15
@@ -112,7 +191,7 @@ export function capWeight(value: number, others: number[]) {
   return Math.min(Math.max(value, 0), Math.max(0, 100 - used))
 }
 export function name(p: Plan) {
-  return p.holdings.map((h) => h.id + ' ' + h.weight + '%').join(' · ')
+  return p.holdings.map((h) => label(h.id) + ' ' + h.weight + '%').join(' · ')
 }
 function checkDetail(d: FutureDetail, holdings: Plan['holdings']) {
   // Treat stored conditions as untrusted. Never reinterpret a total return as
@@ -143,9 +222,15 @@ function checkDetail(d: FutureDetail, holdings: Plan['holdings']) {
   for (const { id } of holdings) {
     const r = d.rates[id]
     if (!r || Object.keys(r).length !== 2 || !valid(r.price, -50, 50, 4))
-      return id + ' 연 가격수익률은 −50~50%, 소수 넷째 자리까지 입력해 주세요.'
+      return (
+        label(id) +
+        ' 연 가격수익률은 −50~50%, 소수 넷째 자리까지 입력해 주세요.'
+      )
     if (!valid(r.dividend, 0, 100, 4))
-      return id + ' 연 세전 배당률은 0~100%, 소수 넷째 자리까지 입력해 주세요.'
+      return (
+        label(id) +
+        ' 연 세전 배당률은 0~100%, 소수 넷째 자리까지 입력해 주세요.'
+      )
   }
   return ''
 }
@@ -183,7 +268,19 @@ export function problem(p: Plan) {
     return '수익률은 −50~50%로 입력하고 세금 조건을 확인해 주세요.'
   if (!p.future && !hasPast(p))
     return '가상 과거 경로가 없습니다. 일별 자료나 미래 가정을 사용해 주세요.'
-  return p.detail === undefined ? '' : checkDetail(p.detail, p.holdings)
+  const wrong = p.detail === undefined ? '' : checkDetail(p.detail, p.holdings)
+  if (wrong) return wrong
+  if (p.account !== undefined) {
+    if (!isAccount(p.account)) return '계좌를 다시 골라 주세요.'
+    const foreign = p.holdings.find((h) => !isKorean(h.id))
+    if (foreign)
+      return `${foreign.id}는 미국에 상장된 종목이라 ISA와 연금저축에 담을 수 없습니다. 종목을 빼거나 일반계좌를 골라 주세요.`
+    const over = shelterIssue(p.account, depositsOf(p))
+    if (over) return over
+  }
+  if (p.tax === 'checked' && someKorean(p))
+    return '조건 직접 확인은 미국 상장 종목만 담은 일반계좌에서 쓸 수 있습니다. 세후 수령액 추정에서 기본 가정을 골라 주세요.'
+  return ''
 }
 const anchors = [
   1, 1.07, 1.09, 1.19, 1.17, 1.31, 1.4, 1.33, 1.47, 1.59, 1.65, 1.85, 1.95,
@@ -193,7 +290,8 @@ function noise(i: number) {
   const n = Math.sin(i * 36.61) * 56789
   return n - Math.floor(n) - 0.5
 }
-function rawLevel(t: number, id: Ticker) {
+function rawLevel(t: number, fund: Ticker) {
+  const id = isKorean(fund) ? twins[fund] : fund
   const i = Math.floor(t / 6)
   const sector = Object.keys(assets).indexOf(id)
   const dip = (m: number, width: number) => Math.exp(-(((t - m) / width) ** 2))
@@ -254,6 +352,8 @@ export type Row = Balance & {
   label: string
   drop: number
   peak: number
+  /** Tax of an ISA or pension account; null in a general account. */
+  shelter: Shelter | null
 }
 function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
   const weights = Object.fromEntries(
@@ -320,15 +420,22 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
       dividends,
     })
   }
-  return { weights, frames, account: 'general', priceBasis: 'raw', tax }
+  const local = p.holdings.map((h) => h.id).filter(isKorean)
+  return {
+    weights,
+    frames,
+    account: p.account ? 'sheltered' : 'general',
+    priceBasis: 'raw',
+    tax: p.account ? 'excluded' : tax,
+    ...(local.length > 0 && { local }),
+  }
 }
 
 // Deposits are nonnegative and equally spaced. Terminal value increases
 // monotonically with the monthly growth factor, so the positive root is unique.
-function annualIRR(plan: Plan, end: number) {
-  const n = yearsOf(plan) * 12,
-    start = plan.initial * 10000,
-    monthly = plan.monthly * 10000
+function annualIRR(plan: Plan, end: number, n: number) {
+  const start = plan.initial * 10000
+  const monthly = plan.monthly * 10000
   if (end === start + n * monthly) return 0
   // Geometric sum of end-of-month contributions, including the final deposit.
   const terminal = (factor: Decimal) => {
@@ -357,8 +464,18 @@ export function simulate(p: Plan) {
   let peak = 0
   const rows: Row[] = balances.map((b, month) => {
     if (b.unit >= balances[peak].unit) peak = month
+    const shelter =
+      p.account && !scope.issue
+        ? settleShelter(p.account, depositsOf(p), { ...b, months: month })
+        : null
     return {
       ...b,
+      ...(shelter && {
+        takeHome: b.value - shelter.tax,
+        totalTax: b.withheld + shelter.tax,
+        netProfit: b.value - shelter.tax - b.paid,
+      }),
+      shelter,
       month,
       peak,
       label: p.future
@@ -369,7 +486,7 @@ export function simulate(p: Plan) {
       drop: b.unit / balances[peak].unit - 1,
     }
   })
-  const investorAnnual = annualIRR(p, rows.at(-1)!.value)
+  const investorAnnual = annualIRR(p, rows.at(-1)!.value, rows.length - 1)
   return {
     input,
     rows,
@@ -377,6 +494,22 @@ export function simulate(p: Plan) {
     investorAnnual,
     filled: fillOf(p),
     assessment: settlement(scope, rows.at(-1)!),
+  }
+}
+/** The same result seen after this many months. Every amount in a row already
+ * assumes a sale in that month, so nothing is simulated again. */
+export function cutAt(
+  result: ReturnType<typeof simulate>,
+  p: Plan,
+  months: number,
+): ReturnType<typeof simulate> {
+  const rows = result.rows.slice(0, months + 1)
+  const end = rows.at(-1)!
+  return {
+    ...result,
+    rows,
+    investorAnnual: annualIRR(p, end.value, months),
+    assessment: settlement(assess(p, 'monthly'), end),
   }
 }
 /** Shift only the assumed price growth; every other condition stays equal. */

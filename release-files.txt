@@ -1,6 +1,7 @@
 .github/workflows/ui.yml
 .gitignore
 README.md
+docs/account-policy.md
 docs/accounts-desktop.png
 docs/accounts-mobile.png
 docs/beta.md
@@ -44,6 +45,10 @@ docs/pension-mobile.png
 docs/pension-policy.md
 docs/pension-starts-desktop.png
 docs/pension-starts-mobile.png
+docs/period-desktop.png
+docs/period-mobile.png
+docs/plan-account-desktop.png
+docs/plan-account-mobile.png
 docs/portfolio-desktop.png
 docs/portfolio-mobile.png
 docs/portfolio-policy.md
@@ -130,6 +135,7 @@ src/PortfolioView.tsx
 src/RateGuide.tsx
 src/RiskPlot.tsx
 src/RiskView.tsx
+src/Rolling.tsx
 src/SavedList.tsx
 src/Scenarios.tsx
 src/SetupButton.tsx
@@ -168,11 +174,14 @@ src/market.ts
 src/marketSource.ts
 src/pension.css
 src/pension.ts
+src/period.ts
 src/portfolio.css
 src/portfolio.ts
 src/risk.css
+src/sale.ts
 src/scrub.ts
 src/share.ts
+src/shelter.ts
 src/split.ts
 src/style.css
 src/tax.ts
@@ -216,11 +225,14 @@ tests/portfolio.spec.ts
 tests/portfolio.test.mjs
 tests/quotes.test.mjs
 tests/risk.spec.ts
+tests/rolling.spec.ts
 tests/scenarios.spec.ts
 tests/scenarios.test.mjs
 tests/setup.spec.ts
 tests/share.spec.ts
 tests/share.test.mjs
+tests/shelter.spec.ts
+tests/shelter.test.mjs
 tests/split.spec.ts
 tests/split.test.mjs
 tests/tax.spec.ts
@@ -228,6 +240,7 @@ tests/tax.test.mjs
 tests/themes.spec.ts
 tests/themes.test.mjs
 tests/ui.spec.ts
+tests/us.ts
 tests/verify.py
 tests/verify_comparison.py
 tests/verify_dividend.py
@@ -239,6 +252,7 @@ tests/verify_life.py
 tests/verify_market.py
 tests/verify_pension.py
 tests/verify_portfolio.py
+tests/verify_shelter.py
 tests/verify_split.py
 tests/weights.test.mjs
 tests/welcome.spec.ts

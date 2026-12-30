@@ -54,7 +54,7 @@ export function ModeBar({
 }
 
 export type Final =
-  | { amount: string; note: ReactNode }
+  | { amount: ReactNode; note: ReactNode }
   | { reason: ReactNode; fix: ReactNode; action?: [string, () => void] }
 
 /**
@@ -68,10 +68,15 @@ export function Outcome({
   valueNote,
   final,
   stack = false,
+  when = '',
+  saleName = '모두 팔면 받는 돈',
   children,
 }: {
-  paid: string
-  value: string
+  /** The moment the amounts belong to, when it is not the end. */
+  when?: string
+  saleName?: string
+  paid: ReactNode
+  value: ReactNode
   valueNote: ReactNode
   final: Final
   stack?: boolean
@@ -80,13 +85,13 @@ export function Outcome({
   return (
     <div
       className={'stats flow' + (stack ? ' stack' : '')}
-      aria-label="종료일 기준 원금, 평가액, 매도 후 수령액"
+      aria-label={(when || '종료일') + ' 기준 원금, 평가액, 매도 후 수령액'}
       role="group"
     >
       <div>
         <span>
           <Wallet />
-          납입 원금
+          {when && when + ' '}납입 원금
         </span>
         <b>{paid}</b>
         <small>직접 넣은 돈</small>
@@ -95,7 +100,7 @@ export function Outcome({
       <div>
         <span>
           <Coins />
-          매도 전 평가액
+          {when && when + ' '}매도 전 평가액
         </span>
         <b>{value}</b>
         <small>{valueNote}</small>
@@ -104,7 +109,8 @@ export function Outcome({
       <div className={'amount' in final ? '' : 'unavailable'}>
         <span>
           <Landmark />
-          모두 팔면 받는 돈
+          {when && when + ' '}
+          {saleName}
         </span>
         {'amount' in final ? (
           <>

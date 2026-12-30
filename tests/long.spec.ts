@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 test('40년 과거는 부족한 앞쪽을 자체 생성했다고 밝히고 저장·복원된다', async ({
   page,
 }, info) => {
-  await page.goto('/')
+  await page.goto(us)
   await expect(page.locator('.fillNotice')).toHaveCount(0)
   await page.locator('.edit').click()
   const dialog = page.getByRole('dialog')
@@ -54,9 +55,16 @@ test('40년 과거는 부족한 앞쪽을 자체 생성했다고 밝히고 저�
     path: 'docs/long-' + info.project.name + '.png',
     fullPage: true,
   })
-  // The recorded decade on its own contains nothing generated.
-  await page.locator('.period').getByText('10년', { exact: true }).click()
-  await expect(page.locator('.filledKey')).toHaveCount(0)
+  // The first decade lies before the recorded one, so all of it is generated.
+  const period10 = page.getByRole('button', { name: '10년 뒤' })
+  await period10.click()
+  await expect(period10).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.titleline')).toContainText('10년 뒤 계좌 평가액')
+  await graph.focus()
+  await page.keyboard.press('End')
+  await expect(graph).toHaveAttribute('aria-valuetext', /1995\.12.*자체 생성/)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: '전체', exact: true }).click()
 
   const before = await page.locator('.figure').innerText()
   await page.locator('.save').click()

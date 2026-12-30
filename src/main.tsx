@@ -13,7 +13,13 @@ import {
   ListChecks,
 } from 'lucide-react'
 import {
-  initial,
+  starter,
+  accountOf,
+  cutAt,
+  isKorean,
+  label,
+  someKorean,
+  twinOf,
   themePlan,
   hasPast,
   detailOf,
@@ -63,6 +69,9 @@ import { Daily } from './Daily'
 import { Themes, ThemeCriteria } from './Themes'
 import { BetaNotice } from './BetaNotice'
 import { Scenarios, useScenarios } from './Scenarios'
+import { periodName } from './period'
+import { Rolling } from './Rolling'
+import { saleName, saleNote } from './sale'
 import { ModeBar, Outcome, type Final, type Mode } from './Flow'
 import { Wordmark } from './BirdBrand'
 import './style.css'
@@ -103,7 +112,7 @@ function App() {
   // What a shared link brought in, or its screen when it could not be read.
   const [came, receive] = useState(() => readShare(location.hash))
   const [plan, update] = useState(
-    came?.kind === 'plan' && came.plan ? came.plan : initial,
+    came?.kind === 'plan' && came.plan ? came.plan : starter,
   )
   const [route, setRoute] = useState(() =>
     came ? screenOf(came.kind) : location.hash,
@@ -210,10 +219,18 @@ function App() {
   const years = yearsOf(plan)
   const result = useMemo(() => simulate(plan), [plan])
   const { rows, filled } = result
+  // Months from the start to look at; 0 is the end of the plan.
+  const [span, setSpan] = useState(0)
+  const cut = span && span < rows.length - 1 ? span : 0
+  const view = useMemo(
+    () => (cut ? cutAt(result, plan, cut) : result),
+    [result, plan, cut],
+  )
+  const when = cut ? periodName(cut) : ''
   const events = useMemo(() => episodes(rows), [rows])
   const [spread, setSpread] = useState(2)
   const scenarios = useScenarios(plan, rows, spread)
-  const last = rows.at(-1)!
+  const last = view.rows.at(-1)!
   const stored = plans.find((p) => JSON.stringify(plan) === JSON.stringify(p))
   // Only the rate moves; a saved plan then shows that it has changed.
   const takeRate = (kind: 'fire' | 'life', growth: number, from: string) => {
@@ -287,7 +304,18 @@ function App() {
       link={(id) => link((all) => ({ ...all, [kind]: id }))}
       list={() => open('저장한 조건')}
       share={() => show({ kind, plan: now } as Shared)}
-      note={news(kind)}
+      note={
+        news(kind) ??
+        (kind === 'portfolio' && !work.portfolio && someKorean(plan)
+          ? `${plan.holdings
+              .map((h) => h.id)
+              .filter(isKorean)
+              .map((id) => `${label(id)} 대신 ${twinOf(id)}`)
+              .join(
+                ', ',
+              )}로 비교합니다. 따르는 지수는 같고, 세금은 미국 상장 ETF를 일반계좌에 담은 기준입니다.`
+          : undefined)
+      }
     />
   )
   const edit = () => open('투자 조건')
@@ -295,6 +323,8 @@ function App() {
   const apply = (next: Plan) => {
     if (daily || explore || accounts || portfolio) page(false)
     update(next)
+    // New conditions are first seen at their own end.
+    setSpan(0)
     receive(null)
     open(null)
     fail('')
@@ -308,6 +338,14 @@ function App() {
     window.scrollTo(0, 0)
   }
   const worst = events[0]
+  const deepest = Math.min(...view.rows.map((r) => r.drop))
+  const rolling = (value: number, sign = '', unit = '원') => (
+    <>
+      {sign}
+      <Rolling key={sign} value={value} stamp={view} format={fmt} />
+      {unit}
+    </>
+  )
   // Switching between past and future keeps every other condition. The daily
   // view receives the plan and reports what it could not reuse.
   const choose = (mode: Mode) => {
@@ -329,11 +367,11 @@ function App() {
   const final: Final =
     last.takeHome !== null
       ? {
-          amount: fmt(last.takeHome) + '원',
-          note: '예상 양도세 ' + fmt(last.capitalTax ?? 0) + '원 차감',
+          amount: rolling(last.takeHome),
+          note: saleNote(plan, last),
         }
       : {
-          reason: result.assessment.reason,
+          reason: view.assessment.reason,
           fix:
             plan.tax === 'excluded'
               ? '투자 조건의 세후 수령액 추정에서 기본 가정을 고르면 계산합니다.'
@@ -601,11 +639,16 @@ function App() {
                   <span className="names">
                     {plan.holdings.map((h) => (
                       <span key={h.id}>
-                        {h.id} <small>{h.weight}%</small>
+                        {label(h.id)} <small>{h.weight}%</small>
                       </span>
                     ))}
                   </span>
                   <span className="terms">
+                    {someKorean(plan) && (
+                      <>
+                        {accountOf(plan)} <i />{' '}
+                      </>
+                    )}
                     {detail
                       ? '상세 · '
                       : plan.future && '연 ' + plan.rate + '% 가정 · '}
@@ -696,7 +739,7 @@ function App() {
                       <b>연 가격수익률 / 세전 배당률</b>
                       {Object.entries(detail.rates).map(([id, r]) => (
                         <span key={id} className="rateSummary">
-                          {id} {r.price}% / {r.dividend}%
+                          {label(id)} {r.price}% / {r.dividend}%
                         </span>
                       ))}
                     </>
@@ -753,7 +796,10 @@ function App() {
             <h1 className="sr">{risk ? '하락 분석' : '장기투자 시뮬레이터'}</h1>
             <article className="surface">
               <Chart
-                key={JSON.stringify(plan) + risk}
+                key={String(risk)}
+                span={span}
+                setSpan={setSpan}
+                saleName={saleName(plan)}
                 rows={rows}
                 risk={risk}
                 guide={guide}
@@ -780,12 +826,18 @@ function App() {
               ) : (
                 <Outcome
                   stack={(usd ? last.usd : last.value) >= 1e10}
-                  paid={usd ? '$' + fmt(last.usdPaid) : fmt(last.paid) + '원'}
-                  value={usd ? '$' + fmt(last.usd) : fmt(last.value) + '원'}
+                  when={when}
+                  saleName={saleName(plan)}
+                  paid={
+                    usd ? rolling(last.usdPaid, '$', '') : rolling(last.paid)
+                  }
+                  value={usd ? rolling(last.usd, '$', '') : rolling(last.value)}
                   valueNote={
                     plan.future && !detail
                       ? '배당 제외 · 가격 변화만 반영'
-                      : '재투자 순배당 ' +
+                      : (someKorean(plan)
+                          ? '재투자 분배금 '
+                          : '재투자 순배당 ') +
                         (usd
                           ? '$' + fmt(last.usdDiv)
                           : fmt(last.netDiv) + '원') +
@@ -803,7 +855,7 @@ function App() {
                       {usd ? '원화 낙폭' : '최대 하락률'}
                       <ChevronRight />
                     </span>
-                    <b className="negative">{pct(worst?.low.drop ?? 0)}</b>
+                    <b className="negative">{pct(deepest)}</b>
                     <small>고점 대비 · 월말 기준</small>
                   </button>
                 </Outcome>
@@ -815,13 +867,14 @@ function App() {
                 spread={spread}
                 setSpread={setSpread}
                 usd={usd}
+                months={last.month}
               />
             )}
             {!risk && plan.future && (
               <section className="pensionPrompt surface">
                 <span>
                   이 조건으로 일을 그만둘 수 있는 날을 찾거나, 연금저축에 넣었을
-                  때의 세금과 연금을 볼 수 있습니다. 위 금액은 일반계좌
+                  때의 세금과 연금을 볼 수 있습니다. 위 금액은 {accountOf(plan)}{' '}
                   기준입니다.
                 </span>
                 <button
@@ -849,7 +902,7 @@ function App() {
                       monthly: plan.monthly,
                       years,
                       growth: detail ? null : plan.rate,
-                      names: plan.holdings.map((h) => h.id).join(', '),
+                      names: plan.holdings.map((h) => label(h.id)).join(', '),
                     }
                     start('pension', beginPension(carry))
                     setPensionCarry(carry)
@@ -899,7 +952,8 @@ function App() {
             ) : (
               <Report
                 key={JSON.stringify(plan)}
-                result={result}
+                result={view}
+                when={when}
                 openLedger={() => open('거래 원장')}
                 plan={plan}
                 help={guide}

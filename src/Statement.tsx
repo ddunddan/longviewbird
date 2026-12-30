@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { ChevronDown, Download, Landmark, ListOrdered } from 'lucide-react'
 import {
+  accountOf,
+  allKorean,
+  isKorean,
+  label,
+  someKorean,
   exampleAsset,
   detailOf,
   fxLabel,
@@ -10,7 +15,10 @@ import {
   pct,
   type Plan,
   type simulate,
+  type Row,
 } from './demo'
+import { creditNote, isOverIncome, saleName, saleTax } from './sale'
+import { payFrom, payYears, shelterPolicy } from './shelter'
 import { download as saveFile } from './download'
 import { policy, type Balance } from './engine'
 
@@ -18,6 +26,11 @@ type Result = ReturnType<typeof simulate>
 const won = (value: number | null) => (value === null ? '—' : fmt(value) + '원')
 const detail = (v: string | number, precision = 8) =>
   Number(v).toLocaleString('ko-KR', { maximumFractionDigits: precision })
+// Korean funds trade in won; the ledger keeps every amount in dollars.
+const price = (e: { id: string; fx: string }, usd: string) =>
+  isKorean(e.id)
+    ? detail(Number(usd) * Number(e.fx), 2) + '원'
+    : '$' + detail(usd)
 const dollars = (v: string | number) => '$' + detail(v, 2)
 function Change({ value, usd = false }: { value: number; usd?: boolean }) {
   const n = Math.round(Math.abs(value) * (usd ? 100 : 1)) * Math.sign(value)
@@ -58,7 +71,12 @@ export function Notes({ plan }: { plan: Plan }) {
           {Object.entries(forecast.rates)
             .map(
               ([id, r]) =>
-                id + ' 가격 ' + r.price + '% · 세전 배당 ' + r.dividend + '%',
+                label(id) +
+                ' 가격 ' +
+                r.price +
+                '% · 세전 배당 ' +
+                r.dividend +
+                '%',
             )
             .join(' / ')}
         </p>
@@ -68,7 +86,7 @@ export function Notes({ plan }: { plan: Plan }) {
           {plan.holdings
             .map(
               (h) =>
-                h.id +
+                label(h.id) +
                 ' ' +
                 Number((exampleAsset(h.id)[4] * 100).toFixed(2)) +
                 '%',
@@ -96,8 +114,9 @@ export function Notes({ plan }: { plan: Plan }) {
       )}
       <h3>수익률과 환율 효과</h3>
       <p>
-        차트 수익률은 해당 시점까지의 손익을 누적 납입금으로 나눈 값입니다. 기간
-        버튼은 표시 범위만 바꿉니다. 아래 정산표는 항상 종료일 기준입니다.
+        차트 수익률은 해당 시점까지의 손익을 누적 납입금으로 나눈 값입니다.
+        그래프 위의 ‘3년 뒤’ 같은 버튼을 누르면 시작하고 그만큼 지난 때의
+        금액으로 그래프, 수령액, 정산표가 함께 바뀝니다.
       </p>
       <p>
         월 IRR은 매월 같은 간격으로 납입한 돈이 종료 평가액이 되는 월
@@ -123,7 +142,37 @@ export function Notes({ plan }: { plan: Plan }) {
         시간가중 원화 지수의 월말 고점부터 회복까지를 한 사건으로 묶습니다. 월중
         저점은 반영되지 않습니다.
       </p>
-      <h3>일반계좌 · {policy.version}</h3>
+      {(someKorean(plan) || plan.account) && (
+        <>
+          <h3>국내 상장 ETF와 계좌 · {shelterPolicy}</h3>
+          <p>
+            일반계좌에서는 분배금과 팔 때의 이익에 배당소득세 15.4%를 뺍니다.
+            손실이 난 종목은 다른 종목의 이익을 줄여 주지 않습니다. 이자와
+            배당이 한 해 2천만원을 넘으면 다음 해 종합소득세가 달라지는데, 다른
+            소득을 알 수 없어 뺀 금액에 넣지 않고 따로 알립니다.
+          </p>
+          <p>
+            ISA는 계좌 전체 이익에서 일반형 200만원, 서민형 400만원을 뺀
+            나머지에 9.9%를 적용합니다. 3년이 안 된 시점은 혜택 없이 15.4%로
+            계산합니다. 한 계약을 끝까지 유지한다고 봅니다.
+          </p>
+          <p>
+            연금저축은 {payFrom}세부터 {payYears}년 동안 똑같이 나눠 받고, 받는
+            동안에는 더 불어나지 않는다고 봅니다. 세금은 5.5%에서 시작해
+            70세부터 4.4%이며, 한 해 과세 대상이 1,500만원을 넘으면 16.5%입니다.
+            세액공제를 받지 않은 돈에는 세금이 없습니다. 돌려받는 세금은 금액에
+            더하지 않습니다. 나이와 공제율까지 정하려면 목표·세금의 연금저축에서
+            계산하세요.
+          </p>
+          <p>
+            국내 상장 ETF는 같은 지수를 따르는 미국 ETF와 같은 가상 가격 경로를
+            씁니다. 가상 배당률은 미국에서 15%를 먼저 뗀 값입니다. 보수, 환헤지,
+            추적 오차와 외국납부세액 공제는 넣지 않습니다. 상품 이름은 예시이며
+            추천이 아닙니다.
+          </p>
+        </>
+      )}
+      <h3>미국 상장 종목과 일반계좌 · {policy.version}</h3>
       <p>
         {policy.reviewed} 확인 · {policy.year}년 규칙을 전체 경로에 고정한
         추정입니다. 과거 세법을 재현하지 않습니다. 한국에 5년 이상 계속 거주하는
@@ -175,12 +224,21 @@ export function Settlement({
   reason,
   noDividends = false,
   unverified = false,
+  plan,
+  when = '종료일에',
 }: {
+  /** Missing for daily data, which only holds US funds. */
+  plan?: Plan
+  when?: string
   last: Balance
   reason: string
   noDividends?: boolean
   unverified?: boolean
 }) {
+  const end = plan && (last as Row)
+  const shelter = end?.shelter
+  const funds = !!plan && someKorean(plan)
+  const foreign = !plan || !allKorean(plan)
   return (
     <>
       {reason && <p role="status">{reason}</p>}
@@ -199,7 +257,11 @@ export function Settlement({
             세전 배당<b>{won(last.grossDiv)}</b>
           </div>
           <div>
-            {unverified ? '배당 원천세 가정 · 15%' : '미국 배당 원천세'}
+            {unverified
+              ? '배당 원천세 가정 · 15%'
+              : foreign && !funds
+                ? '미국 배당 원천세'
+                : '배당에서 뗀 세금'}
             <b>{won(last.withheld)}</b>
           </div>
           <div>
@@ -227,12 +289,15 @@ export function Settlement({
         </section>
         <section className="breakdown">
           <h3>
-            종료일에 모두 팔면 <small>일반계좌</small>
+            {plan?.account === 'pension'
+              ? '연금으로 받으면'
+              : when + ' 모두 팔면'}{' '}
+            <small>{plan ? accountOf(plan) : '일반계좌'}</small>
           </h3>
-          {last.capitalTax !== null && (
+          {foreign && last.capitalTax !== null && (
             <div>
               합산 양도손익
-              <Change value={last.gain} />
+              <Change value={last.foreignGain} />
             </div>
           )}
           {unverified && (
@@ -241,7 +306,7 @@ export function Settlement({
               없습니다. 거래일 환율도 세무상 결제 환율과 다를 수 있습니다.
             </p>
           )}
-          {last.capitalTax !== null && (
+          {foreign && last.capitalTax !== null && (
             <>
               <div>
                 적용한 기본공제<b>{won(last.deduction)}</b>
@@ -260,6 +325,39 @@ export function Settlement({
               </div>
             </>
           )}
+          {funds && last.fundTax !== null && (
+            <>
+              <div>
+                국내 상장 ETF의 이익<b>{won(last.fundGain)}</b>
+              </div>
+              <div>
+                배당소득세 · 15.4%<b>{won(last.fundTax)}</b>
+              </div>
+            </>
+          )}
+          {shelter && (
+            <>
+              <div>
+                {plan?.account === 'pension'
+                  ? '공제받지 않아 세금 없는 원금'
+                  : '비과세 이익'}
+                <b>{won(shelter.free)}</b>
+              </div>
+              <div>
+                과세 대상<b>{won(shelter.base)}</b>
+              </div>
+              <div>
+                {plan?.account === 'pension'
+                  ? shelter.over
+                    ? '연금소득세 · 최고 16.5%'
+                    : '연금소득세 · 5.5~4.4%'
+                  : shelter.early
+                    ? '배당소득세 · 15.4%'
+                    : 'ISA 세금 · 9.9%'}
+                <b>{won(shelter.tax)}</b>
+              </div>
+            </>
+          )}
           {last.takeHome !== null && (
             <>
               <div>
@@ -272,20 +370,34 @@ export function Settlement({
             </>
           )}
           <p>
+            {end && plan && shelter && plan.account === 'pension' && (
+              <>{creditNote(plan, end)}입니다. </>
+            )}
+            {shelter?.early && '3년 전에 해지하면 ISA의 세금 혜택이 없습니다. '}
+            {end && funds && last.fundTax !== null && isOverIncome(end) && (
+              <>
+                이자와 배당이 한 해 2천만원을 넘어 다음 해 종합소득세를 더 낼 수
+                있습니다. 다른 소득에 따라 달라 이 금액에서 빼지
+                않았습니다.{' '}
+              </>
+            )}
             {last.totalTax !== null && (
               <>
                 배당 원천세를 포함한 총 예상 세금은 <b>{won(last.totalTax)}</b>
                 입니다.{' '}
               </>
             )}
-            {last.capitalTax === null
+            {last.takeHome === null && last.capitalTax === null
               ? '매도세와 최종 수령액은 추정하지 않습니다.'
-              : '가상 일반계좌 · 2027년 규칙을 전 기간에 적용합니다. 다른 계좌 손익과 추가 과세, 신고용 절사는 반영하지 않습니다.'}
+              : (plan ? '가상 ' + accountOf(plan) : '가상 일반계좌') +
+                ' · 2027년 규칙을 전 기간에 적용합니다. 다른 계좌 손익과 추가 과세, 신고용 절사는 반영하지 않습니다.'}
           </p>
         </section>
       </div>
       <p className="taxFootnote">
-        원화 기준 · 배당 지급일 귀속 · 거래일 결제 가정 · {policy.version} ·{' '}
+        원화 기준 · 배당 지급일 귀속 · 거래일 결제 가정 ·{' '}
+        {foreign && policy.version + ' · '}
+        {funds && shelterPolicy + ' · '}
         {policy.reviewed} 확인
       </p>
     </>
@@ -297,7 +409,10 @@ export function Report({
   plan,
   help,
   openLedger,
+  when = '',
 }: {
+  /** The moment shown, when it is not the end. */
+  when?: string
   result: Result
   plan: Plan
   help: () => void
@@ -310,7 +425,10 @@ export function Report({
       <summary>
         <span>
           <Landmark size={19} />
-          매도 후 수령액 <small>종료일 · {policy.year}년 가정</small>
+          {plan.account ? saleName(plan) : '매도 후 수령액'}{' '}
+          <small>
+            {when || '종료일'} · {policy.year}년 가정
+          </small>
         </span>
         <strong>
           {last.takeHome === null ? '추정 제외' : won(last.takeHome)}{' '}
@@ -320,6 +438,8 @@ export function Report({
       <div className="report">
         <Settlement
           last={last}
+          plan={plan}
+          when={when || '종료일에'}
           reason={result.assessment.reason}
           noDividends={plan.future && !detailOf(plan)}
         />
@@ -418,7 +538,7 @@ export function Ledger({ result, plan }: { result: Result; plan: Plan }) {
         {Object.entries(row.positions).map(([id, pos]) => (
           <div key={id} className="position">
             <b>
-              {id} · {detail(pos.shares)}주
+              {label(id)} · {detail(pos.shares)}주
             </b>
             <p>
               취득원가 {won(pos.cost)} · 평가액 {won(pos.value)}
@@ -435,7 +555,7 @@ export function Ledger({ result, plan }: { result: Result; plan: Plan }) {
         {entries.map((e, i) => (
           <details key={i} className="trade">
             <summary>
-              {e.id} ·{' '}
+              {label(e.id)} ·{' '}
               {e.kind === 'buy'
                 ? '납입 매수'
                 : e.kind === 'reinvest'
@@ -451,21 +571,23 @@ export function Ledger({ result, plan }: { result: Result; plan: Plan }) {
                     배당 대상 수량<b>{detail(e.eligible!)}주</b>
                   </div>
                   <div>
-                    주당 세전 배당<b>${detail(e.perShare!)}</b>
+                    주당 세전 배당<b>{price(e, e.perShare!)}</b>
                   </div>
                   <div>
-                    세전 배당<b>${detail(e.grossUsd!)}</b>
+                    세전 배당<b>{price(e, e.grossUsd!)}</b>
                   </div>
                   <div>
-                    미국 원천세<b>${detail(e.withheldUsd!)}</b>
+                    {isKorean(e.id) ? '배당소득세' : '미국 원천세'}
+                    <b>{price(e, e.withheldUsd!)}</b>
                   </div>
                 </>
               )}
               <div>
-                달러 매수액<b>${detail(e.amountUsd)}</b>
+                {isKorean(e.id) ? '매수액' : '달러 매수액'}
+                <b>{price(e, e.amountUsd)}</b>
               </div>
               <div>
-                종가<b>${detail(e.price)}</b>
+                종가<b>{price(e, e.price)}</b>
               </div>
               <div>
                 수량 변동<b>{detail(e.change)}주</b>

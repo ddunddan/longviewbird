@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 async function audit(page: Page) {
   const result = await new AxeBuilder({ page })
@@ -51,7 +52,7 @@ function personal() {
 test('키보드로 계산 방식을 고르고 입력부터 정산표까지 확인한다', async ({
   page,
 }, info) => {
-  await page.goto('/')
+  await page.goto(us)
   await page.locator('.figure').waitFor()
   const modes = page.getByRole('group', { name: '계산 방식' })
   const flow = page.getByRole('group', {
@@ -139,7 +140,7 @@ test('키보드로 계산 방식을 고르고 입력부터 정산표까지 확�
 })
 
 test('같은 조건을 일별 자료로 넘기고 바꾼 내용을 알린다', async ({ page }) => {
-  await page.goto('/')
+  await page.goto(us)
   await page.locator('.figure').waitFor()
   await page
     .getByRole('group', { name: '계산 방식' })

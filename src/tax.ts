@@ -9,6 +9,8 @@ export const policy = {
   incomeRate: '0.20',
   localRate: '0.02',
   withholdingRate: '0.15',
+  // Distributions and gains of a fund listed in Korea, local tax included.
+  fundRate: '0.154',
   assumptions: [
     '전 기간에 2027년 일반계좌 가정 적용 · 연도별 세법 재현 제외',
     '한국에 5년 이상 계속 거주하는 미국 비시민권자·비거주자, 국내 증권사와 조약 적용',

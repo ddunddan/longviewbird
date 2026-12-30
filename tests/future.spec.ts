@@ -1,9 +1,10 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
+import { us } from './us'
 
 async function setup(page: Page) {
-  await page.goto('/')
+  await page.goto(us)
   await page.locator('.edit').click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: '미래 가정' }).click()

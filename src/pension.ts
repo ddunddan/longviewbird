@@ -23,8 +23,8 @@ export const example: Pension = {
   credit: 'low',
   reinvest: false,
 }
-const annualLimit = 18_000_000
-const creditLimit = 6_000_000
+export const annualLimit = 18_000_000
+export const creditLimit = 6_000_000
 export const lowTaxLimit = 15_000_000
 // Per mille. Income tax only: the local 10% on top applies until 2026-12-31.
 // If a law extends it, these become 165 and 132 (docs/tax-2027.md).

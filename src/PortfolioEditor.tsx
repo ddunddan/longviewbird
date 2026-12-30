@@ -5,7 +5,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react'
-import { assets, capWeight } from './demo'
+import { assets, capWeight, isKorean } from './demo'
 import { funds } from './themeCatalog'
 import {
   cash,
@@ -23,7 +23,12 @@ import { RateGuide } from './RateGuide'
 import { Field } from './Field'
 
 const groups: [string, [string, string][]][] = [
-  ['예시 종목', Object.entries(assets).map(([id, a]) => [id, a[0]])],
+  [
+    '예시 종목',
+    Object.entries(assets)
+      .filter(([id]) => !isKorean(id))
+      .map(([id, a]) => [id, a[0]]),
+  ],
   [
     '테마 ETF',
     funds

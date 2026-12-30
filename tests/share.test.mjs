@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { initial, themePlan } from '../src/demo.ts'
+import { initial, starter, themePlan } from '../src/demo.ts'
 import { example as dividend } from '../src/dividend.ts'
 import { example as fire } from '../src/fire.ts'
 import { example as goal } from '../src/goal.ts'
@@ -61,6 +61,7 @@ test('the sender sees every value that is inside the link', () => {
     ordinary: 'yes',
     income: 'yes',
     trades: 'yes',
+    account: 'isaPlus',
   }
   // Numbered again when read, and always the same word.
   const silent = ['events.0.id', 'detail.basis']
@@ -69,6 +70,8 @@ test('the sender sees every value that is inside the link', () => {
     for (const key of Object.keys(node)) {
       const at = [...path, key]
       const old = node[key]
+      // Left out of the link altogether.
+      if (old === undefined) continue
       if (old && typeof old === 'object') {
         walk(root, old, at, look)
         continue
@@ -88,7 +91,8 @@ test('the sender sees every value that is inside the link', () => {
       checked++
     }
   }
-  for (const [kind, plan] of Object.entries(all)) {
+  const sheltered = { ...starter, account: 'isa' }
+  for (const [kind, plan] of [...Object.entries(all), ['plan', sheltered]]) {
     // What the link holds, not what the screen has around it.
     const inside = readShare(shareHash({ kind, plan })).plan
     walk(inside, inside, [], () => contents({ kind, plan: inside }))

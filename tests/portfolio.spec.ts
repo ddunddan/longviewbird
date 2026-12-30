@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 async function audit(page: Page) {
   const result = await new AxeBuilder({ page })
@@ -23,7 +24,7 @@ async function edit(page: Page) {
 test('지금 조건을 A로 두고 세 포트폴리오를 세금까지 비교한다', async ({
   page,
 }, info) => {
-  await page.goto('/')
+  await page.goto(us)
   await page.locator('.planCompare').click()
   await expect(page).toHaveURL(/#portfolio$/)
   const top = page.locator('.folioTop')

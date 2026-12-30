@@ -7,10 +7,10 @@ import { Mascot } from './BirdBrand'
 /** One plan per question people often type into a search box. */
 const plan: Plan = {
   ...initial,
-  holdings: [{ id: 'VOO', weight: 100 }],
+  holdings: [{ id: 'A133690', weight: 100 }],
   initial: 0,
   monthly: 50,
-  years: 20,
+  years: 10,
   future: true,
 }
 const mix = (...pairs: [string, number][]) => ({
@@ -18,7 +18,7 @@ const mix = (...pairs: [string, number][]) => ({
   rebalance: false,
 })
 const studio: Studio = {
-  ...begin(plan),
+  ...begin({ ...plan, years: 20 }),
   items: [
     mix(['VOO', 100]),
     mix(['VOO', 60], ['QQQ', 40]),
@@ -33,8 +33,8 @@ studio.rates = {
 export type Answer = { plan: Plan } | { studio: Studio } | { hash: string }
 const questions: [string, string, Answer][] = [
   [
-    'S&P500에 매달 50만원씩 넣으면?',
-    'VOO를 20년 동안 모으고 세금까지 낸 금액',
+    '나스닥100에 매달 50만원씩 넣으면?',
+    'TIGER 미국나스닥100을 10년 모으고 세금까지 낸 금액',
     { plan },
   ],
   [

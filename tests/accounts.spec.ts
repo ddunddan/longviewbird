@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 async function inspect(page: Page) {
   const audit = await new AxeBuilder({ page })
@@ -23,7 +24,7 @@ async function edit(page: Page) {
 test('별도 국내 ETF 가정에서만 매도·만기·공제·이전을 비교하고 미국 조건을 유지한다', async ({
   page,
 }, info) => {
-  await page.goto('/')
+  await page.goto(us)
   const menu = page.getByRole('button', { name: '목표·세금', exact: true })
   await menu.click({ timeout: 3500 })
   await expect(menu).toHaveAttribute('aria-pressed', 'true')

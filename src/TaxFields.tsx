@@ -4,10 +4,15 @@ export function TaxFields({
   choice,
   change,
   daily = false,
+  account = '일반계좌',
+  checkable = true,
 }: {
   choice: Partial<TaxChoice>
   change: (next: TaxChoice) => void
   daily?: boolean
+  account?: string
+  /** The questions fit funds listed in the US only. */
+  checkable?: boolean
 }) {
   const checks = readChecks(choice.checks)
   return (
@@ -22,9 +27,13 @@ export function TaxFields({
           }}
         >
           {!daily && (
-            <option value="standard">{policy.year}년 일반계좌 기본 가정</option>
+            <option value="standard">
+              {policy.year}년 {account} 기본 가정
+            </option>
           )}
-          <option value="checked">가상 일반계좌 · 조건 직접 확인</option>
+          {checkable && (
+            <option value="checked">가상 일반계좌 · 조건 직접 확인</option>
+          )}
           <option value="excluded">세후 추정 제외</option>
         </select>
       </label>

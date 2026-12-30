@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 test('미래 가정에서 비관·보통·낙관을 비교하고 차이와 통화를 바꾼다', async ({
   page,
 }, info) => {
-  await page.goto('/')
+  await page.goto(us)
   await expect(page.locator('.scenarios')).toHaveCount(0)
   await page.locator('.edit').click()
   const dialog = page.getByRole('dialog')
@@ -77,7 +78,7 @@ test('미래 가정에서 비관·보통·낙관을 비교하고 차이와 통�
 test('상세 가정은 종목마다 가격수익률만 같은 폭으로 바꾼다', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto(us)
   await page.locator('.edit').click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: '미래 가정' }).click()

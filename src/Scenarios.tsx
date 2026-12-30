@@ -1,8 +1,10 @@
 import { useDeferredValue, useMemo } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { periodName } from './period'
 import {
   detailOf,
   fmt,
+  label,
   pct,
   scenarioPlans,
   simulate,
@@ -59,7 +61,7 @@ function rates(p: Plan) {
   const detail = detailOf(p)
   return detail
     ? Object.entries(detail.rates)
-        .map(([id, r]) => `${id} ${r.price}%`)
+        .map(([id, r]) => `${label(id)} ${r.price}%`)
         .join(' · ')
     : `연 ${p.rate}%`
 }
@@ -69,19 +71,25 @@ export function Scenarios({
   spread,
   setSpread,
   usd,
+  months,
 }: {
+  /** The moment to compare at. */
+  months: number
   list: Scenario[] | null
   spread: number
   setSpread: (n: number) => void
   usd: boolean
 }) {
-  const ends = list?.map((s) => ({ ...s, last: s.rows.at(-1)! }))
+  const ends = list?.map((s) => ({ ...s, last: s.rows[months] }))
   const value = (r: Row) => (usd ? r.usd : r.value)
-  const years = list ? (list[0].rows.length - 1) / 12 : 0
+  const total = list ? list[0].rows.length - 1 : 0
+  const years = total / 12
   return (
     <section className="scenarios surface" aria-labelledby="scenarioTitle">
       <div className="scenarioHead">
-        <h2 id="scenarioTitle">비관·보통·낙관 비교</h2>
+        <h2 id="scenarioTitle">
+          {total > months && periodName(months) + ' '}비관·보통·낙관 비교
+        </h2>
         <div className="seg" role="group" aria-label="보통과의 수익률 차이">
           {spreads.map((n) => (
             <button
@@ -120,7 +128,7 @@ export function Scenarios({
               <span>
                 {last.takeHome === null
                   ? '세후 금액 계산 안 함'
-                  : '모두 팔면 ' + fmt(last.takeHome) + '원'}
+                  : `${plan.account === 'pension' ? '연금으로 받으면' : '모두 팔면'} ${fmt(last.takeHome)}원`}
               </span>
             </div>
           ))

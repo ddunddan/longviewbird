@@ -226,6 +226,7 @@ function readCondition(raw: unknown, first = false): Plan | null {
       detail: first ? undefined : item.detail,
       checks:
         !first && item.tax === 'checked' ? readChecks(item.checks) : undefined,
+      account: first ? undefined : item.account,
     }
     return problem(plan) ? null : plan
   } catch {

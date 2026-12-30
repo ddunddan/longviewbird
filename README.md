@@ -1,10 +1,10 @@
-# Longviewbird (롱뷰버드) · 미국 주식 장기투자 시뮬레이터 · 공개 베타 0.10
+# Longviewbird (롱뷰버드) · 미국 주식 장기투자 시뮬레이터 · 공개 베타 0.11
 
 **[longviewbird.soonlio.workers.dev](https://longviewbird.soonlio.workers.dev/)** · 로그인 없이 바로 체험할 수 있습니다.
 
 [![Verify Longviewbird](https://github.com/ddunddan/longviewbird/actions/workflows/ui.yml/badge.svg?branch=main)](https://github.com/ddunddan/longviewbird/actions/workflows/ui.yml)
 
-한국 거주 개인이 미국 ETF와 주식에 매월 투자하는 경우를 가정해 납입 원금, 계좌 평가액, 종료일 전량 매도 후 예상 수령액을 비교합니다. 가입이나 계좌 연결 없이 브라우저에서 실행됩니다.
+한국 거주 개인이 미국 지수 ETF와 주식에 매월 투자하는 경우를 가정해 납입 원금, 계좌 평가액, 종료일 전량 매도 후 예상 수령액을 비교합니다. 가입이나 계좌 연결 없이 브라우저에서 실행됩니다.
 
 종목별 하락과 회복을 분석하고 최대 5개 종목의 공통 기간과 각자 확보한 기간을 비교할 수 있습니다. 테마 탐색에서는 12개 테마의 미국 상장 ETF 후보 24개를 살펴보고 종목을 선택해 미래 가정, 일별 투자, 하락 분석을 시작할 수 있습니다. 목표·세금에서는 투자금으로 생활비를 댈 수 있는 날을 찾고, 1억이 모이는 때와 원하는 월 배당을 받는 데 필요한 돈을 계산하고, 연금저축에 매달 넣어 55세 이후 연금으로 받는 금액을 세금까지 계산하고, 매달 넣는 돈을 연금저축·ISA·일반계좌에 나눠 담은 결과를 비교하고, 해외주식 250만원 공제를 해마다 쓸 때 줄어드는 세금을 계산하고, 국내 상장 해외주식형 ETF를 일반계좌, ISA, 연금저축, IRP에서 운용하는 가정을 나란히 봅니다. 기본 월별 시연은 가상 가격·배당·환율을 사용합니다. 공개용 일별 시연은 가상 종목과 미국 연방준비제도 이사회의 H.10 원/달러 환율을 사용합니다. 실제 종목의 과거 수익률이나 미래 전망으로 해석할 수 없습니다. [세금 계산 정책 KR-US-2027.1](docs/tax-policy.md)에 추정 조건과 공식 출처를 정리했습니다.
 
@@ -15,6 +15,12 @@
 [공개용 검증 보고서](docs/showcase.md) · [배포 가이드](docs/beta.md)
 
 처음 열면 [많이 찾는 질문 일곱 개](docs/welcome.md)가 팝업으로 뜨고, 고르면 예시 금액이 채워진 화면으로 이어집니다.
+
+## 계좌와 시점 바꿔 보기
+
+[일반계좌·ISA·연금저축](docs/plan-account-desktop.png) · [3년 뒤 보기](docs/period-mobile.png) · [계산 가정](docs/account-policy.md)
+
+처음 화면은 국내에 상장된 나스닥100 ETF 예시로 시작합니다. 투자 조건에서 계좌를 ISA나 연금저축으로 바꾸면 세금과 받는 돈이 달라지고, 한도를 넘으면 맞는 월 적립금을 알려 줍니다. 미국 ETF는 같은 지수의 국내 상장 ETF로 한 번에 바꿀 수 있습니다. 조건을 바꾸면 금액이 이전 값에서 새 값으로 움직입니다. 그래프 위의 ‘3년 뒤’를 누르면 그때의 평가액과 받는 돈, 정산표를 봅니다.
 
 ## 포트폴리오 비교
 
@@ -202,7 +208,7 @@
 | 배당 | 생성한 월말 가격에 같은 연 배당률의 1/12을 곱합니다. |
 | 환율 | 2015.12 값을 그대로 씁니다. 환율에는 장기 상승률을 가정하지 않습니다. 1,400원 고정을 고르면 전 기간 1,400원입니다. |
 
-화면에는 생성한 기간과 적용한 상승률을 알리고 차트에서 회색으로 구분합니다. 최근 10년도 평균은 같은 연 7%이고 오르내림만 더한 경로입니다. 1·3·5·10년 구간은 어느 종목이든 평균이 연 7%이며 종목별 차이는 출렁이는 폭뿐입니다. 0.7까지는 최근 상승장을 본뜬 높은 상승률(VOO 연 11.2%, NVDA 연 20.4%)을 썼으므로 같은 조건의 가상 과거 결과가 0.8에서 달라집니다.
+화면에는 생성한 기간과 적용한 상승률을 알리고 차트에서 회색으로 구분합니다. 최근 10년도 평균은 같은 연 7%이고 오르내림만 더한 경로입니다. 투자 기간을 1·3·5·10년으로 고르면 어느 종목이든 전체 평균이 연 7%이며 종목별 차이는 출렁이는 폭뿐입니다. 0.7까지는 최근 상승장을 본뜬 높은 상승률(VOO 연 11.2%, NVDA 연 20.4%)을 썼으므로 같은 조건의 가상 과거 결과가 0.8에서 달라집니다.
 
 일별 분석과 하락 분석은 관측한 종가만 최대 30년까지 사용하며 없는 기간을 생성하지 않습니다.
 
@@ -210,7 +216,7 @@
 
 1. 첫 화면에서 계산 방식을 고릅니다. ‘가상 과거 재현’은 월별 가상 경로, ‘미래 가정’은 직접 정한 연 가격수익률로 계산하며 종목과 금액은 그대로 둡니다. ‘일별 자료로 재현’은 같은 금액·비중·기간 길이로 일별 분석을 엽니다. 자료에 없는 종목이나 짧은 기간은 대신 사용한 값을 알림으로 보여주며 몰래 바꾸지 않습니다. 주가와 환율의 출처는 각각 따로 표시합니다.
 2. 차트 아래에서 납입 원금 → 매도 전 평가액 → 모두 팔면 받는 돈을 차례로 비교합니다. 세후 금액을 계산할 수 없으면 이유와 해결 방법을 같은 자리에 표시합니다.
-3. 차트에서 월별 평가액을 원금과 비교합니다. 마우스, 터치, 키보드 방향키와 Home, End, Esc를 지원합니다. 차트 기간은 표시 범위만 바꾸며 정산표는 투자 종료일을 기준으로 합니다.
+3. 차트에서 월별 평가액을 원금과 비교합니다. 마우스, 터치, 키보드 방향키와 Home, End, Esc를 지원합니다. 차트 위의 ‘3년 뒤’ 같은 버튼은 시작하고 그만큼 지난 때로 모든 금액과 정산표를 바꿉니다.
 4. 투자 조건에서 최대 5개 종목과 비중, 초기 투자금, 월 적립금, 기간, 환율 및 세후 추정 여부를 선택합니다. 입력 오류는 고칠 항목과 방법을 알려줍니다. 브라우저에 최대 20개 조건을 보관할 수 있습니다. v0.1의 저장 원본은 유지하며 이전 가상 매도세율은 사용하지 않습니다.
 5. ‘매도 후 수령액’을 펼쳐 원천세, 재투자 원가, 양도세와 환율 효과를 확인합니다. ‘거래 원장’에서 월별 거래를 열거나 전체 JSON으로 조건, 가상 가격, 정책 버전, 거래, 평가 내역을 내려받을 수 있습니다. 파일에 본인의 입력 금액이 포함되므로 공유 전에 확인하세요.
 6. ‘최대 하락률’을 누르면 입금에 따른 잔고 증가를 제외한 원화 수익 지수로 월말 고점과 저점, 회복 기간을 봅니다. 회복 전까지는 한 사건으로 묶습니다.
@@ -235,7 +241,7 @@ npm run check
 | --- | --- |
 | `npm run build` | TypeScript 타입 검사 및 Vite 정적 빌드 |
 | `npm run test:engine` | [손계산 경계값](tests/engine.test.mjs), 분할과 지급 순서, 손익통산, 한도, 결측, [하락과 회복 경계값](tests/drawdown.test.mjs), [테마 자료 무결성](tests/themes.test.mjs), [계좌별 세금과 이전 경계값](tests/accounts.test.mjs), [40년 과거 생성](tests/long.test.mjs), [비관·보통·낙관 조건](tests/scenarios.test.mjs), [연금저축 납입·공제·수령](tests/pension.test.mjs), [경제적 자유 달성일](tests/fire.test.mjs), [인생 타임라인](tests/life.test.mjs), [포트폴리오 비교와 비중 맞추기](tests/portfolio.test.mjs), [1억 모으기](tests/goal.test.mjs), [월 배당 목표](tests/dividend.test.mjs), [저장과 파일 가져오기](tests/keep.test.mjs), [화면 사이로 넘기는 값](tests/links.test.mjs), [공유 링크에 담기는 값](tests/share.test.mjs) |
-| `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py), [연금저축 적립과 수령 검산](tests/verify_pension.py), [경제적 자유 달성일 검산](tests/verify_fire.py), [인생 타임라인 검산](tests/verify_life.py), [포트폴리오 비교 검산](tests/verify_portfolio.py), [계좌 나눠 담기 검산](tests/verify_split.py), [250만원 공제 검산](tests/verify_harvest.py), [1억 모으기 검산](tests/verify_goal.py), [월 배당 목표 검산](tests/verify_dividend.py) |
+| `npm run verify` | [Python 독립 검산](tests/verify.py), [일별 독립 검산](tests/verify_market.py), 거래별 수량·취득원가, 일별 평가액과 XIRR 대조, [하락 사건·과거 기준일 검산](tests/verify_drawdown.py), [종목별 가격 비교 검산](tests/verify_comparison.py), [연금저축 적립과 수령 검산](tests/verify_pension.py), [경제적 자유 달성일 검산](tests/verify_fire.py), [인생 타임라인 검산](tests/verify_life.py), [포트폴리오 비교 검산](tests/verify_portfolio.py), [계좌 나눠 담기 검산](tests/verify_split.py), [250만원 공제 검산](tests/verify_harvest.py), [1억 모으기 검산](tests/verify_goal.py), [월 배당 목표 검산](tests/verify_dividend.py), [국내 상장 ETF와 계좌 검산](tests/verify_shelter.py) |
 | `npm test` | [Playwright UI 검사](tests/ui.spec.ts), [첫 사용 흐름 검사](tests/flow.spec.ts), [테마 탐색 검사](tests/themes.spec.ts), [계좌 비교와 제한 안내](tests/accounts.spec.ts), [40년 기간과 자체 생성 안내](tests/long.spec.ts), [비관·보통·낙관 비교](tests/scenarios.spec.ts), [연금저축 적립](tests/pension.spec.ts), [경제적 자유 달성일](tests/fire.spec.ts), [인생 타임라인](tests/life.spec.ts), [포트폴리오 비교](tests/portfolio.spec.ts), [1억 모으기](tests/goal.spec.ts), [월 배당 목표](tests/dividend.spec.ts), [계획 저장과 불러오기](tests/keep.spec.ts), [화면 사이 연결](tests/links.spec.ts), [결과 공유](tests/share.spec.ts), [버튼 이름·터치 크기·글자 200% 확대](tests/layout.spec.ts), Chromium 모바일·데스크톱, 키보드, axe 자동 접근성 검사, [과거 기준일 재현과 결측 복구](tests/risk.spec.ts), JSON 대조 및 화면 이미지 갱신 |
 | `node scripts/compare-builds.mjs <기준> <변경>` | [화면만 바꾼 변경 대조](scripts/compare-builds.mjs): 두 빌드에 같은 월별 조건 7개와 일별 예시 2개를 넣어 내보낸 원장 JSON, 정산표, 일별 손익이 같은지 확인 |
 | `npm run release` | 전체 검사 후 [공개 파일 목록](release-files.txt)에 맞춰 소스, 정적 웹 파일, 공개용 보고서를 별도 ZIP으로 생성 |
@@ -260,6 +266,7 @@ npm run check
 - [src/Chart.tsx](src/Chart.tsx)는 원금 대비 단순 손익률을 표시합니다. [src/Statement.tsx](src/Statement.tsx)는 월말 입금과 매도 전 평가액을 일치시키는 월 내부수익률을 연환산해 보여줍니다. 별도로 매월 납입 직전 평가액을 직전 월말 잔고로 나눈 성장배수를 연결해 누적 시간가중 수익률을 구합니다. 원화 환율 효과는 모든 납입과 배당을 시작 환율로 다시 계산한 계좌와의 평가액 차이입니다.
 - [src/drawdown.ts](src/drawdown.ts)는 분석 기준일 이후의 가격과 분할을 먼저 제외하고 최대 30년간 관측 고점과 하락 사건을 계산합니다. [src/RiskView.tsx](src/RiskView.tsx)와 [src/RiskPlot.tsx](src/RiskPlot.tsx)는 기간별 통계, 사건별 상세 정보와 차트를 표시합니다.
 - [src/themeCatalog.ts](src/themeCatalog.ts)는 종목 식별 정보와 직접 쓴 설명을 담고 설정일 전 자료를 걸러냅니다. [src/Themes.tsx](src/Themes.tsx)가 비교 화면을 그립니다. 가격이나 수익률은 담지 않습니다.
+- [src/shelter.ts](src/shelter.ts)는 투자 시뮬레이터의 ISA·연금저축 한도와 세금을 계산하고 [src/sale.ts](src/sale.ts)가 최종 금액의 이름과 설명을 정합니다. [src/period.ts](src/period.ts)는 보는 시점을, [src/Rolling.tsx](src/Rolling.tsx)는 움직이는 금액을 맡습니다.
 - [src/accounts.ts](src/accounts.ts)는 국내 상장 ETF의 일시납 가정만 계산합니다. [src/AccountView.tsx](src/AccountView.tsx)에서 가정과 공식 근거를 펼쳐 볼 수 있습니다.
 - [src/pension.ts](src/pension.ts)는 연금저축 납입부터 수령까지를 월별로 계산하고 [src/PensionView.tsx](src/PensionView.tsx)와 [src/PensionChart.tsx](src/PensionChart.tsx), [src/PensionStarts.tsx](src/PensionStarts.tsx)가 결과를 그립니다.
 - [src/fire.ts](src/fire.ts)는 목표 자산, 달성하는 달, 달성 뒤 잔액을 월별로 계산하고 [src/FireView.tsx](src/FireView.tsx)가 결과를 그립니다. 나이별 그래프 [src/AgeChart.tsx](src/AgeChart.tsx)는 연금 화면과 함께 씁니다.
@@ -275,7 +282,7 @@ npm run check
 
 미국 종목의 세후 추정은 국내 증권사 일반계좌, 한국 5년 이상 계속 거주, 조약 적용, 미국 보통주 및 회사형 ETF, 일반 현금배당, 다른 금융소득·주식 양도손익이 없는 경우의 예시입니다. 실제 ETF 법적 형태는 확인하지 않았습니다. 기간 중 어느 한 해라도 세전 배당이 2천만원을 초과하거나 기본 가정이 맞지 않아 추정 제외를 선택하면 최종 세후 금액을 표시하지 않습니다. 이전 연도별 세법이나 실제 세금 신고 단위 절사를 재현하지 않습니다. 세금 신고나 투자 권유에 사용할 수 없습니다.
 
-공개용 미국 실시간·일별 시세 공급, 상품별 과세 적격성 확인, 실제 ISA·연금용 상품 자동 매칭, 부분 매도는 지원하지 않습니다. 공개 시세 표시와 원자료 내보내기는 공급자 권리 확인이 필요합니다. 기본 월별 원장과 일별 예시의 JSON 다운로드에는 직접 생성한 가상 경로만 들어갑니다.
+공개용 미국 실시간·일별 시세 공급, 상품별 과세 적격성 확인, 예시 세 종목 밖의 국내 상장 ETF, 부분 매도는 지원하지 않습니다. 공개 시세 표시와 원자료 내보내기는 공급자 권리 확인이 필요합니다. 기본 월별 원장과 일별 예시의 JSON 다운로드에는 직접 생성한 가상 경로만 들어갑니다.
 
 ## 공개 범위와 이용 안내
 

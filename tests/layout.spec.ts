@@ -102,6 +102,6 @@ for (const hash of screens) {
 test('비중 입력칸은 테두리 안 어디를 눌러도 입력된다', async ({ page }) => {
   await visit(page, '')
   await page.locator('.edit').click()
-  const input = page.getByLabel('VOO 비중')
+  const input = page.getByLabel('TIGER 미국나스닥100 비중')
   expect((await input.boundingBox())!.height).toBeGreaterThanOrEqual(36)
 })

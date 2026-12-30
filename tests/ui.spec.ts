@@ -1,7 +1,10 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+import { us } from './us'
+// These two are about the site as it opens.
+const asOpened = /^(첫 화면|이전 주소의)/
+test.beforeEach(async ({ page }, info) => {
+  await page.goto(asOpened.test(info.title) ? '/' : us)
   await page.locator('.figure').waitFor()
   await page.evaluate(() => document.fonts.ready)
 })
@@ -75,13 +78,13 @@ test('비중 합계가 100%를 넘지 않게 입력을 제한한다', async ({ p
 test('월별 탐색 및 통화와 기간 전환', async ({ page }) => {
   await page.getByText('달러', { exact: true }).click()
   await expect(page.locator('.figure')).toContainText('$')
-  await page.getByText('1년', { exact: true }).click()
+  await page.getByRole('button', { name: '1년 뒤' }).click()
   const graph = page.getByRole('slider')
   await graph.focus()
   await page.keyboard.press('Home')
-  await expect(graph).toHaveAttribute('aria-valuetext', /2024.12/)
+  await expect(graph).toHaveAttribute('aria-valuetext', /2015.12/)
   await page.keyboard.press('ArrowRight')
-  await expect(graph).toHaveAttribute('aria-valuetext', /2025.01/)
+  await expect(graph).toHaveAttribute('aria-valuetext', /2016.01/)
   await page.keyboard.press('End')
   await expect(graph).toHaveAttribute('aria-valuenow', '12')
   await page.getByText('월별 내역').click()

@@ -20,8 +20,11 @@ import {
   fmt,
   pct,
   signed,
+  label,
   type Plan,
+  type Row,
 } from './demo'
+import { periodName, rowAfter } from './period'
 import {
   coverage,
   monthNumber,
@@ -545,6 +548,12 @@ export function Daily({
   const [error, fail] = useState('')
   const [usd, setUsd] = useState(false)
   const [revision, revise] = useState(0)
+  const [span, setSpan] = useState(0)
+  // The amounts run from the previous result to the new one, once.
+  const before = useRef<Row | null>(null)
+  useEffect(() => {
+    if (result) before.current = null
+  }, [result])
   const [link, setLink] = useState<Link | null>(null)
   const worker = useRef<Worker | null>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -566,6 +575,8 @@ export function Daily({
     fail('')
     if (!load && (focus || carry)) clearSelection()
     setPlan(next)
+    before.current = load ? null : (result?.rows.at(-1) ?? null)
+    setSpan(0)
     setResult(undefined)
     window.scrollTo(0, 0)
     if (load) {
@@ -755,7 +766,7 @@ export function Daily({
             <>{shown(link.plan.weights)} 비중 그대로 계산합니다. </>
           ) : (
             <>
-              {link.ids.join('·')} 자료가{' '}
+              {link.ids.map(label).join('·')} 자료가{' '}
               {source.example ? '가상 예시 자료' : '지금 열린 파일'}에 없어{' '}
               <b>{shown(link.plan.weights)}</b>로 계산합니다. 같은 종목이 든
               일별 JSON을 ‘자료 열기’로 선택하면 원래 비중으로 맞춥니다.{' '}
@@ -828,6 +839,11 @@ export function Daily({
     )
   const { rows, window: bounds, first, last, carried, investorAnnual } = result
   const end = rows.at(-1)!
+  const cut = span ? rowAfter(rows, span, true) : null
+  const seen = cut === null ? end : rows[cut]
+  const reason =
+    result.assessment.reason ||
+    (seen.unpaid ? '이 시점에는 아직 받지 않은 배당이 있습니다.' : '')
   const market = source.market
   const fxDays = Object.keys(carried).length
   const ids = Object.keys(plan.weights)
@@ -884,6 +900,10 @@ export function Daily({
           <Chart
             key={revision}
             daily
+            span={span}
+            setSpan={setSpan}
+            saleName="모두 팔면 받는 돈"
+            before={before.current}
             rows={rows}
             guide={guide}
             usd={usd}
@@ -891,25 +911,26 @@ export function Daily({
           />
           <Outcome
             stack={end.value >= 1e10}
-            paid={usd ? '$' + fmt(end.usdPaid) : won(end.paid)}
-            value={usd ? '$' + fmt(end.usd) : won(end.value)}
+            when={cut === null ? '' : periodName(span)}
+            paid={usd ? '$' + fmt(seen.usdPaid) : won(seen.paid)}
+            value={usd ? '$' + fmt(seen.usd) : won(seen.value)}
             valueNote={
               '재투자 순배당 ' +
-              (usd ? '$' + fmt(end.usdDiv) : won(end.netDiv)) +
+              (usd ? '$' + fmt(seen.usdDiv) : won(seen.netDiv)) +
               ' 포함'
             }
             final={
-              end.takeHome !== null
+              seen.takeHome !== null
                 ? {
-                    amount: won(end.takeHome),
+                    amount: won(seen.takeHome),
                     note:
                       (usd ? '원화 기준 · ' : '') +
                       '예상 양도세 ' +
-                      won(end.capitalTax!) +
+                      won(seen.capitalTax!) +
                       ' 차감',
                   }
                 : {
-                    reason: result.assessment.reason,
+                    reason,
                     fix: source.example
                       ? '가상 일반계좌 기준입니다.'
                       : '매도 전까지의 분석을 제공합니다.',
@@ -925,7 +946,13 @@ export function Daily({
                 최대 낙폭 · 원화
               </span>
               <b className="negative">
-                {pct(Math.min(...rows.map((r) => r.drop)))}
+                {pct(
+                  Math.min(
+                    ...rows
+                      .slice(0, (cut ?? rows.length) + 1)
+                      .map((r) => r.drop),
+                  ),
+                )}
               </b>
               <small>고점 대비 · 거래일 기준</small>
             </div>

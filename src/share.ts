@@ -1,4 +1,11 @@
-import { fmt, fxLabel, type Plan } from './demo.ts'
+import {
+  accountOf,
+  fmt,
+  fxLabel,
+  label,
+  someKorean,
+  type Plan,
+} from './demo.ts'
 import type { LifeEvent } from './life.ts'
 import {
   kindName,
@@ -111,7 +118,13 @@ export function contents({ kind, plan: p }: Shared): [string, string][] {
     case 'plan': {
       const { detail: d } = p
       return [
-        ['종목', p.holdings.map((h) => `${h.id} ${h.weight}%`).join(', ')],
+        [
+          '종목',
+          p.holdings.map((h) => `${label(h.id)} ${h.weight}%`).join(', '),
+        ],
+        ...(someKorean(p)
+          ? ([['계좌', accountOf(p)]] as [string, string][])
+          : []),
         ['처음 넣는 돈', man(p.initial)],
         ['매월 투자', man(p.monthly)],
         ['투자 기간', p.years + '년'],
@@ -125,7 +138,7 @@ export function contents({ kind, plan: p }: Shared): [string, string][] {
               [
                 '종목별 가격·배당',
                 Object.entries(d.rates)
-                  .map(([id, r]) => `${id} ${r.price}%·${r.dividend}%`)
+                  .map(([id, r]) => `${label(id)} ${r.price}%·${r.dividend}%`)
                   .join(', '),
               ],
             ] as [string, string][])

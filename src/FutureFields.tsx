@@ -1,5 +1,5 @@
 import { RateGuide } from './RateGuide'
-import { maxYears, type FutureDetail, type Plan } from './demo'
+import { label, maxYears, type FutureDetail, type Plan } from './demo'
 
 // Keep inputs attached to their ticker through additions, removals and reordering.
 export function alignDetail(p: Plan, previous?: FutureDetail): FutureDetail {
@@ -110,13 +110,14 @@ export function FutureFields({
       </div>
       {Object.entries(rates).map(([id, r]) => (
         <div key={id} className="rateGrid">
-          <b>{id}</b>
+          <b>{label(id)}</b>
           {(['price', 'dividend'] as const).map((key) => (
             <NumberBox
               key={key}
               signed={key === 'price'}
               name={
-                id + (key === 'price' ? ' 연 가격수익률' : ' 연 세전 배당률')
+                label(id) +
+                (key === 'price' ? ' 연 가격수익률' : ' 연 세전 배당률')
               }
               unit="%"
               value={r[key]}

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 async function confirm(page: Page) {
   const questions = page.locator('.taxChecks select')
@@ -10,7 +11,7 @@ async function confirm(page: Page) {
 test('월별 조건 확인과 저장 복원, 추정 불가에도 세전 경로 유지', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto(us)
   const receipt = page.locator('.receipt')
   await receipt.locator('summary').click()
   const gross = receipt.getByText('세전 평가액', { exact: false }).first()

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 const sheet = (page: Page) => page.getByRole('dialog', { name: '결과 공유' })
 const answer = (page: Page) => page.locator('.pensionMonthly')
@@ -97,7 +98,7 @@ test('시뮬레이터 결과를 그림으로 저장하고 링크로 연다', asy
   page,
   context,
 }, info) => {
-  await page.goto('/')
+  await page.goto(us)
   const link = await copy(page)
   await expect(picture(page)).toHaveAttribute('aria-label', /108,547,241원/)
   await expect(picture(page)).toHaveAttribute('aria-label', /가상으로 만든/)

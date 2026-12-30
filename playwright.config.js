@@ -11,6 +11,8 @@ export default defineConfig({
   },
   use: {
     baseURL: 'http://127.0.0.1:4180/',
+    // Amounts are read at once. tests/rolling.spec.ts covers the movement.
+    contextOptions: { reducedMotion: 'reduce' },
     // Returning visitors. tests/welcome.spec.ts covers the first visit.
     storageState: {
       cookies: [],

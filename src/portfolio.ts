@@ -1,4 +1,13 @@
-import { assets, isExample, type Plan, detailOf, yearsOf } from './demo.ts'
+import {
+  assets,
+  isExample,
+  isKorean,
+  label,
+  type Plan,
+  detailOf,
+  twinOf,
+  yearsOf,
+} from './demo.ts'
 import { findFund } from './themeCatalog.ts'
 import { policy } from './tax.ts'
 import { gainsTax } from './wallet.ts'
@@ -29,8 +38,9 @@ const usTax = Number(policy.withholdingRate)
 const interestTax = 0.154
 
 export const isKnown = (id: string) =>
-  id === cash || isExample(id) || !!findFund(id)
-export const nameOf = (id: string) => (id === cash ? '예금' : id)
+  // Taxes here are those of funds listed in the US.
+  !isKorean(id) && (id === cash || isExample(id) || !!findFund(id))
+export const nameOf = (id: string) => (id === cash ? '예금' : label(id))
 
 /**
  * Starting assumptions. Every stock returns the same 7% including dividends,
@@ -51,11 +61,21 @@ const of = (...pairs: [string, number][]): Portfolio => ({
   holdings: pairs.map(([id, weight]) => ({ id, weight })),
   rebalance: false,
 })
-/** The current plan as A, next to two simple alternatives. */
+/** The current plan as A, next to two simple alternatives. A Korean fund is
+ * replaced by the US fund with the same index. */
 export function begin(plan: Plan): Studio {
-  const single = plan.holdings.length === 1 && plan.holdings[0].id === 'VOO'
+  const holdings: Portfolio['holdings'] = []
+  const source = new Map<string, string>()
+  for (const { id, weight } of plan.holdings) {
+    const like = isKorean(id) ? twinOf(id) : id
+    const known = holdings.find((h) => h.id === like)
+    if (known) known.weight += weight
+    else holdings.push({ id: like, weight })
+    if (!source.has(like)) source.set(like, id)
+  }
+  const single = holdings.length === 1 && holdings[0].id === 'VOO'
   const items = [
-    { holdings: plan.holdings.map((h) => ({ ...h })), rebalance: false },
+    { holdings, rebalance: false },
     single ? of(['VOO', 60], ['QQQ', 40]) : of(['VOO', 100]),
     of(['VOO', 50], ['SCHD', 30], [cash, 20]),
   ]
@@ -63,7 +83,7 @@ export function begin(plan: Plan): Studio {
   const rates = Object.fromEntries(
     items.flatMap((p) =>
       p.holdings.map(({ id }) => {
-        const own = detail?.rates[id]
+        const own = detail?.rates[source.get(id) ?? id]
         const base = defaultRate(id)
         // Dividends above the range here stay at the example value.
         return [id, own && own.dividend <= 20 ? { ...base, ...own } : base]

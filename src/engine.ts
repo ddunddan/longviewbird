@@ -17,7 +17,10 @@ export type Frame = {
 export type LedgerInput = {
   weights: Record<string, number>
   frames: Frame[]
-  account?: 'general'
+  // Sheltered accounts are taxed when the money leaves, outside this ledger.
+  account?: 'general' | 'sheltered'
+  // Funds listed in Korea. Their gains are taxed as dividends.
+  local?: string[]
   priceBasis?: 'raw'
   tax?: 'standard' | 'excluded'
 }
@@ -41,7 +44,7 @@ function validate(input: LedgerInput) {
   if (
     (input.tax !== undefined &&
       !['standard', 'excluded'].includes(input.tax)) ||
-    (input.account !== undefined && input.account !== 'general') ||
+    ![undefined, 'general', 'sheltered'].includes(input.account) ||
     (input.priceBasis !== undefined && input.priceBasis !== 'raw')
   )
     throw Error('일반계좌와 분할·배당 조정 전 종가만 지원합니다.')
@@ -57,6 +60,13 @@ function validate(input: LedgerInput) {
     ids.reduce((n, id) => n + weights[id], 0) !== 100
   )
     throw Error('종목과 투자 비중을 확인해 주세요.')
+  const local = input.local ?? []
+  if (
+    local.some((id) => !ids.includes(id)) ||
+    (input.account === 'sheltered' &&
+      (input.tax === 'standard' || ids.some((id) => !local.includes(id))))
+  )
+    throw Error('계좌에 담을 수 있는 종목과 세금 조건을 확인해 주세요.')
   if (!frames.length) throw Error('가격 자료가 없습니다.')
   const dates = new Set(frames.map((f) => f.date))
   let prev = ''
@@ -139,6 +149,10 @@ export function runLedger(input: LedgerInput) {
       },
     ]),
   )
+  const sheltered = input.account === 'sheltered'
+  const isLocal = (id: string) => !!input.local?.includes(id)
+  const withholding = (id: string) =>
+    !isLocal(id) ? policy.withholdingRate : sheltered ? '0' : policy.fundRate
   const initialFx = read(input.frames[0].fx)
   const ledger: Entry[] = []
   const pending = new Map<string, Right[]>()
@@ -225,7 +239,7 @@ export function runLedger(input: LedgerInput) {
     }
     for (const div of pending.get(date) ?? []) {
       const { id, gross, exDate, eligible, perShare } = div
-      const tax = gross.times(policy.withholdingRate),
+      const tax = gross.times(withholding(id)),
         net = gross.minus(tax)
       grossDiv = grossDiv.plus(gross.times(fx))
       withheld = withheld.plus(tax.times(fx))
@@ -236,7 +250,7 @@ export function runLedger(input: LedgerInput) {
       positions[id].untaxedShares = positions[id].untaxedShares.plus(
         div.untaxedGross.div(prices[id]),
       )
-      const fixedNet = div.fixedGross.times(one.minus(policy.withholdingRate))
+      const fixedNet = div.fixedGross.times(one.minus(withholding(id)))
       book(
         id,
         'reinvest',
@@ -254,7 +268,8 @@ export function runLedger(input: LedgerInput) {
       )
     }
     pending.delete(date)
-    if (money(annualGross).gt(policy.incomeLimit)) limitYear ??= year
+    if (!sheltered && money(annualGross).gt(policy.incomeLimit))
+      limitYear ??= year
 
     // Value held shares directly before the cash flow. Subtracting a very
     // large deposit from the closing balance can erase a small starting position.
@@ -288,7 +303,10 @@ export function runLedger(input: LedgerInput) {
       untaxedUsd = zero,
       fixedUsd = zero,
       cost = zero,
-      usdCost = zero
+      usdCost = zero,
+      foreignUsd = zero,
+      foreignCost = zero,
+      fundGain = zero
     const snapshot: Record<string, Position> = {}
     for (const id of ids) {
       const p = positions[id],
@@ -298,6 +316,13 @@ export function runLedger(input: LedgerInput) {
       fixedUsd = fixedUsd.plus(p.fixedShares.times(prices[id]))
       cost = cost.plus(p.cost)
       usdCost = usdCost.plus(p.usdCost)
+      // A loss on one Korean fund does not reduce the tax on another.
+      if (isLocal(id))
+        fundGain = fundGain.plus(D.max(money(mark.times(fx).minus(p.cost)), 0))
+      else {
+        foreignUsd = foreignUsd.plus(mark)
+        foreignCost = foreignCost.plus(p.cost)
+      }
       snapshot[id] = {
         shares: p.shares.toNumber(),
         cost: p.cost.toNumber(),
@@ -310,15 +335,18 @@ export function runLedger(input: LedgerInput) {
     priorValue = value
     // Liquidation is a hypothetical snapshot, never a transaction in the next frame.
     const gain = money(value.minus(cost))
-    const deduction = D.min(policy.exemption, D.max(gain, 0))
-    const taxBase = D.max(gain.minus(deduction), 0)
+    const foreignGain = money(foreignUsd.times(fx).minus(foreignCost))
+    const deduction = D.min(policy.exemption, D.max(foreignGain, 0))
+    const taxBase = D.max(foreignGain.minus(deduction), 0)
     const incomeTax = taxBase.times(policy.incomeRate),
       localTax = taxBase.times(policy.localRate)
     const capitalTax = incomeTax.plus(localTax)
+    const fundTax = fundGain.times(policy.fundRate)
+    const saleTax = capitalTax.plus(fundTax)
     const estimate = input.tax === 'standard'
     const unpaid = pending.size > 0 || f.unpaidBeyondEnd === true
     const takeHome =
-      estimate && !limitYear && !unpaid ? value.minus(capitalTax) : null
+      estimate && !limitYear && !unpaid ? value.minus(saleTax) : null
     const fixedValue = fixedUsd.times(initialFx)
     return {
       date,
@@ -345,8 +373,11 @@ export function runLedger(input: LedgerInput) {
       incomeTax: estimate ? incomeTax.toNumber() : null,
       localTax: estimate ? localTax.toNumber() : null,
       capitalTax: estimate ? capitalTax.toNumber() : null,
+      foreignGain: foreignGain.toNumber(),
+      fundGain: fundGain.toNumber(),
+      fundTax: estimate ? fundTax.toNumber() : null,
       takeHome: takeHome?.toNumber() ?? null,
-      totalTax: takeHome ? withheld.plus(capitalTax).toNumber() : null,
+      totalTax: takeHome ? withheld.plus(saleTax).toNumber() : null,
       netProfit: takeHome ? money(takeHome.minus(paid)).toNumber() : null,
       profit: money(value.minus(paid)).toNumber(),
       usdProfit: money(usd.minus(usdPaid)).toNumber(),

@@ -372,6 +372,7 @@ function evaluate(market: Market, plan: Strategy, source: 'file' | 'example') {
     return {
       ...b,
       month: i,
+      shelter: null,
       label: b.date.replaceAll('-', '.'),
       peak,
       drop: b.unit / balances[peak].unit - 1,

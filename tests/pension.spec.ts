@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { us } from './us'
 
 async function audit(page: Page) {
   const result = await new AxeBuilder({ page })
@@ -137,7 +138,7 @@ test('받을 수 없는 조건은 이유를 알리고 가능한 값으로 고쳐
 test('미래 가정의 금액과 기간, 수익률을 연금 계산으로 이어 간다', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto(us)
   await expect(page.locator('.pensionPrompt')).toHaveCount(0)
   await page.locator('.modes').getByText('미래 가정').click()
   await page.getByRole('button', { name: '연금저축으로 계산하기' }).click()

@@ -1,7 +1,9 @@
-import { useRef, useLayoutEffect, useState } from 'react'
+import { useRef, useLayoutEffect, useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, Info, ScanLine } from 'lucide-react'
 import { fmt, pct, signed, type Row } from './demo'
 import type { Scenario } from './Scenarios'
+import { periodName, periodsOf, rowAfter } from './period'
+import { Rolling } from './Rolling'
 export function Chart({
   rows,
   guide,
@@ -11,7 +13,18 @@ export function Chart({
   daily = false,
   filled = 0,
   scenarios = null,
+  span,
+  setSpan,
+  saleName,
+  before,
 }: {
+  /** Months from the start to look at; 0 is the whole plan. */
+  span: number
+  setSpan: (months: number) => void
+  /** What the amount after tax is called. */
+  saleName: string
+  /** The end of the previous result, when this chart was just replaced. */
+  before?: Row | null
   /** Low, entered and high growth, with the same months as `rows`. */
   scenarios?: Scenario[] | null
   /** Leading months generated from average growth, not recorded. */
@@ -25,8 +38,6 @@ export function Chart({
 }) {
   const frame = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(880)
-  const [span, setSpan] = useState(0)
-
   const [principal, setPrincipal] = useState(true)
   const [compare, setCompare] = useState(true)
   const [at, setAt] = useState<number | null>(null)
@@ -39,29 +50,27 @@ export function Chart({
     return () => observer.disconnect()
   }, [])
   const mobile = width < 560
-  function fromMonth(count: number) {
-    const limit = new Date(rows.at(-1)!.date)
-    limit.setUTCMonth(limit.getUTCMonth() - count + 1, 0)
-    const cutoff = limit.toISOString().slice(0, 10)
-    let i = rows.length - 1
-    while (i >= 0 && rows[i].date > cutoff) i--
-    return i
+  // Numbers run only when the result or the period behind them changes.
+  const stamp = useMemo(() => ({}), [rows, span])
+  const [seen, see] = useState(stamp)
+  const [opened] = useState(stamp)
+  if (seen !== stamp) {
+    see(stamp)
+    setAt(null)
   }
-  const data = span
-    ? daily
-      ? rows.slice(Math.max(0, fromMonth(span)))
-      : rows.slice(-span - 1)
-    : rows
+  const until = span ? rowAfter(rows, span, daily) : null
+  const data = until === null ? rows : rows.slice(0, until + 1)
+  const when = until === null ? '' : periodName(span) + ' '
   const last = data.length - 1
-  // Index of the first recorded month within the visible range.
-  const seam = Math.max(0, filled - (rows.length - data.length))
+  // Index of the first recorded month.
+  const seam = filled
   const current = data[at ?? last] ?? data[last]
   // The entered plan is the main line, so only the outer two are added.
   const others =
     compare && !risk && scenarios
       ? scenarios
           .filter((s) => s.id !== 'mid')
-          .map((s) => ({ ...s, rows: s.rows.slice(-data.length) }))
+          .map((s) => ({ ...s, rows: s.rows.slice(0, data.length) }))
       : []
   const money = (v: number) => (usd ? '$' + fmt(v) : fmt(v) + '원')
   const value = (r: Row) => (risk ? r.drop : usd ? r.usd : r.value)
@@ -159,7 +168,7 @@ export function Chart({
     >
       <div className="headline">
         <div className="titleline">
-          {risk ? '고점 대비 하락률' : '계좌 평가액'}
+          {risk ? '고점 대비 하락률' : when + '계좌 평가액'}
           <button
             className="bare info"
             aria-label="계산 기준 보기"
@@ -192,7 +201,13 @@ export function Chart({
           ) : (
             <>
               {usd ? '$' : ''}
-              {fmt(value(current))}
+              <Rolling
+                key={String(usd)}
+                value={value(current)}
+                stamp={stamp}
+                format={fmt}
+                from={before ? value(before) : undefined}
+              />
               {!usd && <small>원</small>}
             </>
           )}
@@ -226,6 +241,25 @@ export function Chart({
             <span>{active ? current.label : '원금 대비'}</span>
           </div>
         )}
+        {!risk && current.takeHome !== null && (
+          <div className="sold">
+            {saleName}{' '}
+            <b>
+              <Rolling
+                value={current.takeHome}
+                stamp={stamp}
+                format={fmt}
+                from={before?.takeHome ?? undefined}
+              />
+              원
+            </b>
+          </div>
+        )}
+        <p className="sr" aria-live="polite">
+          {stamp !== opened &&
+            !risk &&
+            `${when}계좌 평가액 ${money(value(data[last]))}`}
+        </p>
       </div>
       <div className={'toolbar' + (filled || scenarios ? ' withFill' : '')}>
         <div className="keys">
@@ -264,23 +298,19 @@ export function Chart({
             </span>
           )}
         </div>
-        <div className="period">
-          {(daily ? [12, 36, 60, 0] : [12, 36, 60, 120, 0])
-            .filter((n) =>
-              daily ? !n || fromMonth(n) > 0 : n < rows.length - 1,
-            )
-            .map((n) => (
-              <button
-                key={n}
-                aria-pressed={span === n}
-                onClick={() => {
-                  setSpan(n)
-                  setAt(null)
-                }}
-              >
-                {n ? n / 12 + '년' : '전체'}
-              </button>
-            ))}
+        <div className="period" role="group" aria-label="보는 시점">
+          {periodsOf(rows, daily).map((n) => (
+            <button
+              key={n}
+              aria-pressed={n ? until !== null && span === n : until === null}
+              onClick={() => {
+                setSpan(n)
+                setAt(null)
+              }}
+            >
+              {n ? periodName(n) : '전체'}
+            </button>
+          ))}
         </div>
       </div>
       <div
@@ -341,13 +371,13 @@ export function Chart({
               <rect
                 x={left}
                 y={top}
-                width={x(seam) - left}
+                width={x(Math.min(seam, last)) - left}
                 height={bottom - top}
                 fill="#eef1f6"
               />
               <line
-                x1={x(seam)}
-                x2={x(seam)}
+                x1={x(Math.min(seam, last))}
+                x2={x(Math.min(seam, last))}
                 y1={top}
                 y2={bottom}
                 stroke="#a9b5c9"

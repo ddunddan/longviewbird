@@ -42,11 +42,11 @@ export const example: Split = {
     { pension: 50, isa: 50, route: 'keep' },
   ],
 }
-const isaYear = 20_000_000
-const isaTotal = 100_000_000
-const isaTax = 0.099
-const isaFree = { basic: 2_000_000, preferred: 4_000_000 }
-const term = 3
+export const isaYear = 20_000_000
+export const isaTotal = 100_000_000
+export const isaTax = 0.099
+export const isaFree = { basic: 2_000_000, preferred: 4_000_000 }
+export const term = 3
 const pensionCredit = 6_000_000
 const mostTransferCredit = 3_000_000
 
@@ -81,7 +81,12 @@ export function shareIssue(s: Split, p: Share) {
 
 /** Yearly pension payments with no growth left, so every account is compared
  * at the same moment. Money that never got a credit leaves first, untaxed. */
-function payOut(value: number, free: number, start: number, payout: number) {
+export function payOut(
+  value: number,
+  free: number,
+  start: number,
+  payout: number,
+) {
   const gross = value / payout
   let untaxed = Math.min(free, value)
   let tax = 0

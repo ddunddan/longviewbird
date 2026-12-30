@@ -1,6 +1,15 @@
 import { shortWon } from './AgeChart'
 import { ageAt, colors, dateOf, money, said, span, yearly } from './compare'
-import { detailOf, fmt, simulate, yearsOf } from './demo'
+import {
+  accountOf,
+  detailOf,
+  fmt,
+  label,
+  simulate,
+  someKorean,
+  yearsOf,
+} from './demo'
+import { saleName, saleTax } from './sale'
 import { longest, overLimit, runDividend } from './dividend'
 import { lastAge, runFire } from './fire'
 import { runGoal } from './goal'
@@ -68,7 +77,7 @@ export function cardOf(shared: Shared): Card {
       const detail = detailOf(p)
       return {
         title,
-        lead: `${years}년 ${p.future ? '뒤' : '동안 모아'} ${sold ? '모두 팔면 받는 돈' : '남은 계좌 평가액'}`,
+        lead: `${years}년 ${p.future ? '뒤' : '동안 모아'} ${sold ? saleName(p) : '남은 계좌 평가액'}`,
         answer: money(sold ? last.takeHome! : last.value),
         note: p.future
           ? '직접 정한 수익률로 계산한 가정입니다'
@@ -77,7 +86,12 @@ export function cardOf(shared: Shared): Card {
           ['넣은 돈', money(last.paid)],
           ['팔기 전 평가액', money(last.value)],
           sold
-            ? ['팔 때 내는 세금', money(last.capitalTax ?? 0)]
+            ? [
+                p.account === 'pension'
+                  ? '받을 때 내는 세금'
+                  : '팔 때 내는 세금',
+                money(saleTax(last)),
+              ]
             : ['세후 금액', '추정하지 않음'],
         ],
         lines: [
@@ -92,7 +106,7 @@ export function cardOf(shared: Shared): Card {
         ends: p.future
           ? ['지금', `${years}년 뒤`]
           : [rows[0].label, last.label],
-        terms: `${p.holdings.map((h) => `${h.id} ${h.weight}%`).join(' · ')} · 처음 ${fmt(p.initial)}만원 · 매월 ${fmt(p.monthly)}만원${
+        terms: `${p.holdings.map((h) => `${label(h.id)} ${h.weight}%`).join(' · ')}${someKorean(p) ? ' · ' + accountOf(p) : ''} · 처음 ${fmt(p.initial)}만원 · 매월 ${fmt(p.monthly)}만원${
           detail
             ? ' · 종목별 수익률 가정'
             : p.future
