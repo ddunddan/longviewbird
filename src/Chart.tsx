@@ -1,4 +1,10 @@
-import { useRef, useLayoutEffect, useMemo, useState } from 'react'
+import {
+  useRef,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { ArrowDownRight, ArrowUpRight, Info, ScanLine } from 'lucide-react'
 import { fmt, pct, signed, type Row } from './demo'
 import type { Scenario } from './Scenarios'
@@ -14,6 +20,7 @@ export function Chart({
   daily = false,
   filled = 0,
   scenarios = null,
+  note,
   span,
   setSpan,
   saleName,
@@ -28,6 +35,8 @@ export function Chart({
   before?: Row | null
   /** Low, entered and high growth, with the same months as `rows`. */
   scenarios?: Scenario[] | null
+  /** What to know about the line, right below it. */
+  note?: ReactNode
   /** Leading months generated from average growth, not recorded. */
   filled?: number
   daily?: boolean
@@ -300,7 +309,7 @@ export function Chart({
           {seam > 0 && (
             <span className="filledKey">
               <i />
-              자체 생성
+              자체 생성 · 하락장 없음
             </span>
           )}
         </div>
@@ -566,6 +575,7 @@ export function Chart({
           </span>
         )}
       </div>
+      {note}
     </section>
   )
 }

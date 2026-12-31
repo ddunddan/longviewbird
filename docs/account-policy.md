@@ -2,7 +2,7 @@
 
 **KR-ACCOUNT-2027.1** · 적용 기준 2027년 · 2026-12-30 정리
 
-투자 시뮬레이터는 국내에 상장된 해외주식형 ETF로 시작한다. 이 종목은 일반계좌, ISA, 연금저축에 모두 담을 수 있어 투자 조건에서 계좌를 바꾸며 비교할 수 있다. [데스크톱](plan-account-desktop.png) · [모바일](plan-account-mobile.png) · [코드](../src/shelter.ts)
+투자 시뮬레이터는 TIGER 미국나스닥100과 TIGER 미국S&P500을 반씩, 연금저축에 처음 1,000만원과 매월 50만원을 30년 넣는 예시로 시작한다. 두 지수를 따르는 국내 상장 ETF 가운데 보도에서 순자산이 가장 크다고 소개된 종목을 골랐다([나스닥100](https://magazine.hankyung.com/money/article/202605210749c), [S&P500](https://www.ceoscoredaily.com/page/view/2025121111160409520)). 이 종목은 일반계좌, ISA, 연금저축에 모두 담을 수 있어 투자 조건에서 계좌를 바꾸며 비교할 수 있다. [데스크톱](plan-account-desktop.png) · [모바일](plan-account-mobile.png) · [코드](../src/shelter.ts)
 
 ## 종목
 

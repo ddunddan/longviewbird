@@ -14,9 +14,9 @@ getcontext().prec = 60
 ROOT = Path(__file__).resolve().parents[1]
 NODE = """
 import {readFileSync} from 'node:fs'
-import {simulate, starter} from './src/demo.ts'
+import {simulate, initial} from './src/demo.ts'
 for (const p of JSON.parse(readFileSync(0,'utf8'))) {
-  const plan = {...starter, ...p}
+  const plan = {...initial, ...p}
   console.log(JSON.stringify({plan, rows: simulate(plan).rows.map((r) => [
     r.paid, r.value, r.takeHome, r.withheld, r.fundGain, r.fundTax,
     r.shelter && [r.shelter.tax, r.shelter.base, r.shelter.free,

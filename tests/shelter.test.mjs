@@ -8,7 +8,6 @@ import {
   koreanPlan,
   problem,
   simulate,
-  starter,
 } from '../src/demo.ts'
 import { runLedger } from '../src/engine.ts'
 import { readConditions } from '../src/keep.ts'
@@ -17,10 +16,16 @@ import { begin, isKnown } from '../src/portfolio.ts'
 import { isOverIncome, saleNote } from '../src/sale.ts'
 import { contents, readShare, shareHash } from '../src/share.ts'
 
+/** One Korean fund in a general account, whatever the site opens with. */
+const tiger = {
+  ...initial,
+  holdings: [{ id: 'A133690', weight: 100 }],
+}
+
 const near = (a, b, e = 1e-4) => assert.ok(Math.abs(a - b) <= e, `${a} ≠ ${b}`)
 const end = (p) => simulate(p).rows.at(-1)
 const lump = {
-  ...starter,
+  ...tiger,
   future: true,
   initial: 1000,
   monthly: 0,
@@ -104,14 +109,14 @@ test('a pension leaves uncredited deposits untaxed', () => {
 })
 
 test('deposit limits are named, with the monthly amount that fits', () => {
-  const p = { ...starter, initial: 0, monthly: 50, years: 20 }
+  const p = { ...tiger, initial: 0, monthly: 50, years: 20 }
   assert.equal(problem({ ...p, account: 'pension' }), '')
   assert.match(problem({ ...p, account: 'isa' }), /모두 합쳐 1억원까지/)
   const fits = fittingMonthly({ ...p, account: 'isa' })
   assert.equal(fits, 41)
   assert.equal(problem({ ...p, account: 'isa', monthly: fits }), '')
   assert.notEqual(problem({ ...p, account: 'isa', monthly: fits + 1 }), '')
-  const big = { ...starter, initial: 1801, monthly: 0, account: 'pension' }
+  const big = { ...tiger, initial: 1801, monthly: 0, account: 'pension' }
   assert.match(problem(big), /한 해 1,800만원까지/)
   assert.equal(fittingMonthly(big), null)
   assert.equal(problem({ ...big, initial: 1800 }), '')
@@ -119,9 +124,9 @@ test('deposit limits are named, with the monthly amount that fits', () => {
 
 test('US tickers and the US questions do not mix with these accounts', () => {
   assert.match(problem({ ...initial, account: 'isa' }), /VOO는 미국에 상장/)
-  assert.match(problem({ ...starter, tax: 'checked' }), /조건 직접 확인/)
-  assert.notEqual(problem({ ...starter, account: 'toString' }), '')
-  assert.notEqual(problem({ ...starter, account: 'irp' }), '')
+  assert.match(problem({ ...tiger, tax: 'checked' }), /조건 직접 확인/)
+  assert.notEqual(problem({ ...tiger, account: 'toString' }), '')
+  assert.notEqual(problem({ ...tiger, account: 'irp' }), '')
   assert.equal(problem({ ...initial, tax: 'checked' }), '')
 })
 
@@ -162,7 +167,7 @@ test('a plan moves to Korean funds with its weights and assumptions', () => {
 
 test('a Korean fund follows the same made-up prices as its US twin', () => {
   const us = simulate({ ...initial, holdings: [{ id: 'QQQ', weight: 100 }] })
-  const kr = simulate(starter)
+  const kr = simulate(tiger)
   assert.deepEqual(
     us.input.frames.map((f) => f.prices.QQQ),
     kr.input.frames.map((f) => f.prices.A133690),
@@ -172,7 +177,7 @@ test('a Korean fund follows the same made-up prices as its US twin', () => {
 test('looking at an earlier moment equals a plan that ends there', () => {
   for (const account of [undefined, 'isa', 'pension'])
     for (const years of [1, 3, 5]) {
-      const long = { ...starter, future: true, years: 10, account }
+      const long = { ...tiger, future: true, years: 10, account }
       const cut = cutAt(simulate(long), long, 12 * years)
       const short = simulate({ ...long, years })
       assert.deepEqual(cut.rows, short.rows)
@@ -209,7 +214,7 @@ test('a sale above 20 million won of income says more tax may follow', () => {
 })
 
 test('saved and shared plans keep the account; older ones stay general', () => {
-  const p = { ...starter, account: 'pension' }
+  const p = { ...tiger, account: 'pension' }
   assert.equal(readConditions([p])[0].account, 'pension')
   assert.equal(readConditions([initial])[0].account, undefined)
   assert.equal(readConditions([{ ...initial, account: 'isa' }]).length, 0)
@@ -224,7 +229,7 @@ test('saved and shared plans keep the account; older ones stay general', () => {
 
 test('the portfolio comparison uses the US twin, whose taxes it knows', () => {
   const s = begin({
-    ...starter,
+    ...tiger,
     holdings: [
       { id: 'A133690', weight: 60 },
       { id: 'QQQ', weight: 40 },

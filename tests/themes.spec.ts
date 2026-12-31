@@ -143,6 +143,7 @@ test('파일 없이 선택한 테마 종목의 미래 가정을 계산하고 저
   ).toBeDisabled()
   await editor.getByLabel('FIW 연 가격수익률', { exact: true }).fill('10')
   await editor.getByLabel(/월 적립금/).fill('0')
+  await editor.getByLabel(/투자 기간/).fill('10')
   await editor.getByRole('button', { name: '조건 적용' }).click()
   await expect(page.locator('.names')).toContainText('FIW')
   await expect(page.locator('.figure').first()).toContainText('25,937,425')

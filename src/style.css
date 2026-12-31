@@ -1955,6 +1955,15 @@ th {
 .withFill .period {
   margin-left: auto;
 }
+.fillNotice {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f4f6fa;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.6;
+}
 .fillNotice p {
   margin: 0 0 4px;
 }

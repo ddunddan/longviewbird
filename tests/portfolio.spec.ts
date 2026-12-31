@@ -91,17 +91,17 @@ test('다른 화면에 다녀와도 구성이 남고 초기화하면 지금 조�
 }) => {
   await page.goto('/#portfolio')
   await edit(page)
-  await page.getByLabel('투자 기간').fill('30')
-  await expect(page.locator('.folioTop h2')).toContainText('30년 뒤')
+  await page.getByLabel('투자 기간').fill('12')
+  await expect(page.locator('.folioTop h2')).toContainText('12년 뒤')
   await page.getByRole('button', { name: '투자 시뮬레이터로' }).click()
   await expect(page.locator('.figure')).toBeVisible()
   await page.locator('.planCompare').click()
-  await expect(page.locator('.folioTop h2')).toContainText('30년 뒤')
+  await expect(page.locator('.folioTop h2')).toContainText('12년 뒤')
   await edit(page)
   await page
     .getByRole('button', { name: '투자 시뮬레이터 조건으로 초기화' })
     .click()
-  await expect(page.locator('.folioTop h2')).toContainText('10년 뒤')
+  await expect(page.locator('.folioTop h2')).toContainText('30년 뒤')
 })
 
 test('배당이 2,000만원을 넘거나 조건이 틀리면 세후 금액을 만들지 않는다', async ({

@@ -122,10 +122,15 @@ export const initial: Plan = {
   rate: 5,
   tax: 'standard',
 }
-/** What the site opens with. A Korean fund fits every account. */
+/** What the site opens with: the largest Korean fund of each index. */
 export const starter: Plan = {
   ...initial,
-  holdings: [{ id: 'A133690', weight: 100 }],
+  holdings: [
+    { id: 'A133690', weight: 50 },
+    { id: 'A360750', weight: 50 },
+  ],
+  years: 30,
+  account: 'pension',
 }
 export const allKorean = (p: Plan) => p.holdings.every((h) => isKorean(h.id))
 export const someKorean = (p: Plan) => p.holdings.some((h) => isKorean(h.id))

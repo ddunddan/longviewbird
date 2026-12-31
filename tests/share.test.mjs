@@ -91,7 +91,7 @@ test('the sender sees every value that is inside the link', () => {
       checked++
     }
   }
-  const sheltered = { ...starter, account: 'isa' }
+  const sheltered = { ...starter, years: 10, account: 'isa' }
   for (const [kind, plan] of [...Object.entries(all), ['plan', sheltered]]) {
     // What the link holds, not what the screen has around it.
     const inside = readShare(shareHash({ kind, plan })).plan

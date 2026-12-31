@@ -752,24 +752,6 @@ function App() {
                 </b>
               </button>
             )}
-            {filled && (
-              <div className="periodNotice fillNotice">
-                <p>
-                  <b>
-                    과거 자료가 부족해 앞쪽 {filled.months / 12}년은 자체
-                    생성했습니다.
-                  </b>{' '}
-                  {filled.from.slice(0, 7).replace('-', '.')}–
-                  {filled.until.slice(0, 7).replace('-', '.')} 구간은 모든
-                  종목이 연 {filled.rate}%(배당 제외)로 일정하게 오른다고 가정해
-                  하락장이 없습니다. 최근 10년도 평균은 같은 연 {filled.rate}
-                  %이며 오르내림만 더한 가상 경로입니다.
-                </p>
-                <button className="link" onClick={() => choose('future')}>
-                  연금 같은 장기 계획은 미래 가정으로 보기
-                </button>
-              </div>
-            )}
             {!risk &&
               plan.detail &&
               !plan.future &&
@@ -804,6 +786,27 @@ function App() {
                 risk={risk}
                 guide={guide}
                 filled={filled?.months}
+                note={
+                  filled && (
+                    <div className="fillNotice">
+                      <p>
+                        <b>
+                          과거 자료가 부족해 앞쪽 {filled.months / 12}년은 자체
+                          생성했습니다.
+                        </b>{' '}
+                        {filled.from.slice(0, 7).replace('-', '.')}–
+                        {filled.until.slice(0, 7).replace('-', '.')} 구간은 모든
+                        종목이 연 {filled.rate}%(배당 제외)로 일정하게 오른다고
+                        가정해 하락장이 없습니다. 최근 10년도 평균은 같은 연{' '}
+                        {filled.rate}
+                        %이며 오르내림만 더한 가상 경로입니다.
+                      </p>
+                      <button className="link" onClick={() => choose('future')}>
+                        연금 같은 장기 계획은 미래 가정으로 보기
+                      </button>
+                    </div>
+                  )
+                }
                 scenarios={scenarios}
                 usd={usd}
                 setUsd={setUsd}

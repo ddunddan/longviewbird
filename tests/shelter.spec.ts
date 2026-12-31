@@ -110,11 +110,34 @@ test('미국 종목은 국내 상장 ETF로 바꾼 뒤 계좌를 고른다', asy
   await expect(dialog.locator('.trade').first()).not.toContainText('$')
 })
 
+test('처음 화면은 나스닥100과 S&P500 반반을 연금저축에 30년 넣는다', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.names')).toContainText('TIGER 미국나스닥100')
+  await expect(page.locator('.names')).toContainText('TIGER 미국S&P500')
+  await expect(page.locator('.plan')).toContainText('연금저축')
+  await expect(page.locator('.plan')).toContainText('30년')
+  await expect(page.locator('.plan')).toContainText('매월 50만원')
+  await expect(page.locator('.flow')).toContainText(
+    '연금으로 받는 돈761,845,527원',
+  )
+  // Thirty years of this is more than one ISA holds, so it offers what fits.
+  await page.getByRole('button', { name: '투자 조건 바꾸기' }).click()
+  await account(page).selectOption('isa')
+  await page
+    .getByRole('button', { name: '월 적립금 25만원으로 맞추기' })
+    .click()
+  await page.locator('dialog .primary').click()
+  await expect(page.locator('.plan')).toContainText('ISA')
+  await expect(page.locator('.flow')).toContainText('모두 팔면 받는 돈')
+})
+
 test('포트폴리오 비교는 어떤 종목으로 바꿨는지 알린다', async ({ page }) => {
   await page.goto('/')
   await page.locator('.planCompare').click()
   await expect(page.locator('.keepBar')).toContainText(
-    'TIGER 미국나스닥100 대신 QQQ로 비교합니다',
+    'TIGER 미국나스닥100 대신 QQQ, TIGER 미국S&P500 대신 VOO로 비교합니다',
   )
-  await expect(page.locator('.folioTop li').first()).toContainText('QQQ 100')
+  await expect(page.locator('.folioTop li').first()).toContainText('QQQ 50')
 })

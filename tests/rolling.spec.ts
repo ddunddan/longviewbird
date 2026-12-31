@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { korean } from './us'
 
 const number = (text: string) => Number(text.replace(/[^\d.-]/g, ''))
 /** Records every amount the headline shows from now on. */
@@ -41,7 +42,7 @@ test.describe('움직임', () => {
   test('조건을 바꾸면 금액이 이전 값에서 새 값으로 움직인다', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto(korean)
     const figure = page.locator('.figure')
     await expect(figure).toHaveText('113,038,973원')
     await record(page)
@@ -61,7 +62,7 @@ test.describe('움직임', () => {
   })
 
   test('그래프를 훑거나 통화를 바꿀 때는 움직이지 않는다', async ({ page }) => {
-    await page.goto('/')
+    await page.goto(korean)
     await page.locator('.figure').waitFor()
     await record(page)
     const graph = page.getByRole('slider')
@@ -93,7 +94,7 @@ test.describe('움직임', () => {
 })
 
 test('움직임을 줄인 기기에서는 바로 새 금액을 보여준다', async ({ page }) => {
-  await page.goto('/')
+  await page.goto(korean)
   await expect(page.locator('.figure')).toHaveText('113,038,973원')
   await record(page)
   await page.getByRole('button', { name: '3년 뒤' }).click()
@@ -102,7 +103,7 @@ test('움직임을 줄인 기기에서는 바로 새 금액을 보여준다', as
 })
 
 test('3년 뒤를 누르면 모든 금액이 그때로 바뀐다', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto(korean)
   await page.locator('.modes').getByText('미래 가정').click()
   const figure = page.locator('.figure')
   const flow = page.locator('.flow')
