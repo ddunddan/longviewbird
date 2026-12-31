@@ -4,6 +4,7 @@ import { fmt, pct, signed, type Row } from './demo'
 import type { Scenario } from './Scenarios'
 import { periodName, periodsOf, rowAfter } from './period'
 import { Rolling } from './Rolling'
+import { strideOf, thin } from './thin'
 export function Chart({
   rows,
   guide,
@@ -98,8 +99,13 @@ export function Chart({
   const x = (i: number) => left + (i * (right - left)) / last
   const y = (v: number) =>
     bottom - (bottom - top) * (risk ? 1 + v / max : v / max)
+  // The day being looked at stays on the line, so its dot never floats.
+  const drawn = daily
+    ? thin(data.map(value), right - left, at === null ? [] : [at])
+    : data.map((_, i) => i)
+  const stride = daily ? strideOf(data.length, right - left) : 1
   const points = (f: (r: Row) => number, from = data) =>
-    from.map((r, i) => x(i).toFixed(2) + ',' + y(f(r)).toFixed(2)).join(' ')
+    drawn.map((i) => x(i).toFixed(2) + ',' + y(f(from[i])).toFixed(2)).join(' ')
   const axis = (n: number) =>
     risk
       ? (n ? '−' : '') + Number((n * 100).toFixed(2)) + '%'
@@ -455,7 +461,7 @@ export function Chart({
             points={points(value)}
             fill="none"
             stroke="#2864f6"
-            strokeWidth="2.6"
+            strokeWidth={daily ? 1.6 : 2.6}
             strokeLinejoin="round"
             strokeLinecap="round"
           />
@@ -556,6 +562,7 @@ export function Chart({
           <span>
             <ScanLine size={14} /> {mobile ? '터치' : '마우스'}로{' '}
             {daily ? '일별' : '월별'} 탐색
+            {stride > 1 && ` · 선은 ${stride}거래일 간격`}
           </span>
         )}
       </div>

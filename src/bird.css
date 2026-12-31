@@ -158,6 +158,8 @@
 }
 .welcome > .link {
   min-height: 36px;
+  font-size: 13px;
+  font-weight: 500;
 }
 @media (max-width: 560px) {
   .welcome .birdScene {

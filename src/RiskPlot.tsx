@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { moveMonths, type Analysis } from './drawdown.ts'
 import { pct } from './demo'
+import { strideOf, thin } from './thin'
 export const usdPrice = (v: number) =>
   '$' +
   v.toLocaleString('en-US', {
@@ -48,18 +49,28 @@ export function RiskPlot({ analysis }: { analysis: Analysis }) {
     const x = (i: number) =>
       left + ((i - start) / Math.max(1, end - start)) * (right - left)
     const y = (drop: number) => top - (drop / (step * 4)) * (bottom - top)
-    const line = points
-      .slice(start)
-      .map(({ drop }, i) => x(i + start).toFixed(2) + ',' + y(drop).toFixed(2))
-      .join(' ')
     const hits = new Set(events.map((e) => e.hitDate))
+    const lows = new Set(events.map((e) => e.lowDate))
+    const shown = points.slice(start)
+    // The marked days, the lowest day after each and the one being looked at.
+    const keep = shown.flatMap((p, i) =>
+      hits.has(p.date) || lows.has(p.date) || i + start === index ? [i] : [],
+    )
+    const line = thin(
+      shown.map((p) => p.drop),
+      right - left,
+      keep,
+    )
+      .map((i) => x(i + start).toFixed(2) + ',' + y(shown[i].drop).toFixed(2))
+      .join(' ')
     const markers = points.flatMap((p, i) =>
       i >= start && hits.has(p.date)
         ? [{ x: x(i), y: y(p.drop), date: p.date }]
         : [],
     )
     return { step, x, y, line, markers }
-  }, [points, events, start, end, top, right, bottom, threshold])
+  }, [points, events, start, end, top, right, bottom, threshold, index])
+  const stride = strideOf(end - start + 1, right - left)
   const { x, y, step, line, markers } = axis
   const at = index ?? end
   const point = points[at]
@@ -187,7 +198,7 @@ export function RiskPlot({ analysis }: { analysis: Analysis }) {
           />
           <polyline
             stroke="#2965ed"
-            strokeWidth={mobile ? 1.45 : 1.7}
+            strokeWidth="1.4"
             strokeLinejoin="round"
             fill="none"
             points={line}
@@ -250,7 +261,10 @@ export function RiskPlot({ analysis }: { analysis: Analysis }) {
             <span>
               {points[start].date} – {analysis.last}
             </span>
-            <span>도달 {markers.length}건 표시</span>
+            <span>
+              도달 {markers.length}건 표시
+              {stride > 1 && ` · 선은 ${stride}거래일 간격`}
+            </span>
           </>
         )}
       </div>

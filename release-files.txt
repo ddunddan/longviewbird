@@ -187,6 +187,7 @@ src/style.css
 src/tax.ts
 src/themeCatalog.ts
 src/themes.css
+src/thin.ts
 src/useSaved.ts
 src/wallet.ts
 tests/accounts.spec.ts
@@ -239,6 +240,8 @@ tests/tax.spec.ts
 tests/tax.test.mjs
 tests/themes.spec.ts
 tests/themes.test.mjs
+tests/thin.spec.ts
+tests/thin.test.mjs
 tests/ui.spec.ts
 tests/us.ts
 tests/verify.py

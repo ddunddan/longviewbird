@@ -267,6 +267,7 @@ npm run check
 - [src/drawdown.ts](src/drawdown.ts)는 분석 기준일 이후의 가격과 분할을 먼저 제외하고 최대 30년간 관측 고점과 하락 사건을 계산합니다. [src/RiskView.tsx](src/RiskView.tsx)와 [src/RiskPlot.tsx](src/RiskPlot.tsx)는 기간별 통계, 사건별 상세 정보와 차트를 표시합니다.
 - [src/themeCatalog.ts](src/themeCatalog.ts)는 종목 식별 정보와 직접 쓴 설명을 담고 설정일 전 자료를 걸러냅니다. [src/Themes.tsx](src/Themes.tsx)가 비교 화면을 그립니다. 가격이나 수익률은 담지 않습니다.
 - [src/shelter.ts](src/shelter.ts)는 투자 시뮬레이터의 ISA·연금저축 한도와 세금을 계산하고 [src/sale.ts](src/sale.ts)가 최종 금액의 이름과 설명을 정합니다. [src/period.ts](src/period.ts)는 보는 시점을, [src/Rolling.tsx](src/Rolling.tsx)는 움직이는 금액을 맡습니다.
+- [src/thin.ts](src/thin.ts)는 긴 일별 그래프에서 선이 뭉치지 않게 화면 폭에 맞춰 찍을 날을 고릅니다. 평균을 내지 않고 실제 그날 값만 쓰며 고점, 저점, 하락 기준에 도달한 날은 남깁니다.
 - [src/accounts.ts](src/accounts.ts)는 국내 상장 ETF의 일시납 가정만 계산합니다. [src/AccountView.tsx](src/AccountView.tsx)에서 가정과 공식 근거를 펼쳐 볼 수 있습니다.
 - [src/pension.ts](src/pension.ts)는 연금저축 납입부터 수령까지를 월별로 계산하고 [src/PensionView.tsx](src/PensionView.tsx)와 [src/PensionChart.tsx](src/PensionChart.tsx), [src/PensionStarts.tsx](src/PensionStarts.tsx)가 결과를 그립니다.
 - [src/fire.ts](src/fire.ts)는 목표 자산, 달성하는 달, 달성 뒤 잔액을 월별로 계산하고 [src/FireView.tsx](src/FireView.tsx)가 결과를 그립니다. 나이별 그래프 [src/AgeChart.tsx](src/AgeChart.tsx)는 연금 화면과 함께 씁니다.

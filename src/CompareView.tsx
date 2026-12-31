@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Market } from './market'
 import {
@@ -8,6 +8,7 @@ import {
   type ComparisonMode,
 } from './comparison'
 import { pct, fmt } from './demo'
+import { strideOf, thin } from './thin'
 import './comparison.css'
 
 const colors = ['#2359cf', '#b45509', '#00766c', '#8644b2', '#a52756']
@@ -23,6 +24,14 @@ const tone = (v: number | null) =>
   v === null || v === 0 ? '' : v > 0 ? 'positive' : 'negative'
 
 function PriceLines({ data }: { data: Comparison }) {
+  const el = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(900)
+  useLayoutEffect(() => {
+    const target = el.current!
+    const watcher = new ResizeObserver(() => setWidth(target.clientWidth))
+    watcher.observe(target)
+    return () => watcher.disconnect()
+  }, [])
   const plot = useMemo(() => {
     const days = [
       ...new Set(
@@ -52,16 +61,30 @@ function PriceLines({ data }: { data: Comparison }) {
       { length: 1 + Math.round((top - bottom) / step) },
       (_, i) => bottom + i * step,
     )
-    const lines = series.map((s) =>
-      [...s].map(([d, v]) => x(d).toFixed(2) + ',' + y(v).toFixed(2)).join(' '),
-    )
-    return { days, x, y, labels, lines, series }
+    return { days, x, y, labels, series }
   }, [data])
-  const { days, x, y, labels, lines, series } = plot
+  const { days, x, y, labels, series } = plot
   const end = days.length - 1
   const [index, move] = useState<number | null>(null)
   const at = index ?? end
   const date = days[at]
+  const { lines, stride } = useMemo(() => {
+    let stride = 1
+    const lines = series.map((s) => {
+      const line = [...s]
+      // A shorter history takes only its own part of the width.
+      const part = (width * (x(line.at(-1)![0]) - x(line[0][0]))) / 1000
+      stride = Math.max(stride, strideOf(line.length, part))
+      return thin(
+        line.map(([, v]) => v),
+        part,
+        [line.findIndex(([d]) => d === date)],
+      )
+        .map((i) => x(line[i][0]).toFixed(2) + ',' + y(line[i][1]).toFixed(2))
+        .join(' ')
+    })
+    return { lines, stride }
+  }, [plot, width, date])
   const valueText =
     date +
     ' · ' +
@@ -94,6 +117,7 @@ function PriceLines({ data }: { data: Comparison }) {
       </div>
       <div
         className="cmpPlot"
+        ref={el}
         role="slider"
         aria-label="종목별 가격 지수 탐색"
         aria-valuemin={0}
@@ -166,7 +190,7 @@ function PriceLines({ data }: { data: Comparison }) {
               points={line}
               fill="none"
               stroke={colors[i]}
-              strokeWidth="1.75"
+              strokeWidth="1.5"
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
             />
@@ -199,7 +223,11 @@ function PriceLines({ data }: { data: Comparison }) {
       </div>
       <div className="cmpDates">
         <span>{days[0]}</span>
-        {index !== null && <b>{date}</b>}
+        {index !== null ? (
+          <b>{date}</b>
+        ) : (
+          stride > 1 && <span>선은 {stride}거래일 간격</span>
+        )}
         <span>{days[end]}</span>
       </div>
     </>
