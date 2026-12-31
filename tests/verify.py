@@ -235,6 +235,11 @@ def compare(actual, expected, where, tolerance=D("5e-15")):
                 f"{where}: expected {expected}, got {actual}")
 
 
+# Example dividends a year, typed here on their own.
+YIELDS = dict(VOO=".016", QQQ=".007", SCHD=".035", AAPL=".005", MSFT=".009",
+              NVDA=".001", SPY=".015", SMH=".006")
+
+
 def verify_fill(plan, frames, where):
     # Rebuild generated months at 7% a year, walking forward from the first. The recorded part starts 120 months from the end.
     if not plan["future"]:
@@ -247,8 +252,6 @@ def verify_fill(plan, frames, where):
     seam = len(frames) - 121
     if plan["future"] or seam <= 0:
         return 0
-    yields = dict(VOO=".016", QQQ=".007", SCHD=".035", AAPL=".005", MSFT=".009",
-                  NVDA=".001", SPY=".015", SMH=".006")
     for symbol in (h["id"] for h in plan["holdings"]):
         path = [D(f["prices"][symbol]) for f in frames]
         monthly = (D("1.07").ln() / 12).exp()
@@ -259,7 +262,7 @@ def verify_fill(plan, frames, where):
             if n:
                 paid = [D(e["perShare"]) for e in frames[n]["dividends"] if e["id"] == symbol]
                 require(len(paid) == 1, f"{where} generated dividend #{n}")
-                compare(paid[0], path[n] * D(yields[symbol]) / 12,
+                compare(paid[0], path[n] * D(YIELDS[symbol]) / 12,
                         f"{where} generated dividend {symbol} #{n}", D("1e-20"))
     require(len({f["fx"] for f in frames[:seam + 1]}) == 1, f"{where} generated FX")
     return seam
@@ -297,17 +300,24 @@ def verify_demo(plan, data, rows, annual, where):
                 compare(row["positions"][symbol]["value"], amount, f"{where} {symbol} #{n}")
         return
     q = (1 + D(str(plan["rate"])) / 100) ** (ONE / 12)
+    # Example dividends, net of the 15% US tax, buy more of the same fund.
+    grow = {s: q * (1 + D(YIELDS[s]) * D(".85") / 12) for s in weights}
     for n, (frame, row) in enumerate(zip(data["frames"], rows)):
         require(D(frame["deposit"]) == (monthly if n else start), f"{where} deposit #{n}")
         if plan["fixed"] or plan["future"]:
             require(D(frame["fx"]) == 1400, f"{where} fixed FX #{n}")
         if plan["future"]:
             # Independent closed form for monthly, end-of-period contributions.
-            series = n if q == 1 else (q**n - 1) / (q - 1)
-            amount = start*q**n + monthly*series
-            require(abs(amount - row["value"]) < D(".01"), f"{where} annuity #{n}")
-            periods = n if start else max(0, n-1)
-            compare(row["unit"], q**periods, f"{where} growth #{n}", D("1e-10"))
+            amount = ZERO
+            for symbol, factor in grow.items():
+                series = n if factor == 1 else (factor**n - 1) / (factor - 1)
+                part = D(weights[symbol]) / 100 * (start*factor**n + monthly*series)
+                compare(row["positions"][symbol]["value"], part, f"{where} {symbol} #{n}")
+                amount += part
+            compare(row["value"], amount, f"{where} annuity #{n}")
+            if len(grow) == 1:
+                periods = n if start else max(0, n-1)
+                compare(row["unit"], grow[symbol]**periods, f"{where} growth #{n}", D("1e-10"))
 
 
 def main():

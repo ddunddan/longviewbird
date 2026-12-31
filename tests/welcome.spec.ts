@@ -52,7 +52,7 @@ for (const [question, hash, check] of [
         'TIGER 미국나스닥100 100%',
       )
       await expect(page.locator('main')).toContainText('매월 50만원')
-      await expect(page.locator('main')).toContainText('연 5% 가정')
+      await expect(page.locator('main')).toContainText('연 7% 가정')
     }
     expect(errors).toEqual([])
   })

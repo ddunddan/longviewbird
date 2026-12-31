@@ -107,22 +107,22 @@ test('3년 뒤를 누르면 모든 금액이 그때로 바뀐다', async ({ page
   await page.locator('.modes').getByText('미래 가정').click()
   const figure = page.locator('.figure')
   const flow = page.locator('.flow')
-  await expect(figure).toHaveText('93,470,527원')
+  await expect(figure).toHaveText('108,630,060원')
   await page.getByRole('button', { name: '3년 뒤' }).click()
   await expect(page.getByRole('button', { name: '3년 뒤' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
-  await expect(figure).toHaveText('30,920,900원')
+  await expect(figure).toHaveText('32,489,395원')
   await expect(flow).toHaveAttribute('aria-label', /^3년 뒤 기준/)
   await expect(flow).toContainText('3년 뒤 납입 원금28,000,000원')
-  await expect(flow).toContainText('30,920,900원')
-  // 15.4% of the gain is 449,818.6 won. Each amount is rounded by itself.
-  await expect(flow).toContainText('30,471,082원')
-  await expect(page.locator('.receipt strong')).toContainText('30,471,082원')
+  await expect(flow).toContainText('32,489,395원')
+  // 15.4% of the gain is 643,366 won. Each amount is rounded by itself.
+  await expect(flow).toContainText('31,846,029원')
+  await expect(page.locator('.receipt strong')).toContainText('31,846,029원')
   await expect(page.locator('.receipt summary')).toContainText('3년 뒤')
   await expect(page.locator('.scenarioCard').nth(1)).toContainText(
-    '30,920,900원',
+    '32,489,395원',
   )
   await expect(page.getByRole('slider')).toHaveAttribute(
     'aria-valuetext',
@@ -138,7 +138,7 @@ test('3년 뒤를 누르면 모든 금액이 그때로 바뀐다', async ({ page
   // New conditions start from their own end again.
   await page.getByRole('button', { name: '투자 조건 바꾸기' }).first().click()
   await page.locator('dialog .primary').click()
-  await expect(figure).toHaveText('93,470,527원')
+  await expect(figure).toHaveText('108,630,060원')
   await expect(
     page.getByRole('button', { name: '전체', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')

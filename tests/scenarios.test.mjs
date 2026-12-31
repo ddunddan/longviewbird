@@ -25,8 +25,14 @@ test('values match the closed form for a deposit and monthly contributions', () 
   const p = future({ rate: 5, years: 30 })
   const rows = ends(p, 2)
   for (const [i, rate] of [3, 5, 7].entries()) {
-    const g = (1 + rate / 100) ** (1 / 12)
-    const value = 1e7 * g ** 360 + (5e5 * (g ** 360 - 1)) / (g - 1)
+    // Example dividends of 1.6% and 0.7%, less 15%, are bought back in.
+    const value = [
+      [0.6, 0.016],
+      [0.4, 0.007],
+    ].reduce((sum, [weight, paid]) => {
+      const g = (1 + rate / 100) ** (1 / 12) * (1 + (0.85 * paid) / 12)
+      return sum + weight * (1e7 * g ** 360 + (5e5 * (g ** 360 - 1)) / (g - 1))
+    }, 0)
     assert.ok(Math.abs(rows[i].value / value - 1) < 1e-9)
     assert.equal(rows[i].paid, 190000000)
   }

@@ -9,6 +9,7 @@ import {
   runPension,
 } from '../src/pension.ts'
 import { initial, simulate } from '../src/demo.ts'
+import { plain } from './plain.ts'
 
 const run = (changes) => runPension({ ...example, ...changes })
 const issue = (changes) => pensionIssue({ ...example, ...changes })
@@ -45,7 +46,7 @@ test('saving matches the monthly future simulator for the same deposits', () => 
     years: 40,
   }
   const r = run({ initial: 1000, monthly: 50, years: 40, start: 70 })
-  assert.ok(Math.abs(r.atStart - simulate(plan).rows.at(-1).value) < 1)
+  assert.ok(Math.abs(r.atStart - simulate(plain(plan)).rows.at(-1).value) < 1)
 })
 test('money without a tax credit leaves first and is never taxed', () => {
   // 100만원 a month: 600만원 credited and 600만원 not, for 10 years.

@@ -74,11 +74,11 @@ test('키보드로 계산 방식을 고르고 입력부터 정산표까지 확�
 
   // Future mode keeps the holdings and amounts.
   await press(page, modes.getByRole('button', { name: /미래 가정/ }))
-  await expect(page.locator('.plan .terms')).toContainText('연 5% 가정')
+  await expect(page.locator('.plan .terms')).toContainText('연 7% 가정')
   await expect(page.locator('.plan .names')).toContainText('VOO 60%')
   await expect(flow).toContainText('70,000,000원')
-  await expect(flow).toContainText('배당 제외')
-  await expect(sources).toContainText('가격연 5% 직접 가정')
+  await expect(flow).toContainText('재투자 순배당')
+  await expect(sources).toContainText('가격연 7% 직접 가정 · 배당 재투자')
 
   // Enter conditions with the keyboard; each problem names the fix.
   await press(page, page.locator('.edit'))
@@ -111,15 +111,15 @@ test('키보드로 계산 방식을 고르고 입력부터 정산표까지 확�
   await press(page, dialog.locator('.primary'))
   await expect(dialog).toHaveCount(0)
 
-  await expect(page.locator('.figure')).toHaveText('16,000,000원')
-  await expect(flow).toContainText('16,000,000원')
+  await expect(page.locator('.figure')).toHaveText('16,135,056원')
+  await expect(flow).toContainText('16,135,056원')
   await expect(flow).toContainText('예상 양도세 0원 차감')
 
   // The settlement opens from the keyboard and agrees with the flow.
   const receipt = page.locator('.receipt')
   await press(page, receipt.locator('summary'))
-  await expect(receipt).toContainText('예상 수령액16,000,000원')
-  await expect(receipt).toContainText('계좌 평가액16,000,000원')
+  await expect(receipt).toContainText('예상 수령액16,135,056원')
+  await expect(receipt).toContainText('계좌 평가액16,135,056원')
   await page.screenshot({
     path: 'docs/flow-' + info.project.name + '.png',
     fullPage: true,

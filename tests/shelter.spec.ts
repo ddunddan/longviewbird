@@ -25,13 +25,13 @@ test('같은 조건을 일반계좌, ISA, 연금저축으로 바꿔 본다', asy
   await page.getByRole('button', { name: '많이 찾는 질문' }).click()
   await page.getByRole('button', { name: /나스닥100에 매달 50만원씩/ }).click()
   const flow = page.locator('.flow')
-  await expect(page.locator('.figure')).toHaveText('77,181,581원')
-  await expect(flow).toContainText('모두 팔면 받는 돈74,535,617원')
-  await expect(flow).toContainText('배당소득세 15.4%, 2,645,963원 차감')
+  await expect(page.locator('.figure')).toHaveText('87,943,215원')
+  await expect(flow).toContainText('모두 팔면 받는 돈83,938,728원')
+  await expect(flow).toContainText('배당소득세 15.4%, 4,004,487원 차감')
   for (const [id, name, amount, note] of [
-    ['isa', 'ISA 일반형', '75,678,604원', '200만원 비과세 뒤 9.9%'],
-    ['isaPlus', 'ISA 서민형', '75,876,604원', '400만원 비과세 뒤 9.9%'],
-    ['pension', '연금저축', '73,148,843원', '720만~900만원은 별도'],
+    ['isa', 'ISA 일반형', '85,779,545원', '200만원 비과세 뒤 9.9%'],
+    ['isaPlus', 'ISA 서민형', '85,977,545원', '400만원 비과세 뒤 9.9%'],
+    ['pension', '연금저축', '83,773,890원', '720만~900만원은 별도'],
   ]) {
     await page.getByRole('button', { name: '투자 조건 바꾸기' }).first().click()
     await account(page).selectOption(id)
@@ -39,13 +39,13 @@ test('같은 조건을 일반계좌, ISA, 연금저축으로 바꿔 본다', asy
     await expect(page.locator('.terms')).toContainText(name)
     await expect(flow).toContainText(amount)
     await expect(flow).toContainText(note)
-    await expect(page.locator('.figure')).toHaveText('77,181,581원')
+    await expect(page.locator('.figure')).toHaveText('88,392,392원')
   }
   await expect(flow).toContainText('연금으로 받는 돈')
   const receipt = page.locator('.receipt')
   await receipt.locator('summary').click()
-  await expect(receipt).toContainText('과세 대상77,181,581원')
-  await expect(receipt).toContainText('연금소득세 · 5.5~4.4%4,032,738원')
+  await expect(receipt).toContainText('과세 대상88,392,392원')
+  await expect(receipt).toContainText('연금소득세 · 5.5~4.4%4,618,502원')
   await expect(receipt).not.toContainText('양도')
   await page.evaluate(() => document.fonts.ready)
   await page.mouse.move(0, 0)
@@ -60,7 +60,7 @@ test('같은 조건을 일반계좌, ISA, 연금저축으로 바꿔 본다', asy
   await page.getByRole('button', { name: /저장한 조건/ }).click()
   await expect(page.locator('.savedItem')).toContainText('연금저축')
   await page.locator('.savedItem button').first().click()
-  await expect(flow).toContainText('73,148,843원')
+  await expect(flow).toContainText('83,773,890원')
   await page.locator('footer').getByText('계산 기준').click()
   await expect(page.getByRole('dialog')).toContainText('KR-ACCOUNT-2027.1')
 })

@@ -218,6 +218,8 @@ function App() {
   const detail = detailOf(plan)
   const years = yearsOf(plan)
   const result = useMemo(() => simulate(plan), [plan])
+  // Other screens take one yearly rate, which includes reinvested dividends.
+  const totalRate = Number((result.investorAnnual * 100).toFixed(2))
   const { rows, filled } = result
   // Months from the start to look at; 0 is the end of the plan.
   const [span, setSpan] = useState(0)
@@ -712,7 +714,7 @@ function App() {
                       ? [
                           [
                             '가격',
-                            '연 ' + plan.rate + '% 직접 가정 · 배당 제외',
+                            '연 ' + plan.rate + '% 직접 가정 · 배당 재투자',
                           ],
                           ['환율', '1달러당 1,400원 고정'],
                         ]
@@ -836,15 +838,9 @@ function App() {
                   }
                   value={usd ? rolling(last.usd, '$', '') : rolling(last.value)}
                   valueNote={
-                    plan.future && !detail
-                      ? '배당 제외 · 가격 변화만 반영'
-                      : (someKorean(plan)
-                          ? '재투자 분배금 '
-                          : '재투자 순배당 ') +
-                        (usd
-                          ? '$' + fmt(last.usdDiv)
-                          : fmt(last.netDiv) + '원') +
-                        ' 포함'
+                    (someKorean(plan) ? '재투자 분배금 ' : '재투자 순배당 ') +
+                    (usd ? '$' + fmt(last.usdDiv) : fmt(last.netDiv) + '원') +
+                    ' 포함'
                   }
                   final={
                     usd && 'amount' in final
@@ -885,7 +881,7 @@ function App() {
                     const carry = {
                       initial: plan.initial,
                       monthly: plan.monthly,
-                      growth: detail ? null : plan.rate,
+                      growth: detail ? null : totalRate,
                     }
                     start('fire', beginFire(carry))
                     note({
@@ -904,7 +900,7 @@ function App() {
                       initial: plan.initial,
                       monthly: plan.monthly,
                       years,
-                      growth: detail ? null : plan.rate,
+                      growth: detail ? null : totalRate,
                       names: plan.holdings.map((h) => label(h.id)).join(', '),
                     }
                     start('pension', beginPension(carry))

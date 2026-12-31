@@ -15,6 +15,7 @@ import { rowAfter, periodsOf } from '../src/period.ts'
 import { begin, isKnown } from '../src/portfolio.ts'
 import { isOverIncome, saleNote } from '../src/sale.ts'
 import { contents, readShare, shareHash } from '../src/share.ts'
+import { plain } from './plain.ts'
 
 /** One Korean fund in a general account, whatever the site opens with. */
 const tiger = {
@@ -23,7 +24,7 @@ const tiger = {
 }
 
 const near = (a, b, e = 1e-4) => assert.ok(Math.abs(a - b) <= e, `${a} ≠ ${b}`)
-const end = (p) => simulate(p).rows.at(-1)
+const end = (p) => simulate(plain(p)).rows.at(-1)
 const lump = {
   ...tiger,
   future: true,

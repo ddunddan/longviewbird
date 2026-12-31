@@ -136,13 +136,15 @@ test('simple forecasts and past simulations ignore inactive detailed assumptions
   const p = scenario(1, 3)
   p.detail.years = 27
   p.future = false
-  const { detail, ...plain } = p
+  const { detail, ...rest } = p
   assert.equal(yearsOf(p), 10)
-  assert.deepEqual(simulate(p), simulate(plain))
-  const simple = simulate({ ...plain, future: true, years: 1 })
-  assert.equal(simple.rows.at(-1).value, 14900000)
-  assert.equal(simple.rows.at(-1).fx, 1400)
-  assert.equal(simple.rows.at(-1).grossDiv, 0)
+  assert.deepEqual(simulate(p), simulate(rest))
+  const last = simulate({ ...rest, future: true, years: 1 }).rows.at(-1)
+  assert.ok(last.grossDiv > 0)
+  // 49% growth and 1.6% dividends a year, less 15% US tax, paid monthly.
+  const expected = 14900000 * (1 + (0.016 * 0.85) / 12) ** 12
+  assert.ok(Math.abs(last.value - expected) < 0.01)
+  assert.equal(last.fx, 1400)
 })
 
 test('reject missing, total-return, stale and malformed assumptions before calculating', () => {
@@ -177,7 +179,7 @@ test('reject missing, total-return, stale and malformed assumptions before calcu
     assert.ok(problem(p))
 })
 
-test('detailed assumptions match simple mode with a common price return, no dividends and fixed FX', () => {
+test('detailed assumptions match simple mode with a common price return, example dividends and fixed FX', () => {
   const simple = { ...initial, future: true, rate: 7, years: 5 }
   const detail = {
     basis: 'price',
@@ -185,8 +187,8 @@ test('detailed assumptions match simple mode with a common price return, no divi
     startFx: 1400,
     endFx: 1400,
     rates: {
-      VOO: { price: 7, dividend: 0 },
-      QQQ: { price: 7, dividend: 0 },
+      VOO: { price: 7, dividend: 1.6 },
+      QQQ: { price: 7, dividend: 0.7 },
     },
   }
   const a = simulate(simple)

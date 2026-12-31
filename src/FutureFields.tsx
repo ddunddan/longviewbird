@@ -1,5 +1,5 @@
 import { RateGuide } from './RateGuide'
-import { label, maxYears, type FutureDetail, type Plan } from './demo'
+import { label, maxYears, yieldOf, type FutureDetail, type Plan } from './demo'
 
 // Keep inputs attached to their ticker through additions, removals and reordering.
 export function alignDetail(p: Plan, previous?: FutureDetail): FutureDetail {
@@ -11,7 +11,7 @@ export function alignDetail(p: Plan, previous?: FutureDetail): FutureDetail {
     rates: Object.fromEntries(
       p.holdings.map(({ id }) => [
         id,
-        previous?.rates[id] ?? { price: p.rate, dividend: 0 },
+        previous?.rates[id] ?? { price: p.rate, dividend: yieldOf(id) },
       ]),
     ),
   }

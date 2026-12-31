@@ -6,7 +6,7 @@ import {
   isKorean,
   label,
   someKorean,
-  exampleAsset,
+  yieldText,
   detailOf,
   fxLabel,
   fillOf,
@@ -61,7 +61,7 @@ export function Notes({ plan }: { plan: Plan }) {
         {forecast
           ? '시작 가격은 종목당 100달러입니다. 각 종목에 배당을 제외한 연 가격수익률을 입력하고, 1에 연 수익률을 더한 값의 12제곱근을 매월 곱합니다. 월말 종가에 연 세전 배당률의 1/12을 곱해 주당 배당을 계산합니다. 당월 납입 전 보유분에만 지급하며 원천세 15%를 뺀 뒤 같은 종목에 재투자합니다.'
           : plan.future
-            ? '입력한 포트폴리오 연 가격수익률을 월복리로 환산해 모든 종목에 적용합니다. 월 성장배수는 (1 + 연 수익률)의 12제곱근입니다. 배당은 제외합니다.'
+            ? '입력한 포트폴리오 연 가격수익률을 월복리로 환산해 모든 종목에 적용합니다. 월 성장배수는 (1 + 연 수익률)의 12제곱근입니다. 월말 종가에 아래 예시 연 배당률의 1/12을 곱해 배당을 만들고, 계좌에 맞는 세금을 뺀 뒤 같은 종목에 재투자합니다. 환율은 1,400원으로 고정합니다.'
             : '가상 종가에 아래 연 세전 배당률의 1/12을 곱해 주당 배당을 만듭니다. 월말 납입 전 보유분에 대해 당일 지급하고, 미국 원천세 15%를 뺀 뒤 같은 종목을 매수합니다. 가격은 배당을 빼고 평균 연 7%로 오르며 종목마다 출렁이는 폭만 다릅니다. 1·3·5·10년은 어느 종목이든 평균이 같습니다.'}
       </p>
       {forecast && (
@@ -81,19 +81,7 @@ export function Notes({ plan }: { plan: Plan }) {
             .join(' / ')}
         </p>
       )}
-      {!plan.future && (
-        <p>
-          {plan.holdings
-            .map(
-              (h) =>
-                label(h.id) +
-                ' ' +
-                Number((exampleAsset(h.id)[4] * 100).toFixed(2)) +
-                '%',
-            )
-            .join(' · ')}
-        </p>
-      )}
+      {!forecast && <p>예시 연 배당률: {yieldText(plan)}</p>}
       {filled && (
         <>
           <h3>자체 생성한 앞쪽 {filled.months / 12}년</h3>
@@ -222,7 +210,6 @@ export function Notes({ plan }: { plan: Plan }) {
 export function Settlement({
   last,
   reason,
-  noDividends = false,
   unverified = false,
   plan,
   when = '종료일에',
@@ -232,7 +219,6 @@ export function Settlement({
   when?: string
   last: Balance
   reason: string
-  noDividends?: boolean
   unverified?: boolean
 }) {
   const end = plan && (last as Row)
@@ -282,9 +268,8 @@ export function Settlement({
           </div>
           <p>
             세전 평가액은 원천세 없이 배당 전액을 재투자한 비교값입니다.{' '}
-            {noDividends
-              ? '미래 가정은 배당과 배당 원천세를 제외합니다.'
-              : '원천세는 지급할 때 한 번만 차감합니다. 순배당으로 매수한 금액은 취득원가에 포함합니다.'}
+            원천세는 지급할 때 한 번만 차감합니다. 순배당으로 매수한 금액은
+            취득원가에 포함합니다.
           </p>
         </section>
         <section className="breakdown">
@@ -441,7 +426,6 @@ export function Report({
           plan={plan}
           when={when || '종료일에'}
           reason={result.assessment.reason}
-          noDividends={plan.future && !detailOf(plan)}
         />
         <section className="breakdown returns">
           <h3>

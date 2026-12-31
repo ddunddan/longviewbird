@@ -18,6 +18,7 @@ import {
   someKorean,
   label,
   starter,
+  yieldText,
   type FutureDetail,
   initial,
   problem,
@@ -212,7 +213,7 @@ export function Editor({
           {detail
             ? '종목별 가격과 배당, 공통 환율을 직접 정합니다. 결과는 예측이나 수익 보장이 아닙니다.'
             : draft.future
-              ? '직접 정한 가격수익률을 전체에 적용합니다. 배당은 제외하며 환율은 1,400원으로 고정합니다.'
+              ? '직접 정한 가격수익률을 전체에 적용하고, 배당은 종목별 예시 배당률로 받아 매월 재투자합니다. 환율은 1,400원으로 고정합니다.'
               : '2015.12 – 2025.12 가상 월별 자료입니다. 모든 종목이 평균 연 7%(배당 제외)로 오르고 출렁임만 다릅니다. 실제 수익률과 무관합니다.'}
         </p>
         <h3>
@@ -419,6 +420,11 @@ export function Editor({
             {draft.future ? (
               <>
                 {field('rate', '연 가격수익률 가정', '%')}
+                <p className="hint">
+                  처음 값 {initial.rate}%는 S&amp;P 500 가격지수의 1957–2025년
+                  평균 약 7.5%를 낮춰 잡은 가정입니다. 여기에 더하는 예시
+                  배당률은 {yieldText(draft)}입니다.
+                </p>
                 <RateGuide dividends={false} />
               </>
             ) : (
@@ -442,13 +448,11 @@ export function Editor({
           checkable={!someKorean(draft)}
         />
         <p className="hint">
-          {draft.future && !detail
-            ? '미래 가정은 가격 변화만 계산하며 배당과 배당세를 제외합니다.'
-            : draft.account
-              ? '분배금은 계좌 안에서 세금 없이 재투자합니다.'
-              : korean
-                ? '분배금에서 15.4%를 뺀 뒤 재투자합니다.'
-                : '일반 배당에서 미국 원천세 15%를 뺀 뒤 재투자합니다.'}
+          {draft.account
+            ? '분배금은 계좌 안에서 세금 없이 재투자합니다.'
+            : korean
+              ? '분배금에서 15.4%를 뺀 뒤 재투자합니다.'
+              : '일반 배당에서 미국 원천세 15%를 뺀 뒤 재투자합니다.'}
           {draft.account && draft.tax === 'standard'
             ? ' 2027년 규칙을 전 기간에 적용하며 다른 연금이나 ISA는 없다고 가정합니다.'
             : draft.tax === 'standard'

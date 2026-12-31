@@ -110,7 +110,7 @@ export function cardOf(shared: Shared): Card {
           detail
             ? ' · 종목별 수익률 가정'
             : p.future
-              ? ` · 연 ${p.rate}% 가정`
+              ? ` · 연 ${p.rate}% 가정, 배당 재투자`
               : ''
         }`,
       }

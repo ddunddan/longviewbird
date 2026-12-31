@@ -222,6 +222,7 @@ tests/market.test.mjs
 tests/parity.test.mjs
 tests/pension.spec.ts
 tests/pension.test.mjs
+tests/plain.ts
 tests/portfolio.spec.ts
 tests/portfolio.test.mjs
 tests/quotes.test.mjs

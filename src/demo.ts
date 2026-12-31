@@ -55,6 +55,11 @@ export type Ticker = keyof typeof assets | FundTicker
 export const isExample = (id: string): id is keyof typeof assets =>
   Object.hasOwn(assets, id)
 export const hasPast = (p: Plan) => p.holdings.every((h) => isExample(h.id))
+/** Example gross dividends a year, in %. Theme funds have none on record. */
+export const yieldOf = (id: string) =>
+  isExample(id) ? Number((assets[id][4] * 100).toFixed(4)) : 0
+export const yieldText = (p: Plan) =>
+  p.holdings.map((h) => `${label(h.id)} ${yieldOf(h.id)}%`).join(' · ')
 export function exampleAsset(id: Ticker) {
   if (!isExample(id)) throw Error('가상 과거 경로가 없는 종목입니다.')
   return assets[id]
@@ -119,7 +124,8 @@ export const initial: Plan = {
   years: 10,
   fixed: false,
   future: false,
-  rate: 5,
+  // The long-run average that the generated past uses, before dividends.
+  rate: 7,
   tax: 'standard',
 }
 /** What the site opens with: the largest Korean fund of each index. */
@@ -376,9 +382,9 @@ function observations(p: Plan, tax: LedgerInput['tax']): LedgerInput {
   const assumptions = p.holdings.map(({ id }) => ({
     id,
     growth: monthlyGrowth(detail ? detail.rates[id].price : p.rate),
-    annualYield: detail
-      ? new D(detail.rates[id].dividend).div(100)
-      : new D(p.future ? 0 : exampleAsset(id)[4]),
+    annualYield: new D(detail ? detail.rates[id].dividend : yieldOf(id)).div(
+      100,
+    ),
   }))
   const trend = monthlyGrowth(longRunGrowth)
   // A single USD/KRW path applies to every position. Pin both endpoints.

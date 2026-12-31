@@ -10,15 +10,15 @@ test('미래 가정에서 비관·보통·낙관을 비교하고 차이와 통�
   await page.locator('.edit').click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: '미래 가정' }).click()
-  await dialog.getByRole('button', { name: '40년', exact: true }).click()
+  await dialog.getByRole('button', { name: '30년', exact: true }).click()
   await dialog.locator('.primary').click()
 
   const panel = page.locator('.scenarios')
   const cards = panel.locator('.scenarioCard')
   await expect(cards).toHaveCount(3)
-  await expect(cards.nth(0)).toContainText('연 3%491,215,341원')
-  await expect(cards.nth(1)).toContainText('연 5%811,662,185원')
-  await expect(cards.nth(2)).toContainText('연 7%1,385,515,582원')
+  await expect(cards.nth(0)).toContainText('연 5%558,356,927원')
+  await expect(cards.nth(1)).toContainText('연 7%829,555,244원')
+  await expect(cards.nth(2)).toContainText('연 9%1,249,596,512원')
   // The middle case is the plan itself, down to its after-tax amount.
   const figure = (await page.locator('.figure').innerText()).replace(/\s/g, '')
   await expect(cards.nth(1)).toContainText(figure)
@@ -45,9 +45,9 @@ test('미래 가정에서 비관·보통·낙관을 비교하고 차이와 통�
     fullPage: true,
   })
   await panel.locator('summary').click()
-  await expect(panel.locator('tbody tr')).toHaveCount(40)
+  await expect(panel.locator('tbody tr')).toHaveCount(30)
   await expect(panel.locator('tbody tr').last()).toContainText(
-    '40년2.5억4.9억8.1억13.9억',
+    '30년1.9억5.6억8.3억12.5억',
   )
   await audit()
 
@@ -56,7 +56,7 @@ test('미래 가정에서 비관·보통·낙관을 비교하고 차이와 통�
   await page.keyboard.press('End')
   await expect(graph).toHaveAttribute(
     'aria-valuetext',
-    /비관 491,215,341원 · 낙관 1,385,515,582원/,
+    /비관 558,356,927원 · 낙관 1,249,596,512원/,
   )
   await page.locator('.scenarioKey').click()
   await expect(page.locator('.scenarioLine')).toHaveCount(0)
@@ -64,11 +64,11 @@ test('미래 가정에서 비관·보통·낙관을 비교하고 차이와 통�
   await page.locator('.scenarioKey').click()
 
   await panel.getByRole('button', { name: '±1%p' }).click()
-  await expect(cards.nth(0)).toContainText('연 4%')
-  await expect(cards.nth(2)).toContainText('연 6%')
-  await expect(cards.nth(1)).toContainText('811,662,185원')
+  await expect(cards.nth(0)).toContainText('연 6%')
+  await expect(cards.nth(2)).toContainText('연 8%')
+  await expect(cards.nth(1)).toContainText('829,555,244원')
   await page.getByText('달러', { exact: true }).click()
-  await expect(cards.nth(1)).toContainText('$579,759')
+  await expect(cards.nth(1)).toContainText('$592,539')
 
   await page.locator('.modes').getByText('가상 과거 재현').click()
   await expect(panel).toHaveCount(0)
@@ -87,7 +87,7 @@ test('상세 가정은 종목마다 가격수익률만 같은 폭으로 바꾼�
   await dialog.getByLabel('VOO 연 세전 배당률').fill('1.5')
   await dialog.locator('.primary').click()
   const cards = page.locator('.scenarioCard')
-  await expect(cards.nth(0)).toContainText('VOO 3% · QQQ -3%')
-  await expect(cards.nth(2)).toContainText('VOO 7% · QQQ 1%')
-  await expect(page.locator('.futureSummary')).toContainText('VOO 5% / 1.5%')
+  await expect(cards.nth(0)).toContainText('VOO 5% · QQQ -3%')
+  await expect(cards.nth(2)).toContainText('VOO 9% · QQQ 1%')
+  await expect(page.locator('.futureSummary')).toContainText('VOO 7% / 1.5%')
 })

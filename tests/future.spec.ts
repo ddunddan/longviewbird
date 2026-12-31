@@ -31,7 +31,7 @@ test('상세 가정에서 저장·재열기와 과거·일별 전환', async ({ 
   await expect(dialog.getByRole('alert')).toContainText('QQQ')
   await dialog.getByLabel('QQQ 연 세전 배당률').fill('1.25')
   await dialog.getByRole('button', { name: '간편 가정' }).click()
-  await expect(dialog.getByLabel(/연 가격수익률/)).toHaveValue('5')
+  await expect(dialog.getByLabel(/연 가격수익률/)).toHaveValue('7')
   await dialog.getByRole('button', { name: '종목별 상세' }).click()
   await expect(
     dialog.getByLabel('QQQ 연 가격수익률', { exact: true }),
@@ -97,6 +97,8 @@ test('종목 변경과 환율만 변하는 1년, 잘못된 상세 저장값은 �
 }) => {
   const dialog = await setup(page)
   await dialog.getByLabel('QQQ 연 가격수익률', { exact: true }).fill('0')
+  // Only the exchange rate should move the result.
+  await dialog.getByLabel('QQQ 연 세전 배당률').fill('0')
   await dialog.getByRole('button', { name: 'VOO 제거' }).click()
   await expect(
     dialog.getByLabel('VOO 연 가격수익률', { exact: true }),
@@ -104,7 +106,7 @@ test('종목 변경과 환율만 변하는 1년, 잘못된 상세 저장값은 �
   await dialog.getByRole('button', { name: '균등 배분' }).click()
   await dialog.locator('.add summary').click()
   await dialog.getByRole('button', { name: /SCHD/ }).click()
-  await expect(dialog.getByLabel('SCHD 연 세전 배당률')).toHaveValue('0')
+  await expect(dialog.getByLabel('SCHD 연 세전 배당률')).toHaveValue('3.5')
   await dialog.getByRole('button', { name: 'SCHD 제거' }).click()
   await dialog.getByLabel('월 적립금').fill('0')
   await dialog.getByLabel('상세 투자 기간').fill('1')
